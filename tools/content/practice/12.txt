@@ -1,0 +1,473 @@
+=== code | i | 3 | LoRA from scratch
+@needs torch
+@problem
+Write `LoRALinear(base, r, alpha)`, a module that wraps an `nn.Linear`. It freezes the base and adds `(alpha / r) × B(A(x))`, where A and B are parameters `A` with shape (r, in_features) and `B` with shape (out_features, r). B starts at zero, A with small random values. Write `merge()` returning a new plain `nn.Linear` with the same behaviour. Write `apply_lora(model, names, r, alpha)`, which replaces all `nn.Linear` layers whose attribute name is in `names`, freezes every other parameter and returns `(trainable, total)` parameter counts.
+@input
+A PyTorch model, a set of attribute names, rank and alpha.
+@constraints
+- Directly after wrapping, outputs must be identical to the original
+- Base weights must not change in training
+@starter
+import torch
+from torch import nn
+
+
+class LoRALinear(nn.Module):
+    def __init__(self, base, r, alpha):
+        super().__init__()
+        raise NotImplementedError
+
+    def forward(self, x):
+        raise NotImplementedError
+
+    def merge(self):
+        raise NotImplementedError
+
+
+def apply_lora(model, names, r=8, alpha=16):
+    raise NotImplementedError
+@solution
+import torch
+from torch import nn
+
+
+class LoRALinear(nn.Module):
+    def __init__(self, base, r, alpha):
+        super().__init__()
+        self.base, self.scale = base, alpha / r
+        for p in base.parameters():
+            p.requires_grad_(False)
+        self.A = nn.Parameter(torch.randn(r, base.in_features) * 0.01)
+        self.B = nn.Parameter(torch.zeros(base.out_features, r))
+
+    def forward(self, x):
+        return self.base(x) + self.scale * (x @ self.A.T @ self.B.T)
+
+    def merge(self):
+        merged = nn.Linear(self.base.in_features, self.base.out_features, bias=self.base.bias is not None)
+        with torch.no_grad():
+            merged.weight.copy_(self.base.weight + self.scale * self.B @ self.A)
+            if self.base.bias is not None:
+                merged.bias.copy_(self.base.bias)
+        return merged
+
+
+def apply_lora(model, names, r=8, alpha=16):
+    for p in model.parameters():
+        p.requires_grad_(False)
+    for module in list(model.modules()):
+        if isinstance(module, LoRALinear):
+            continue
+        for name, child in list(module.named_children()):
+            if name in names and isinstance(child, nn.Linear):
+                setattr(module, name, LoRALinear(child, r, alpha))
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    return trainable, sum(p.numel() for p in model.parameters())
+@tests
+import torch
+from exercise import LoRALinear, apply_lora
+from torch import nn
+
+
+class Net(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.q_proj = nn.Linear(32, 32)
+        self.v_proj = nn.Linear(32, 32)
+        self.head = nn.Linear(32, 2)
+
+    def forward(self, x):
+        return self.head(torch.relu(self.q_proj(x)) + self.v_proj(x))
+
+
+def test_identity_at_start():
+    torch.manual_seed(0)
+    net, x = Net(), torch.randn(4, 32)
+    before = net(x)
+    apply_lora(net, {"q_proj", "v_proj"}, r=4)
+    assert torch.allclose(net(x), before)
+
+
+def test_parameter_counts():
+    net = Net()
+    total_before = sum(p.numel() for p in net.parameters())
+    trainable, total = apply_lora(net, {"q_proj", "v_proj"}, r=4)
+    assert trainable == 2 * 4 * (32 + 32) and total == total_before + trainable
+
+
+def test_only_adapters_change_and_learning_works():
+    torch.manual_seed(0)
+    net = Net()
+    X = torch.randn(256, 32)
+    y = (X[:, 0] > 0).long()
+    apply_lora(net, {"q_proj", "v_proj"}, r=4)
+    frozen = net.q_proj.base.weight.clone()
+    head = net.head.weight.clone()
+    opt = torch.optim.AdamW([p for p in net.parameters() if p.requires_grad], lr=1e-2)
+    first = None
+    for _ in range(150):
+        loss = nn.functional.cross_entropy(net(X), y)
+        first = first or loss.item()
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    assert loss.item() < first * 0.3
+    assert torch.equal(frozen, net.q_proj.base.weight) and torch.equal(head, net.head.weight)
+
+
+def test_merge_is_equivalent():
+    layer = LoRALinear(nn.Linear(8, 5), r=2, alpha=4)
+    layer.B.data.normal_()
+    x = torch.randn(3, 8)
+    merged = layer.merge()
+    assert type(merged) is nn.Linear and torch.allclose(merged(x), layer(x), atol=1e-5)
+@demo
+class Block(nn.Module):
+    def __init__(self, d=256):
+        super().__init__()
+        self.q_proj, self.v_proj, self.ff = nn.Linear(d, d), nn.Linear(d, d), nn.Linear(d, 4 * d)
+    def forward(self, x):
+        return self.ff(self.q_proj(x) + self.v_proj(x))
+
+for rank in (4, 16):
+    trainable, total = apply_lora(Block(), {"q_proj", "v_proj"}, r=rank)
+    print(f"rank {rank:2}: {trainable:,} of {total:,} parameters trainable ({trainable / total:.2%})")
+@edge
+- Layer without bias
+- Merge with a non-zero B
+- Layers that are not targeted stay frozen
+@explain
+B starts at zero, so the model is unchanged at step 0 and training moves away from a known state. Scaling by alpha/r keeps the size of the update comparable when you change the rank. Merging adds the product to the weights, so serving has no extra cost.
+@criteria
+- All tests pass
+- You can explain why A must not also start at zero
+
+=== code | i | 2 | Build training examples with correct masking
+@problem
+Write `build_example(messages, encode, max_len)` for supervised fine-tuning. `messages` is a list of `{"role", "content"}`. `encode(text)` returns a list of token ids. Use the template: for each message `<|role|>` + newline + content + `<|end|>`. Return `{"input_ids", "labels"}`, where labels are −100 for everything except the assistant content and its `<|end|>`. If the example is longer than `max_len`, return `None`. Raise `ValueError` if no assistant message exists or the last message is not from the assistant.
+@input
+Messages, an encoding function and an integer.
+@constraints
+- Encode header, content and end marker separately so the boundaries are exact
+- All assistant turns contribute to the loss
+@starter
+IGNORE = -100
+
+
+def build_example(messages, encode, max_len):
+    raise NotImplementedError
+@solution
+IGNORE = -100
+
+
+def build_example(messages, encode, max_len):
+    if not messages or messages[-1]["role"] != "assistant":
+        raise ValueError("the last message must come from the assistant")
+    input_ids, labels = [], []
+    for message in messages:
+        header = encode(f"<|{message['role']}|>\n")
+        body = encode(message["content"]) + encode("<|end|>")
+        input_ids += header + body
+        learn = message["role"] == "assistant"
+        labels += [IGNORE] * len(header) + (body if learn else [IGNORE] * len(body))
+    if len(input_ids) > max_len:
+        return None
+    return {"input_ids": input_ids, "labels": labels}
+@tests
+import pytest
+from exercise import build_example
+
+encode = lambda text: [ord(c) for c in text]
+decode = lambda ids: "".join(chr(i) for i in ids if i != -100)
+CHAT = [{"role": "system", "content": "S"}, {"role": "user", "content": "hi"}, {"role": "assistant", "content": "yo"}]
+
+
+def test_text_and_lengths():
+    ex = build_example(CHAT, encode, 1000)
+    assert decode(ex["input_ids"]) == "<|system|>\nS<|end|><|user|>\nhi<|end|><|assistant|>\nyo<|end|>"
+    assert len(ex["input_ids"]) == len(ex["labels"])
+
+
+def test_only_the_answer_and_end_marker_are_learned():
+    assert decode(build_example(CHAT, encode, 1000)["labels"]) == "yo<|end|>"
+
+
+def test_multi_turn():
+    chat = CHAT + [{"role": "user", "content": "more"}, {"role": "assistant", "content": "ok"}]
+    assert decode(build_example(chat, encode, 1000)["labels"]) == "yo<|end|>ok<|end|>"
+
+
+def test_too_long_is_dropped_not_cut():
+    assert build_example(CHAT, encode, 10) is None
+
+
+def test_invalid_conversations():
+    for chat in ([], CHAT[:2]):
+        with pytest.raises(ValueError):
+            build_example(chat, encode, 100)
+@demo
+vocabulary = {}
+def encode(text):
+    import re
+    return [vocabulary.setdefault(t, len(vocabulary)) for t in re.findall(r"<\|\w+\|>|\w+|\S|\n", text)]
+
+chat = [{"role": "user", "content": "Classify: late delivery"}, {"role": "assistant", "content": "shipping"}]
+example = build_example(chat, encode, 64)
+names = {v: k for k, v in vocabulary.items()}
+for token, label in zip(example["input_ids"], example["labels"]):
+    print(f"{names[token]!r:16} {'learn' if label != IGNORE else '-'}")
+@edge
+- Several assistant turns
+- Example longer than the limit
+- Last message from the user
+@explain
+Learning the end marker teaches the model to stop. Dropping too-long examples is safer than truncating, because a cut example teaches the model to stop in the middle or to omit the end. The demo print is the check that you should do with your real tokeniser before every training run.
+@criteria
+- All tests pass
+- You can predict the behaviour if the end marker were masked
+
+=== code | i | 2 | Dataset audit and leakage-free split
+@problem
+Write `audit(train, test, near=0.8)` for lists of `{"prompt", "answer"}`. Return a dictionary with `duplicates` (count of exact duplicate prompts within train after normalising case and whitespace), `conflicts` (sorted list of normalised prompts that appear in train with different normalised answers), `exact_leaks` (indexes of test items whose prompt occurs in train), `near_leaks` (indexes of other test items whose Jaccard similarity of word 3-gram sets with any train prompt is at least `near`), and `empty` (count of train items with an empty answer).
+@input
+Two lists of dictionaries and a threshold.
+@constraints
+- For prompts shorter than three words use the whole tuple of words as a single 3-gram
+- `duplicates` counts items beyond the first occurrence
+@starter
+def audit(train, test, near=0.8):
+    raise NotImplementedError
+@solution
+def _norm(text):
+    return " ".join(text.lower().split())
+
+
+def _grams(text):
+    words = _norm(text).split()
+    if len(words) < 3:
+        return {tuple(words)}
+    return {tuple(words[i:i + 3]) for i in range(len(words) - 2)}
+
+
+def audit(train, test, near=0.8):
+    answers, duplicates = {}, 0
+    for item in train:
+        key = _norm(item["prompt"])
+        duplicates += key in answers
+        answers.setdefault(key, set()).add(_norm(item["answer"]))
+    train_grams = [_grams(key) for key in answers]
+    exact, close = [], []
+    for index, item in enumerate(test):
+        key = _norm(item["prompt"])
+        if key in answers:
+            exact.append(index)
+            continue
+        grams = _grams(key)
+        if any(len(grams & other) / len(grams | other) >= near for other in train_grams):
+            close.append(index)
+    return {
+        "duplicates": duplicates,
+        "conflicts": sorted(k for k, a in answers.items() if len(a) > 1),
+        "exact_leaks": exact,
+        "near_leaks": close,
+        "empty": sum(not item["answer"].strip() for item in train),
+    }
+@tests
+from exercise import audit
+
+T = lambda p, a="x": {"prompt": p, "answer": a}
+
+
+def test_clean():
+    assert audit([T("How do I reset it")], [T("Where is my invoice")]) == {
+        "duplicates": 0, "conflicts": [], "exact_leaks": [], "near_leaks": [], "empty": 0}
+
+
+def test_duplicates_and_conflicts():
+    r = audit([T("Reset it", "a"), T("reset  IT", "a"), T("RESET it", "b")], [])
+    assert r["duplicates"] == 2 and r["conflicts"] == ["reset it"]
+
+
+def test_exact_and_near_leaks():
+    train = [T("please tell me how i can reset my account password today")]
+    test = [T("Please tell me how I can reset my account password today"),
+            T("please tell me how i can reset my account password today now"),
+            T("what is the weather")]
+    r = audit(train, test)
+    assert r["exact_leaks"] == [0] and r["near_leaks"] == [1]
+
+
+def test_short_prompts_and_empty_answers():
+    r = audit([T("hi", " ")], [T("hello")])
+    assert r["empty"] == 1 and r["near_leaks"] == []
+@demo
+train = [{"prompt": "Translate the product name for the German shop page", "answer": "A"},
+         {"prompt": "translate the product name for the german shop page", "answer": "B"},
+         {"prompt": "Summarise this ticket", "answer": ""}]
+test = [{"prompt": "Translate the product name for the German shop page now", "answer": "A"},
+        {"prompt": "Write a refund email", "answer": "C"}]
+for name, value in audit(train, test).items():
+    print(f"{name:12} {value}")
+@edge
+- Prompts with fewer than three words
+- Same prompt with conflicting answers
+- Differences only in case or spacing
+@explain
+Conflicting answers teach the model an average that nobody wants, and leaks make the evaluation worthless. N-gram overlap is a simple way to find near-copies; embeddings find paraphrases too, at higher cost.
+@criteria
+- All tests pass
+- You can decide what to do with each finding: remove, correct or move to another split
+
+=== predict | i | 3 | Memory and parameter arithmetic
+@problem
+Estimate each value on paper first, then run the calculation.
+@code
+def full_training_gb(billions):
+    # float32 weights + gradients + two AdamW states
+    return billions * 4 * 4
+
+
+def lora_params(layers, d_in, d_out, r, modules):
+    return layers * modules * r * (d_in + d_out)
+
+
+def qlora_gb(billions, trainable):
+    base = billions * 0.5
+    adapters = trainable * 4 * 4 / 1e9
+    return base, adapters
+
+
+print("full fine-tuning 8B:", full_training_gb(8), "GB before activations")
+trainable = lora_params(layers=32, d_in=4096, d_out=4096, r=16, modules=2)
+print("LoRA parameters:", f"{trainable:,}", f"({trainable / 8e9:.3%} of the model)")
+base, adapters = qlora_gb(8, trainable)
+print("QLoRA base:", base, "GB, adapters with optimiser:", round(adapters, 2), "GB")
+print("adapter file at 16-bit:", round(trainable * 2 / 1e6, 1), "MB")
+@explain
+Full fine-tuning needs weights, gradients and two optimiser states in 32-bit, so about 16 bytes per parameter. LoRA trains about 0.1% of the model, so gradients and optimiser state almost vanish, and the 4-bit base fits on a consumer GPU. Activations come on top in both cases and grow with sequence length and batch size. The adapter is a small file, which makes versioning and several variants practical.
+@criteria
+- Estimates within a factor of 1.5
+- You can name what is missing from the QLoRA estimate
+
+=== debug | a | 4 | The adapter that learned the wrong thing
+@needs torch
+@problem
+This training step should teach a frozen model to answer through a trainable adapter. After training, the base model is damaged and the loss includes padding and the prompt. Find three defects.
+@code
+import torch
+from torch import nn
+
+IGNORE = -100
+
+
+def training_step(base, adapter, head, ids, labels, pad_id, optimizer_class=torch.optim.SGD):
+    optimizer = optimizer_class([*base.parameters(), *adapter.parameters()], lr=0.1)
+    hidden = base(ids)
+    logits = head(hidden + adapter(hidden))
+    targets = torch.where(labels == IGNORE, ids, labels)
+    loss = nn.functional.cross_entropy(logits.flatten(0, 1), targets.flatten())
+    loss.backward()
+    optimizer.step()
+    return loss.item()
+@solution
+import torch
+from torch import nn
+
+IGNORE = -100
+
+
+def training_step(base, adapter, head, ids, labels, pad_id, optimizer_class=torch.optim.SGD):
+    for module in (base, head):
+        for p in module.parameters():
+            p.requires_grad_(False)
+    optimizer = optimizer_class(adapter.parameters(), lr=0.1)
+    hidden = base(ids)
+    logits = head(hidden + adapter(hidden))
+    targets = labels.masked_fill(ids == pad_id, IGNORE)
+    loss = nn.functional.cross_entropy(
+        logits[:, :-1].flatten(0, 1), targets[:, 1:].flatten(), ignore_index=IGNORE
+    )
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+    return loss.item()
+@tests
+import torch
+from exercise import training_step
+from torch import nn
+
+
+def setup():
+    torch.manual_seed(0)
+    return nn.Embedding(20, 8), nn.Linear(8, 8), nn.Linear(8, 20), torch.tensor([[3, 4, 5, 6, 0]]), torch.tensor([[-100, -100, 5, 6, -100]])
+
+
+def test_base_and_head_stay_frozen():
+    base, adapter, head, ids, labels = setup()
+    before = base.weight.clone()
+    training_step(base, adapter, head, ids, labels, 0)
+    assert torch.equal(before, base.weight) and head.weight.grad is None
+
+
+def test_loss_uses_shifted_answer_tokens_only():
+    base, adapter, head, ids, labels = setup()
+    with torch.no_grad():
+        h = base(ids)
+        logp = head(h + adapter(h)).log_softmax(-1)
+        expected = -(logp[0, 1, 5] + logp[0, 2, 6]) / 2
+    assert abs(training_step(base, adapter, head, ids, labels, 0) - expected.item()) < 1e-5
+
+
+def test_learns():
+    base, adapter, head, ids, labels = setup()
+    losses = [training_step(base, adapter, head, ids, labels, 0) for _ in range(200)]
+    assert losses[-1] < losses[0] * 0.5
+@explain
+1. The optimiser receives the base parameters, so the "frozen" model changes. 2. Masked labels are replaced with the input ids, so prompt and padding count in the loss. 3. Logits and targets are not shifted by one position, so the model learns to copy the current token instead of predicting the next. Gradients are also never cleared. Libraries handle the shift internally, and you must know whether yours does, or you will shift twice.
+@criteria
+- All tests pass
+- You can explain how each defect would appear in the generated text
+
+=== implement | a | 5 | Controlled fine-tuning experiment
+@problem
+Choose a narrow task, for example turning support tickets into a fixed JSON summary. Create at least 300 training, 50 validation and 100 test examples. Compare four systems: small base model with a short prompt, the same with your best few-shot prompt, the small model with a LoRA adapter, and a larger model with your best prompt.
+@expect
+A report with dataset card, configuration, learning curves, a results table with intervals, regressions, cost and latency, and a clear recommendation. Exact scores depend on task and model.
+@solution
+Write the criteria first, for example "the adapter must reach at least 95% valid JSON and field accuracy not more than 2 points below the large model". Split by original ticket before augmentation. Run the smoke test, then one run with standard settings, and change only one factor in up to two further runs. Evaluate the exact artefact to be served, after merging or quantisation. Expect the few-shot prompt to be a strong competitor on accuracy and the adapter to win in format stability, prompt length and cost. If the large model has higher accuracy, show which field causes the gap. Include 20 general prompts and 20 safety prompts before and after. The recommendation must say what would change it, such as volume or a better base model.
+@explain
+The value is the controlled comparison. A negative result with clear evidence is a success and a convincing portfolio piece.
+@criteria
+- Criteria defined before training
+- Four systems on the same test set
+- Regression and safety checks included
+- Recommendation with conditions
+
+=== scenario | i | 1 | "Train it on our documents"
+@problem
+A company wants to fine-tune a model on 20,000 internal PDFs so that employees can ask questions. Policies change monthly, some documents are confidential to departments, and managers want to see sources. The vendor proposes fine-tuning for 80,000. Advise the company.
+@expect
+A clear recommendation with the reasons connected to the three facts, an alternative, and a cheap experiment.
+@solution
+Do not fine-tune for this purpose. Monthly changes would require constant retraining and old statements would remain in the weights. Department permissions cannot be enforced inside one model, because anything learned can appear for anyone. Sources cannot be given for knowledge from weights. Recommend RAG: ingestion with versions and access rights, hybrid search, answers with verified citations and abstention. Experiment in two weeks with 300 documents and 60 real questions: compare a simple RAG baseline with the model without documents. Fine-tuning can become useful later for a narrow reason, such as the company's answer style or a smaller model for cost, with a dataset of a few hundred examples and not with 20,000 raw PDFs. Ask the vendor how they would remove a withdrawn policy from the trained model; the answer usually ends the discussion.
+@explain
+The three facts, change, permission and sources, each independently rule out fine-tuning as the main approach.
+@criteria
+- Each of the three facts used as an argument
+- An alternative with a small experiment
+- A fair statement of when fine-tuning would help
+
+=== design | a | 6 | Adapters for 40 customers
+@problem
+A software company wants an individual writing style for 40 customers in its text assistant. All use the same 8B base model. Each customer has 200 to 800 approved texts. Traffic is uneven: three customers cause 60% of requests. Design training, serving, isolation and lifecycle.
+@expect
+A decision between prompts and adapters, a serving concept, data isolation, evaluation and an update process.
+@solution
+First test whether a style guide with three to five examples in the prompt is enough; offer adapters only where a blind comparison shows a clear gain, because each adapter causes maintenance. For the rest, train one LoRA adapter per customer with an automated pipeline: check data, split, train with fixed configuration, evaluate on held-out texts and register with base revision, data hash and scores. Serve one base model with dynamically loaded adapters; keep the three busy ones always in memory and load the others with a cache. Load-test with mixed adapters, since mixed batches can reduce throughput. Isolation: data, adapters and logs are separated per customer, the adapter is selected from the authenticated tenant and never from request text, and there is a test that tenant A cannot select B's adapter. Lifecycle: retrain when the customer approves new texts or the base changes, delete adapter and data at the end of the contract, and prepare one project per year for migration to a new base model. The customers' contracts must allow the use of their texts for training.
+@explain
+One shared base with small adapters fits the economics, but the first question remains whether a prompt is sufficient.
+@criteria
+- Prompt baseline considered first
+- Adapter selected from the authenticated tenant
+- Cache strategy for uneven traffic
+- Contract end and base model change planned

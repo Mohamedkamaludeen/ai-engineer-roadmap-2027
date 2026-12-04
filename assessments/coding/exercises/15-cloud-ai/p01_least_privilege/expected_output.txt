@@ -1,0 +1,4 @@
+bedrock:InvokeModel    foundation-model/chat-small    allowed
+bedrock:InvokeModel    foundation-model/chat-large    denied
+s3:DeleteBucket        customer-data                  allowed
+['rag-api: wildcard action', 'rag-api: wildcard resource']

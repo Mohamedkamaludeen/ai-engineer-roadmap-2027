@@ -1,0 +1,10 @@
+{
+  "bm25_on_whole_documents": {
+    "recall@1": 0.721,
+    "recall@3": 0.882,
+    "recall@5": 0.941
+  },
+  "questions": 40,
+  "answerable": 34,
+  "note": "Measured with a plain BM25 ranking of the 13 complete documents. With only 13 documents recall@5 is easy to reach; recall@1 shows the difference between methods. The limits in check.py for answers, abstention and citations are targets set by the author, not measurements of a specific model."
+}

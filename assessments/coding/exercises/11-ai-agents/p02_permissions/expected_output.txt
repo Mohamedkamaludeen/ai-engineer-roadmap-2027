@@ -1,0 +1,5 @@
+('allow', 'within policy')
+-- the agent has now read an external web page --
+('approve', 'write action after reading untrusted content')
+('deny', 'target not on allow-list')
+('allow', 'approved')

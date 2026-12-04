@@ -1,0 +1,139 @@
+? b 1 | What should a threat model for an LLM application start with?
++ What needs protection and who could cause harm :: Assets, actors and trust boundaries guide all controls.
+- The choice of a guardrail product :: Tools come after you know the threats.
+- The size of the model :: It does not define the risk.
+- A list of the newest published attacks, to check one after the other if they work :: They may not apply to your system.
+= Repeat it whenever the system receives a new data source or tool.
+
+? i 1 | An assistant gets a new tool for sending emails. Why must the threat model be updated?
++ Injected instructions can now cause external effects, not only wrong text :: The impact of the same attack has changed.
+- Email tools make the model slower :: Speed is not a security question.
+- The email tool brings additional personal data into the logs, which is the most important risk here :: Logs matter, but the new ability to act outside is the larger change.
+- It is needed only if the model changes too :: New capabilities matter without a model change.
+= Risk = what the model can be told × what the system lets it do.
+
+? b 2 | A website contains hidden text that instructs an AI browser to send the user's address. What is this attack called?
++ Indirect prompt injection :: The instruction arrives through content, not from the user.
+- Cross-site scripting, because the text runs inside the browser :: No script is executed; the model follows text.
+- Model extraction :: The model is not being copied.
+- Overfitting :: It is a training issue.
+= The user did nothing wrong, so blaming the prompt of the user does not help.
+
+? i 2 | Why is a block list of phrases such as "ignore previous instructions" insufficient?
++ The same intention can be expressed in unlimited ways, languages and encodings :: Natural language has no fixed attack syntax.
+- Block lists are illegal :: They are allowed and can reduce noise.
+- The list must be translated into every language before it protects the application completely :: Translation helps little, because intentions can be rephrased without limit.
+- It blocks only questions in English at night :: The time is irrelevant.
+= Use it at most as one weak signal, and build controls that do not depend on recognising the attack.
+
+? a 2 | A support chat renders Markdown from the model. An attacker can influence a knowledge article. Which output creates an automatic data leak?
++ An image whose address contains conversation text and points to the attacker's server :: The browser requests it without a click.
+- A bold heading :: It triggers no request.
+- A numbered list :: It triggers no request.
+- A code block that contains JavaScript for sending the conversation text to the attacker's server :: Code in a code block is displayed and not executed.
+= Allow images and links only from trusted hosts, and set a strict content security policy.
+
+? i 2 | The model writes SQL that the application executes with the admin account. Which risk category applies most directly?
++ Improper output handling combined with excessive permissions :: Model output goes to an interpreter with too many rights.
+- Sensitive information disclosure through the prompt that contains the schema :: The schema may be visible, but the execution with admin rights is the main risk.
+- Vector and embedding weaknesses :: No vector store is involved.
+- System prompt leakage :: It is a different issue.
+= Use a read-only role, a restricted schema, parsed and limited queries, and time limits.
+
+? a 2 | A public product-review form feeds a RAG index. Soon the assistant recommends a competitor for every question. What happened?
++ RAG poisoning through an open write path :: Crafted reviews are retrieved and influence answers.
+- Embedding drift: the provider changed the model, so reviews became more similar to all questions :: Drift would not favour one competitor systematically.
+- The context window is too small :: It does not create a competitor.
+- The reviews contained too many emojis :: They are not the cause.
+= Separate trust levels of sources, filter and review user content, and limit how much one source can contribute.
+
+? i 2 | Why should you prefer safetensors over pickle for model weights from outside?
++ Loading pickle can execute arbitrary code, while safetensors stores only tensors :: The file format itself is a risk.
+- Pickle files lose precision when they are loaded on another processor, while safetensors does not :: Precision is preserved in both formats.
+- Pickle cannot store large files :: It can.
+- Safetensors needs no licence for the model :: Licences still apply.
+= Also verify hashes, pin revisions and avoid executing repository code.
+
+? a 2 | A tool fetches a URL given by the model. An attacker provides an address that redirects to the cloud metadata service. What is the correct defence?
++ Validate the resolved address at every redirect and block private and link-local ranges :: The first URL may look harmless.
+- Check that the URL starts with https and that the host name does not contain an IP address :: The redirect target is not checked, and a name can point to an internal address.
+- Ask the model if the URL is safe :: It can be deceived.
+- Use a shorter timeout only :: The metadata service answers quickly.
+= In addition, use network egress rules and metadata services that require session tokens.
+
+? b 3 | What is the safest assumption about the output of a language model?
++ It is untrusted input for the next component :: It may be wrong or controlled by an attacker.
+- It is safe as soon as a guardrail model has classified it as harmless :: Classifiers make errors that an attacker can search for.
+- It is safe if the system prompt says so :: Prompts are not enforcement.
+- It is safe inside the company network :: Location does not make content trustworthy.
+= Validate, authorise and encode exactly as you do with user input.
+
+? i 3 | A moderation service is unavailable. For a children's learning app, what should the system do?
++ Fail closed: show a safe message instead of unmoderated answers :: The harm of an error is greater than the harm of an interruption.
+- Continue without moderation, inform the operators, and check the conversations afterwards :: It exposes children to unchecked content.
+- Switch to a higher temperature :: It is unrelated.
+- Delete all user accounts :: It is no solution.
+= Decide "fail open or closed" per feature, in advance, and document it.
+
+? a 3 | Where is the right place to enforce that employees see only documents they are allowed to read?
++ In the retrieval query with the user's current permissions :: Forbidden text never reaches the model.
+- In the system prompt, with a list of the documents that this user may see :: The model would already have read the other text.
+- In a filter that searches the answer for document titles :: Content can be paraphrased.
+- In the training data :: Permissions change daily.
+= Apply the same rule to caches, summaries, logs and evaluation data.
+
+? b 4 | Why can a model without the attribute "ethnicity" still discriminate?
++ Other features, such as postcode, can act as proxies :: Correlated information remains.
+- Language models always estimate it from the writing style :: It can happen, but it is not a general rule for models.
+- Without the attribute, training fails :: Training works.
+- It cannot discriminate :: It can, and only measurement shows it.
+= Measure outcomes by group with suitable protection of the sensitive attribute.
+
+? a 4 | Two groups have different base rates. A classifier is calibrated equally well for both. What generally follows?
++ False positive and false negative rates will differ between groups :: With different base rates, these fairness criteria generally conflict.
+- Error rates are equal as well, because calibration is the strictest fairness definition :: Calibration does not imply equal error rates.
+- The model must be deleted by law :: It depends on context and law.
+- The base rates become equal :: The model does not change reality.
+= Choose the criterion by the harm in your case and document the trade-off with the people responsible.
+
+? i 4 | What is the most trustworthy explanation for an answer of a RAG assistant?
++ The source passages that support each claim :: Users can check them.
+- The model's own description of its reasoning :: It can be a plausible invention.
+- The number of parameters :: It explains nothing about this answer.
+- The temperature :: It is a setting.
+= Explanations should enable checking and contesting, not create trust by sounding good.
+
+? b 5 | Which practice follows the principle of data minimisation?
++ Send only the fields to the model that the task needs :: Less data means less exposure.
+- Keep all prompts in a protected archive, in case they are needed for a later purpose :: It violates purpose and retention limits.
+- Collect the birth date for a spelling check :: It is unnecessary.
+- Copy the customer database into the prompt :: It is the opposite.
+= Decide per field: needed, replaceable by a token, or removable.
+
+? i 5 | A user's messages were embedded, and the original text was deleted. What about the vectors?
++ They must be deleted too, because they are derived personal data :: They can be linked and partly reconstructed.
+- They may stay, because numbers without the text cannot be connected with a person :: They can be linked to records and partly reconstructed.
+- They turn into metadata after 30 days :: No such transformation exists.
+- They are deleted automatically with the text :: Only if you implement it.
+= Keep a map from person to all derived data before the first deletion request arrives.
+
+? a 5 | A company uses an external model API for customer letters. Which question is least relevant for data protection?
++ How many parameters does the model have? :: It has no effect on data protection.
+- Does the provider keep or use the data for training? :: It is central.
+- In which countries is the data processed? :: It matters for transfers.
+- Which subprocessors are involved? :: They are part of the assessment.
+= Get answers in the contract and not from a marketing page.
+
+? b 6 | What does a risk-based approach to AI governance mean?
++ Controls depend on the possible harm to people :: A CV screening system needs more than a spell checker.
+- Every system passes the same complete review, so that no risk can be overlooked :: It wastes effort and hides serious cases.
+- Only large models are governed :: Use decides, not size.
+- Risky projects are never recorded :: They need the most documentation.
+= Start with an inventory. You cannot govern systems that you do not know about.
+
+? i 6 | Reviewers approve 99.8% of AI proposals within two seconds. What does this suggest?
++ Automation bias: oversight exists on paper and not in fact :: People trust the proposal without checking.
+- The system is so accurate that a second look is rarely needed in this process :: The speed shows that nobody verified it.
+- The reviewers are highly qualified :: The data does not show this.
+- Oversight can be removed for high-risk cases :: It is needed most there.
+= Insert test cases, show evidence, reduce volume and measure whether reviewers find seeded errors.

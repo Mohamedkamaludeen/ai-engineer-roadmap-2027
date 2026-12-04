@@ -1,0 +1,2 @@
+rank  4: 4,096 of 398,848 parameters trainable (1.03%)
+rank 16: 16,384 of 411,136 parameters trainable (3.99%)

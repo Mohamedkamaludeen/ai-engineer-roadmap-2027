@@ -1,0 +1,90 @@
+@id 07
+@slug generative-ai-llms
+@title Generative AI and LLM Fundamentals
+@short LLM Fundamentals
+@stage llm-engineer
+@badge llm-developer
+@summary Understand how large language models are built, how they generate text, why they fail, and how to choose, size and cost one for a real workload.
+@milestone You can choose a model with a written rationale, predict its cost, latency and memory, and explain its failure modes without mystique.
+@objectives
+- Describe the path from pretraining to an aligned assistant and what each stage adds
+- Explain decoding and choose sampling settings for a task
+- Explain hallucination and other limitations mechanically, and select mitigations
+- Use embeddings for similarity and know how they relate to generation
+- Select between open and proprietary models using your own evaluation, licence and operating constraints
+- Estimate memory, latency, throughput and cost, including quantisation and long context
+@prereq
+- Module 06: tokenisation, attention, KV cache and decoder-only models
+- Module 02: softmax, temperature and cross-entropy
+@reuse
+- Capacity planning, latency budgets and unit economics are familiar; the units are now tokens
+- Vendor selection, licensing and exit planning are the same discipline as for any dependency
+@extend
+- The same input can produce different outputs, so contracts become distributions plus validation
+- A model upgrade is a behavioural change without a changelog you can fully trust
+- Model knowledge has a cut-off date and no built-in access to your data
+@exercises
+- Run one prompt 20 times at three temperatures and describe the differences with numbers
+- Build a spreadsheet or script that estimates monthly cost from requests, input, output and cached tokens
+- Run a small open model locally, full precision and quantised, and compare memory, speed and answers
+- Write a one-page model selection record for a feature you know
+
+## From text to assistant
+> Each training stage explains a behaviour you will see in production.
+### What generative AI is | C
+What generative AI is; Generative vs discriminative models; Modalities: text, image, audio, video, code; Foundation models; LLM architecture in one page; Scale: parameters, tokens and compute; Emergent abilities and the debate ~O; AI Engineer vs ML Engineer vs researcher roles
+v explain | What is a foundation model, and what changes for engineers? :: A model pretrained on broad data that can be adapted to many tasks. Work moves from training a model per task to building context, tools, evaluation and controls around a general one.
+v apply | Give one task where a generative model is unnecessary. :: Any fixed-label decision on structured data, such as predicting late payment from account fields.
+### Training stages | C
+Pretraining; Training data and data quality; Scaling laws (awareness) ~I; Fine-tuning; Instruction tuning; Alignment; Human feedback and preference data; RLHF and direct preference optimisation; Reinforcement learning on verifiable tasks ~I; Reasoning models and hidden thinking tokens; Knowledge cut-off; Distillation; Synthetic data ~I
+v explain | What would a purely pretrained model do with the input "What is the capital of France?" :: It continues the text. It might answer, but it might also produce more quiz questions. Instruction tuning teaches it to treat the text as a request.
+v do | Compare a base and an instruction-tuned version of the same small open model with three prompts. :: The base model continues the pattern while the tuned model answers in the requested format.
+### Inference and next-token prediction | C
+Inference; Next-token prediction; Autoregressive loop; Logits and softmax; Stop sequences and end tokens; Maximum output length; Prefill vs decode phases; Time to first token; Tokens per second; Speculative decoding ~A; Why long outputs dominate latency
+v explain | Why is generating 500 tokens slower than reading 5,000? :: The prompt is processed in parallel during prefill, while output tokens are created one after another, each needing a forward pass.
+v do | Measure time to first token and tokens per second for a short and a long prompt. :: A longer prompt mainly raises the time to first token; a longer output raises the total time linearly.
+
+## Controlling generation
+> Decoding settings are configuration with consequences. Treat them as part of the release.
+### Sampling | C
+Sampling; Greedy decoding; Temperature; Top-k; Top-p (nucleus sampling); Interaction of settings; Min-p ~O; Frequency and presence penalties; Beam search and where it fits ~I; Logit bias ~A; Seeds and reproducibility limits; Parameters not supported by some reasoning models; Constrained decoding with grammars or schemas ~I
+v explain | Does temperature 0 guarantee identical outputs? :: No. It selects the most likely token, but batching, floating-point order, hardware and model updates can still change results. Design for small differences.
+v do | With probabilities [0.5, 0.3, 0.15, 0.05], which tokens survive top-k = 3 and top-p = 0.8? :: Top-k keeps the first three. Top-p keeps the smallest set reaching 0.8, which is the first two.
+v apply | Choose settings for JSON extraction and for brainstorming names. :: Low temperature with schema-constrained output for extraction. Higher temperature with several samples and de-duplication for brainstorming.
+### Tokens and context windows | C
+Tokens; Counting tokens before a call; Context windows; Input, output and reasoning token budgets; Position effects in long context; Context rot: quality falls as irrelevant text grows; Context management; Truncation strategies; Summarising history; Prompt caching of stable prefixes; Why a large window does not replace retrieval
+v explain | A model has a 1-million-token window. Why not send the whole knowledge base in each request? :: Cost and latency grow with each token, accuracy drops when relevant facts are buried, access control per document is lost, and citations become harder to verify.
+v do | Write a function that keeps the system prompt and as many recent turns as fit in N tokens. :: It always reserves room for the output, drops the oldest complete turns first and never splits a tool call from its result.
+
+## Embeddings and semantic similarity
+> Embeddings are the second product of language models and the basis of search, clustering and memory.
+### Vector representations | C
+Embeddings; Vector representations of text; Semantic similarity; Embedding models vs generative models; Dimensions and storage; Similarity thresholds are model specific; Clustering and deduplication; Classification with embeddings; Matryoshka (shortenable) embeddings ~I; Multilingual embeddings; Limits: negation, numbers and exact codes
+v explain | Can you compare embeddings from two different models? :: No. Each model defines its own space. Changing the embedding model means re-embedding the whole collection.
+v do | Embed five sentences including a paraphrase and a negation, and print the similarity matrix. :: The paraphrase scores high. The negated sentence usually also scores high, which shows the limit.
+
+## Limitations
+> Reliable products are designed around known weaknesses, not around demos.
+### Hallucinations | C
+Hallucinations; Why models state false things fluently; Intrinsic vs extrinsic hallucination; Fabricated citations, names and APIs; Grounding with sources; Letting the model say it does not know; Verification steps; Confidence and calibration of statements; Communicating uncertainty in the interface
+v explain | Why do language models hallucinate? :: They are trained to produce likely text, not verified statements. When knowledge is missing or the prompt presupposes something false, the likely continuation is still a fluent answer, and training often rewards guessing over abstaining.
+v do | Ask a model about an invented product feature, with and without an instruction to rely only on provided text. :: Without grounding it often invents details. With a source and permission to decline, it usually says the information is not available.
+### Capabilities and limits | C
+Model capabilities; Model limitations; Arithmetic and counting; Multi-step reasoning; Sensitivity to phrasing; Sycophancy; Outdated knowledge; Bias from training data; Non-determinism; Instruction conflicts; Memorisation and privacy; Benchmarks: what they measure and contamination; Building a private task benchmark
+v explain | A model leads a public benchmark. Why might it be worse for you? :: The benchmark may not resemble your inputs, may be contaminated by training data, ignores your latency, cost and language needs, and averages hide failures on your key cases.
+v do | Write ten test cases for a task you know, with pass criteria, and run two models. :: You have a small table of pass rates and at least one surprising failure.
+
+## Choosing and hosting models
+> Model choice is an engineering decision with a review date, not a preference.
+### Model selection | C
+Open-source vs proprietary models; Open weights vs open source; Licences and acceptable use; Model selection criteria; Quality on your evaluation set; Language and modality support; Data residency and retention terms; Small model first, escalate when needed; Reasoning model or standard model; Version pinning and deprecation; Exit plan and portability
+v explain | What is the difference between "open weights" and "open source" for models? :: Open weights means that you can download and run the parameters under a licence. Open source in the full sense also covers training data information and code, and permissive use rights. Many popular models are open weights only.
+v do | Write a decision record comparing three models for one feature. :: It states requirements, evaluation results, cost per request, latency, licence, risks, the decision and a review date.
+### Hosting and sizing | C
+Model hosting options: API, managed endpoint, self-hosted, on device; Model sizes; Memory for weights; KV cache memory; Quantization; 8-bit and 4-bit formats; GGUF, AWQ and GPTQ (awareness) ~I; Quality loss from quantisation; CPU offloading; Break-even between API and self-hosting; Operational burden of self-hosting
+v explain | What does quantisation trade? :: Lower precision reduces memory and often increases speed, at the cost of some accuracy that varies by model, bit width and task. Evaluate it on your own cases.
+v do | Will a 13-billion-parameter model fit on a 12 GB GPU at 16-bit, 8-bit or 4-bit? :: Weights need about 26, 13 and 6.5 GB. Only 4-bit leaves room for cache and overhead.
+### Latency, throughput and cost | C
+Latency; Throughput; Batching trade-off; Percentiles instead of averages; Cost per request from token prices; Input vs output price difference; Cached input discounts; Batch processing discounts; Retry and tool-loop multipliers; Cost per successful task; Budgets and alerts; Levers: shorter context, smaller model, caching
+v explain | Why is cost per successful task better than cost per request? :: A cheap model that needs three attempts or human correction may cost more per useful result than an expensive one that succeeds at once.
+v do | Calculate the cost of 100,000 requests with 2,000 input and 300 output tokens at prices of 1.00 and 4.00 per million tokens. :: Input 200 M tokens = 200; output 30 M tokens = 120; total 320.

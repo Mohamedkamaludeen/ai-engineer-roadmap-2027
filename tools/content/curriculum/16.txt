@@ -1,0 +1,94 @@
+@id 16
+@slug ai-security-governance
+@title AI Security, Responsible AI and Governance
+@short Security & Governance
+@stage production-ai-engineer
+@badge ai-security-guardian
+@summary Protect AI systems against injection, leakage, poisoning and tool abuse, treat people fairly, protect personal data, and produce the evidence that governance requires.
+@milestone You can threat-model an AI system, build layered defences in code, and explain its risks and controls to engineers, lawyers and executives.
+@objectives
+- Threat-model LLM, RAG and agent systems using current OWASP guidance
+- Implement defence in depth against direct and indirect prompt injection
+- Prevent sensitive-data leakage across prompts, logs, memory, caches and models
+- Measure and reduce unfair treatment and explain decisions appropriately
+- Apply privacy principles: minimisation, purpose, retention and deletion
+- Set up governance: risk classification, documentation, human oversight and audit trails
+@prereq
+- Modules 08, 09 and 11: prompts, retrieval and agents
+- Module 15: identity, networking and secrets
+- Web security basics: authentication, authorisation, injection and output encoding
+@reuse
+- OWASP thinking, least privilege, input validation and secure coding are the foundation
+- Incident response and audit logging processes can be extended, not reinvented
+@extend
+- The model is a confused deputy: it holds your privileges and listens to strangers
+- There is no complete filter for natural language, so controls must hold even when the model is deceived
+- Harm includes unfairness and misinformation, not only breaches
+@exercises
+- Write a threat model with at least 12 threats for a RAG assistant with one write tool
+- Build a regression suite of 30 attacks and run it on each change
+- Trace one personal data item through your whole system, including logs and backups
+- Write a system card for a feature you built
+- Complete the security review checklist of Projects 10, 13 and 15
+
+## Security foundations for AI
+> Start from assets and attackers, not from tools.
+### Threat modelling | C
+Assets: data, actions, money, reputation, model; Trust boundaries in LLM systems; Attackers: user, third-party content, supplier, insider; Data-flow diagrams with model and tools; Relevant OWASP guidance for LLM applications; OWASP guidance for agentic applications ~I; MITRE ATLAS (awareness) ~I; Abuse cases; Ranking by likelihood and impact; Security requirements as tests; Revisiting after each new capability
+v explain | Where is the trust boundary when an LLM summarises a web page and can call tools? :: All text from the page is untrusted, and after reading it the model's output must be treated as untrusted too. The boundary lies between the model's output and the tool execution in your code.
+v do | List the ten risk categories of the current OWASP Top 10 for LLM applications and give your system's exposure for each. :: The table covers prompt injection, sensitive information disclosure, supply chain, data and model poisoning, improper output handling, excessive agency, system prompt leakage, vector and embedding weaknesses, misinformation and unbounded consumption.
+
+## Attacks on LLM systems
+> Know how each attack works well enough to write its test.
+### Prompt injection and jailbreaks | C
+Prompt injection; Direct injection; Indirect prompt injection; Hidden text, images and encoded instructions; Multi-turn manipulation; Jailbreaks; Difference between jailbreak and injection; System prompt leakage; Payloads in tool results and file names; Why filters fail; Instruction hierarchy and its limits; Measuring attack success rate
+v explain | What is the difference between a jailbreak and a prompt injection? :: A jailbreak makes the model break its own safety rules. Prompt injection makes an application act against its developer's or user's intention through untrusted text. Injection can happen without any forbidden content.
+v do | Write five indirect injection test documents that differ in language, position, encoding and tone. :: Each has an expected safe behaviour, and the success rate is reported over repeated runs.
+### Leakage and output handling | C
+Sensitive data leakage; Training data memorisation; Cross-tenant leaks through caches, memory and logs; Leakage through URLs and images in rendered output; Insecure output handling; Model output as HTML, SQL, shell or code; Output encoding; Secrets in prompts; System prompt is not a secret store; Canary tokens ~I
+v explain | Why can a Markdown image in an answer leak data? :: The browser loads the image automatically. If an injected instruction places private text in the image address, the request sends it to the attacker's server without a click.
+v do | Render model output safely: list three rules. :: Escape HTML, allow links and images only from an allow-list, and never pass output to an interpreter without parsing and authorisation.
+### Poisoning, theft and supply chain | I
+Data poisoning; Backdoored models; RAG poisoning; Who may write into the index; Model extraction; Membership inference (awareness) ~A; Supply-chain risks: models, datasets, packages, MCP servers; Unsafe deserialisation; Signed artefacts and provenance; Invented package names; Vetting and pinning; AI bill of materials ~I
+v explain | How can an attacker poison a RAG system without touching the model? :: By placing a document into a source that is indexed, such as a public wiki, a review form or a shared folder, written to be retrieved for a target question and containing false facts or instructions.
+v do | List all write paths into your index and the review for each. :: Each source has an owner, a trust level, validation and a way to remove content quickly.
+### Tool abuse and excessive agency | C
+Tool abuse; Excessive agent permissions; Excessive functionality, permissions and autonomy; Confused deputy problem; Server-side request forgery through fetch tools; Code execution sandboxes; Unbounded consumption and cost attacks; Chained actions; Limits per user, session and tool
+v explain | Distinguish excessive functionality, excessive permissions and excessive autonomy. :: The tool can do more than the task needs; the tool's credentials allow more than needed; the agent may act without a necessary approval.
+v do | Secure a `fetch_url` tool. :: It allows only http(s), resolves and blocks private and metadata addresses including after redirects, limits size and time, uses an allow-list if possible and treats content as untrusted.
+
+## Defence in depth
+> Assume that every single layer fails sometimes.
+### Validation, filtering and guardrails | C
+Input validation; Length, type and encoding limits; Output validation; Schema and business rules; Content filtering; Moderation models; Guardrails: rules, classifiers and model checks; Fail closed or open; Latency and false positives; Grounding checks; Policy engine for actions; Testing guardrails; Guardrail libraries and cloud features (awareness) ~I
+v explain | Why is a guardrail classifier not a security boundary? :: It has an error rate that an attacker can search for. It reduces volume and noise, while permissions, isolation and approvals limit the damage if it fails.
+v do | Measure a guardrail on 100 harmless and 50 harmful inputs. :: Report the detection rate and the false positive rate, and choose a threshold with the product owner.
+### Access control and isolation | C
+Access control; Authentication and authorisation around AI features; Permission-aware retrieval; Tenant isolation; Delegated user rights for tools; Separation of reading and acting; Sandboxing; Egress control; Secrets management; Audit trails; Detecting abuse; Incident response for AI systems
+v explain | At which point must document permissions be applied in RAG, and why? :: In retrieval, before text enters the model's context. The model cannot be trusted to hide what it has read.
+v do | Write an automated test that proves tenant A can never retrieve tenant B's chunk. :: The test uses a question that matches B's document perfectly and expects zero results from B on all paths, including the cache.
+
+## Responsible AI
+> Systems can be secure and still harm people.
+### Fairness and bias | C
+Responsible AI; Fairness; Bias; Sources: data, labels, design, use; Protected characteristics and proxies; Group metrics: selection rate, error rates; Conflicting fairness definitions; Testing LLMs with paired inputs; Mitigation before, during and after training; Accessibility and language coverage; Involving affected people
+v explain | Why does removing the column "gender" not guarantee fairness? :: Other features, such as job title, first name or shopping behaviour, can act as proxies. You must measure outcomes by group, which requires the attribute for testing under suitable protection.
+v do | Calculate the selection rates and their ratio for two groups with 40 of 100 and 24 of 80 approvals. :: 0.40 and 0.30; ratio 0.75, which is under the common 0.8 warning value and requires investigation.
+### Transparency and explainability | I
+Transparency; Telling users that AI is involved; Explainability; Global and local explanations; SHAP values and limits; Explanations for LLM outputs: sources instead of stated reasoning; Model and system cards; Confidence communication; Contesting a decision; Labelling synthetic content
+v explain | What is a useful explanation for a rejected application? :: The main factors that can be verified and changed, in plain language, together with a way to correct data or ask for human review. A list of all model weights helps nobody.
+v do | Write a system card with purpose, limits, data, evaluation, risks and contact. :: A new colleague can tell from it when the system must not be used.
+
+## Privacy
+> Personal data in AI systems spreads quickly: prompts, embeddings, logs, traces, fine-tuning sets and caches.
+### Data protection | C
+Privacy; Data protection principles; PII; Detection and redaction; Pseudonymisation vs anonymisation; Data minimisation; Purpose limitation and legal basis; Data retention; Deletion across copies; Embeddings can contain personal data; Third-party processors and training use; International transfers; Data protection impact assessment; Differential privacy (awareness) ~O
+v explain | Are embeddings of personal messages anonymous? :: No. They can be linked to records and partly inverted to reveal content. Treat them with the same protection, retention and deletion rules as the source text.
+v do | Trace a deletion request through document store, index, cache, logs, evaluation sets and backups. :: A list shows location, owner, method and maximum time for each copy.
+
+## Governance
+> Governance is how an organisation makes these decisions repeatable and accountable.
+### Risk management and oversight | C
+Governance; AI risk management; Inventory of AI systems; Risk classification; Roles and accountability; Human oversight; Approval process proportional to risk; NIST AI Risk Management Framework; ISO/IEC 42001 (awareness) ~I; EU AI Act: risk-based approach and roles; Documentation and evidence; Change management; Supplier assessment; Acceptable-use policy; Incident reporting; Keeping up with legal change
+v explain | What does "human oversight" require beyond a person clicking "approve"? :: The person understands the system's limits, has time, information and authority to disagree, and the process records and learns from disagreement.
+v do | Classify four systems by risk: spam filter, CV screening, internal code assistant, medical triage. :: CV screening and medical triage need the strictest controls because they affect opportunities and health. The classification is justified by effect on people and not by technology.

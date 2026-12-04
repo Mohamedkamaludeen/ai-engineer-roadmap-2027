@@ -1,0 +1,10 @@
+component,unit,quantity_per_month,price_per_unit,monthly_cost,assumption
+model input tokens,million tokens,,,,questions x tokens per question
+model output tokens,million tokens,,,,
+embedding tokens,million tokens,,,,documents changed per month
+container service,vCPU hours,,,,minimum instances x 730
+database,instance hours,,,,size and storage
+object storage,GB,,,,
+private networking,hours and GB,,,,endpoints and gateways
+logs and traces,GB,,,,retention in days
+reserve 20 percent,,,,,

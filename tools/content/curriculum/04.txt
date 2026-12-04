@@ -1,0 +1,125 @@
+@id 04
+@slug machine-learning
+@title Machine Learning Fundamentals
+@short Machine Learning
+@stage data-ml-engineer
+@badge ml-practitioner
+@summary Frame problems, build baselines, train and compare classical models with scikit-learn, evaluate them with the right metric, and explain why they work. Classical ML remains the best tool for most tabular problems.
+@milestone You can take a business question to a validated, explained and reproducible model, and say when a simple rule is better.
+@objectives
+- Translate a business decision into a learning problem with a target, unit of prediction and cost of error
+- Build leakage-free scikit-learn pipelines for preprocessing, training and tuning
+- Explain how the main algorithm families work, fail and compare
+- Choose metrics and thresholds from the cost of mistakes
+- Diagnose overfitting, underfitting and data problems from learning curves and error analysis
+- Distinguish classical ML engineering from LLM application engineering and choose between them
+@prereq
+- Module 02: Core topics in vectors, probability, gradients and optimisation
+- Module 03: pandas, dataset splitting and leakage
+@reuse
+- Baselines and A/B thinking resemble performance engineering: measure before optimising
+- A scikit-learn pipeline is a composable interface with fit, transform and predict, and it can be tested as one
+@extend
+- Requirements include an acceptable error rate, not only behaviour
+- The artefact is code plus data plus learned parameters, and all three must be versioned
+- "Works on my test set" is a statistical claim that expires when the world changes
+@exercises
+- Beat a majority-class baseline on a tabular dataset and explain how much of the gain comes from each feature group
+- Plot learning curves for a high-bias and a high-variance model and prescribe a fix for each
+- Tune a decision threshold from a cost matrix instead of using 0.5
+- Build Project 03 (ML Prediction API) and Project 04 (Customer Churn Prediction)
+
+## What machine learning is
+> Choosing the right type of problem matters more than choosing the algorithm.
+### Landscape and problem types | C
+What machine learning is; AI vs ML vs DL; Rules vs learned models; Supervised learning; Unsupervised learning; Semi-supervised learning; Self-supervised learning (how LLMs learn); Reinforcement learning; Regression; Classification; Clustering; Dimensionality reduction; Ranking and recommendation ~I; Anomaly detection ~I
+v explain | When should you not use machine learning? :: When a simple rule solves the problem, when there is no data reflecting the decision, when errors are unacceptable without recourse, or when the decision must be fully explainable by fixed logic.
+v apply | Classify these tasks: predict delivery minutes, group customers without labels, flag spam, learn to play a game by trial. :: Regression, clustering, binary classification, reinforcement learning.
+### Framing a problem | C
+Unit of prediction; Features and labels; Defining the target precisely; Label delay; Prediction moment and available data; Cost of false positives and false negatives; Success metric vs business metric; Baseline models; Feasibility check; Human performance as a reference ~I
+v explain | "Predict churn" is not yet a learning problem. What is missing? :: The unit (customer-month), what counts as churn (for example no renewal within 30 days), the prediction moment, the action that follows and the cost of each error type.
+v do | Write a one-paragraph problem frame for predicting late deliveries. :: It names the row, target definition, when the prediction is made, features known then, the metric, the baseline and the action.
+
+## The modelling workflow
+> This workflow is the same for every algorithm. Master it once with scikit-learn.
+### Training, validation and testing | C
+Training; Validation; Testing; Train/test split; Cross-validation; Stratified and grouped folds; Time-series cross-validation; Nested cross-validation ~A; Generalisation; Random seeds and repeatability; Final refit on all training data
+v explain | Why is cross-validation better than one validation split on small datasets? :: Every example is used for validation once, so the estimate is less dependent on a lucky split and you see its variance across folds.
+v do | Run 5-fold cross-validation on a classifier and report mean and standard deviation. :: For example `cross_val_score(model, X, y, cv=5, scoring="f1")` reported as 0.81 ± 0.03.
+### scikit-learn as a framework | C
+Estimator API: fit, predict and predict_proba; Transformers: fit, transform; Pipeline; ColumnTransformer; Why pipelines prevent leakage; Scoring functions; Saving models with joblib and version risks; Custom transformers ~I; Reproducible configuration; Inspecting fitted attributes
+v explain | Why must preprocessing be inside the pipeline passed to cross-validation? :: It is then refitted on each training fold only. Fitting it once on all data lets validation rows influence the statistics.
+v do | Build a pipeline that scales numeric columns, one-hot encodes categories and fits logistic regression. :: A ColumnTransformer inside a Pipeline accepts a raw DataFrame in both fit and predict.
+
+## Features and preprocessing
+> On tabular problems, better features usually beat a fancier algorithm.
+### Preprocessing | C
+Data preprocessing; Normalization (min-max); Standardization (z-score); Which models need scaling; Encoding; One-hot encoding; Ordinal encoding; Target encoding and its leakage risk ~I; High-cardinality categories; Handling unseen categories at prediction time; Imputation inside the pipeline; Text features with TF-IDF (preview)
+v explain | Which of these need scaled inputs: logistic regression with regularisation, random forest, k-nearest neighbours? :: Logistic regression and k-nearest neighbours do. Tree-based models split on order, so monotonic scaling does not change them.
+v do | Configure one-hot encoding to survive a category never seen in training. :: `OneHotEncoder(handle_unknown="ignore")` gives all zeros for the new category.
+### Feature engineering and selection | C
+Feature engineering; Ratios, differences and counts; Date and cyclical features; Aggregations over history; Interaction terms; Binning ~I; Domain knowledge as a feature source; Feature selection; Filter, wrapper and embedded methods; Removing redundant features; Permutation importance; Stability of selected features ~I
+v explain | Why can adding many weak features hurt a model? :: Each one is an opportunity to fit noise, especially with few rows, and each adds cost, latency and another input that can break or drift in production.
+v do | Encode hour of day so that 23:00 and 00:00 are close. :: Use sin(2πh/24) and cos(2πh/24).
+
+## Generalisation
+> Almost every decision in training is a trade between fitting the data and fitting the noise.
+### Bias, variance and regularization | C
+Overfitting; Underfitting; Bias-variance trade-off; Training vs validation curves; Learning curves by data size; Model capacity; Regularization; L1 (lasso) and sparsity; L2 (ridge) and shrinkage; Elastic net ~I; Early stopping; More data vs better features; Double descent (awareness) ~A
+v explain | Training score is 0.99 and validation is 0.72. Name the problem and three fixes. :: High variance (overfitting). Regularise or simplify the model, get more data, and remove leaky or noisy features.
+v do | Plot validation score against tree depth from 1 to 20 and choose a depth. :: Training score keeps rising while validation peaks and falls. Choose the peak or the simplest depth within one standard error.
+### Hyperparameters and model selection | C
+Hyperparameters vs parameters; Grid search; Random search; Bayesian optimisation ~I; Search spaces on a log scale; Model selection; Comparing against the baseline; Overfitting the validation set; Complexity, latency and interpretability as criteria; Recording experiments
+v explain | Why does random search often beat grid search for the same budget? :: Usually only a few hyperparameters matter. Random search tries a new value of each important one in every trial, while a grid repeats them.
+v do | Run a 30-trial random search over a gradient boosting model and report the three best configurations. :: The report has mean scores with spread and shows whether the differences are meaningful.
+
+## Linear models and neighbours
+> Simple models are strong baselines, easy to explain and cheap to serve.
+### Linear and logistic regression | C
+Linear regression; Assumptions and residual plots; Interpreting coefficients; Multicollinearity; Logistic regression; The sigmoid and log-odds; Decision boundary; Odds ratios ~I; Multiclass strategies; Linear models on sparse text features
+v explain | In a logistic regression, a standardised feature has coefficient 0.7. What does it mean? :: One standard deviation increase multiplies the odds of the positive class by e^0.7, about 2.0, holding other features fixed.
+v do | Fit ridge regression with three regularisation strengths and show the coefficients shrinking. :: Larger alpha gives smaller absolute coefficients and, beyond a point, a worse validation score.
+### Margin, distance and probabilistic models | I
+Support vector machines; Margins and support vectors; Kernel trick; K-nearest neighbors; Choosing k and distance; Cost of prediction in k-NN; Naive Bayes; The independence assumption; Laplace smoothing; When each is a sensible choice
+v explain | Why can Naive Bayes classify text well although its independence assumption is false? :: Classification needs only the right class to have the highest score. Correlated words distort the probabilities more than the ranking, so predictions are good while probabilities are overconfident.
+v do | Classify with k = 1 and k = 50 on noisy data and compare the train and test scores. :: k = 1 has perfect training accuracy and worse test accuracy. k = 50 is smoother and may underfit.
+
+## Trees and ensembles
+> Gradient-boosted trees are the default for tabular data in industry.
+### Decision trees and forests | C
+Decision trees; Splits and impurity (Gini, entropy); Depth and leaf size; Why single trees overfit; Ensemble methods; Bagging; Random forests; Feature subsampling; Out-of-bag estimates; Impurity-based importance and its bias
+v explain | Why does averaging many deep trees reduce error? :: Each deep tree has low bias and high variance. Bootstrap samples and random feature subsets make their errors less correlated, so averaging cancels much of the variance.
+v do | Compare one deep tree with 300 trees on the same split. :: The forest scores higher on validation although both fit the training data almost perfectly.
+### Boosting | C
+Gradient boosting; Fitting residuals stage by stage; Learning rate and number of trees; XGBoost; LightGBM; Leaf-wise vs level-wise growth; Histogram binning; Native missing-value and category handling; Early stopping with a validation set; CatBoost ~O; Stacking and voting ~I; Monotonic constraints ~A
+v explain | How do bagging and boosting differ? :: Bagging trains models independently and averages them to cut variance. Boosting trains sequentially, each model correcting the previous errors, which cuts bias but can overfit.
+v do | Train LightGBM or scikit-learn's histogram gradient boosting with early stopping and report the chosen number of trees. :: Training stops after the validation score fails to improve for the set number of rounds.
+
+## Unsupervised learning
+> Use these to explore structure, compress data and find anomalies. Their results need interpretation, not just scores.
+### Clustering and dimensionality reduction | I
+K-means; Choosing k with elbow and silhouette; Sensitivity to scaling and shape; DBSCAN; Density parameters and noise points; Hierarchical clustering ~O; PCA; Explained variance; t-SNE and UMAP for visualisation only; Validating clusters with a downstream use
+v explain | When does k-means fail while DBSCAN succeeds? :: With non-spherical shapes or noise. K-means assumes compact, similarly sized groups and assigns every point, whereas DBSCAN follows density and can label noise.
+v do | Reduce a 30-feature dataset with PCA to keep 95% of the variance and report the number of components. :: Standardise first, then `PCA(n_components=0.95)` and read `n_components_`.
+
+## Evaluation
+> A metric is a decision about which mistakes matter.
+### Classification metrics | C
+Confusion matrix; Accuracy; Why accuracy fails with imbalance; Precision; Recall; F1 score; F-beta; ROC; AUC; Precision-recall curves; Average precision; Threshold selection from costs; Macro, micro and weighted averages; Log loss; Probability calibration ~I; Cohen's kappa ~O
+v explain | Fraud is 0.5% of transactions. Why prefer a precision-recall curve to ROC? :: ROC's false positive rate divides by a huge number of negatives, so many false alerts look negligible. Precision shows directly how many alerts are real.
+v do | From TP = 40, FP = 10, FN = 20, TN = 930 compute accuracy, precision, recall and F1. :: 0.97, 0.80, 0.667 and 0.727.
+### Regression metrics | C
+MAE; MSE; RMSE; R-squared; Choosing between MAE and RMSE; Percentage errors and division by small values; Quantile loss ~A; Residual analysis by segment; Comparing with a naive forecast
+v explain | RMSE is much larger than MAE. What does that tell you? :: A few errors are very large, because squaring weights them heavily. Look at those cases first.
+v do | For errors 1, 1, 1, 9 compute MAE and RMSE. :: MAE 3; RMSE √(84/4) = 4.58.
+### Model evaluation in practice | C
+Model evaluation plan; Evaluating by segment; Error analysis by reading examples; Handling class imbalance: weights, resampling and thresholds; Confidence intervals on metrics; Offline vs online evaluation; Explaining predictions with SHAP values ~I; Documenting a model (model cards); When to stop improving
+v explain | Overall accuracy is 92% but 61% for new users. What do you do? :: Report it, since the average hides a failing segment. Check the number and quality of examples there, add features available for new users, or route them to a fallback.
+v do | Read 30 misclassified examples and group them by cause. :: You produce a small table of causes with counts, and the largest cause defines the next experiment.
+
+## Classical ML and LLMs
+> AI Engineers are expected to know when an LLM is the wrong tool.
+### Choosing the approach | C
+Structured vs unstructured inputs; Cost, latency and determinism compared; Volume of labelled data; Interpretability and regulation; Using LLMs to label data or create features; Using embeddings with a linear classifier; Hybrid systems; Migration from LLM prototype to a small model
+v explain | You must classify 50 million support messages a month into 12 categories. LLM or classical? :: Use an LLM to prototype and label a sample, then train a small classifier on embeddings or TF-IDF. At this volume cost, latency and stability favour the small model, with the LLM as fallback for uncertain cases.
+v apply | Choose an approach for credit scoring on 40 numeric columns. :: Gradient boosting or logistic regression. The data is tabular, decisions need explanation and audit, and LLMs add cost without benefit.

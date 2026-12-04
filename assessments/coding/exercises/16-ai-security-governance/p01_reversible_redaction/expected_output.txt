@@ -1,0 +1,2 @@
+I am Sam, [EMAIL_1], [PHONE_1]. Refund to [IBAN_1] please.
+We will refund GB33 BUKB 2020 1555 5555 55 and confirm by mail to sam@shop.example.

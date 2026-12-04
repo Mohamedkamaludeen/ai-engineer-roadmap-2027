@@ -1,0 +1,5 @@
+             n_orders  total  avg_amount  days_since_last
+customer_id                                              
+c1                  2  34.25       17.12               12
+c2                  1  35.50       35.50               24
+c3                  1  12.00       12.00                2

@@ -1,0 +1,3 @@
+openai keys:    ['max_tokens', 'messages', 'model', 'tools'] 2 messages
+anthropic keys: ['max_tokens', 'messages', 'model', 'system', 'tools'] 1 messages
+Result(text='Sunny, 27 C', tool_calls=[], stop='end', input_tokens=21, output_tokens=6)

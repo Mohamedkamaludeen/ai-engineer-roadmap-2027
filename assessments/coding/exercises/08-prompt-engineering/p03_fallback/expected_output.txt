@@ -1,0 +1,2 @@
+('backup', 'backup answered: status?')
+all failed: [('primary', 'Fatal'), ('backup', 'Fatal')]

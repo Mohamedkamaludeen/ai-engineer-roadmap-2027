@@ -1,0 +1,97 @@
+@id 13
+@slug ai-evaluation
+@title AI Evaluation and Quality Engineering
+@short Evaluation
+@stage ai-application-engineer
+@badge ai-quality-engineer
+@summary Replace "it looks good" with evidence. Build datasets, metrics, calibrated judges, regression gates and online monitoring for classifiers, RAG systems and agents.
+@milestone You can tell a team whether a change made an AI system better, by how much, for whom, and with what confidence.
+@objectives
+- Explain how testing probabilistic systems differs from traditional software testing
+- Build golden datasets with ground truth, edge cases and version history
+- Select metrics for extraction, RAG, open text and agents, and know what each one misses
+- Calibrate LLM judges against people and recognise their biases
+- Run prompt and model comparisons with uncertainty
+- Integrate evaluation into CI, release decisions and production monitoring
+@prereq
+- Modules 08, 09 and 11: you need systems worth evaluating
+- Module 02: confidence intervals and paired comparison
+@reuse
+- Test pyramids, fixtures, CI gates and regression culture remain valid for all deterministic parts
+- Service-level objectives extend to quality objectives
+@extend
+- The oracle is often a person or a rubric, not an equality check
+- A test suite estimates a rate; passing is a threshold decision
+- The evaluation system itself needs validation
+@exercises
+- Write 40 evaluation cases for one feature, including 10 that should be refused or escalated
+- Label 50 outputs yourself, have a model judge label them too, and calculate the agreement
+- Add a quality gate to a CI pipeline and demonstrate that it blocks a harmful prompt change
+- Turn one production complaint into a permanent regression case
+- Build Project 09 (RAG Evaluation System)
+
+## Thinking in evaluations
+> If you cannot measure it, every change is a gamble.
+### Traditional testing vs AI testing | C
+Traditional software testing vs AI testing; Deterministic vs probabilistic output; What remains unit-testable; Evaluation pyramid: code checks, model-graded, human; Offline and online evaluation; Error analysis first; Defining "good" with stakeholders; Quality dimensions; Guard metrics; Evaluation-driven development; Cost of evaluation
+v explain | Why is one passing example no evidence of quality for an LLM feature? :: The output varies between runs and inputs. You need a rate over representative cases and repetitions with its uncertainty.
+v do | List the deterministic parts of a RAG system that deserve ordinary unit tests. :: Parsing, chunking, ids, permission filters, prompt assembly, citation verification, token budgets, retries and cost accounting.
+### Error analysis | C
+Reading outputs before choosing metrics; Open coding of failures; Grouping into a taxonomy; Counting and prioritising; From failure type to metric; Repeating after each change; Involving domain experts
+v explain | Why start with error analysis instead of a list of standard metrics? :: Generic metrics may not measure what goes wrong in your product. Failure types observed in real outputs tell you which checks matter.
+v do | Read 30 outputs, write one short note per failure and group the notes into at most six types. :: You have a table with counts and one proposed check per frequent type.
+
+## Datasets and ground truth
+> The evaluation set is the most valuable asset of an AI product. Models and prompts will be replaced.
+### Golden datasets | C
+Test datasets; Golden datasets; Ground truth; Sources: logs, experts, incidents, synthetic; Representative vs challenging sets; Slices by user, language and difficulty; Expected behaviour instead of exact text; Unanswerable and adversarial cases; Labelling guidelines; Agreement between annotators; Dataset size and precision; Versioning and change log; Avoiding contamination; Refreshing with production data; Privacy of test data
+v explain | What is the difference between a representative and a challenging evaluation set? :: The representative set estimates real-world performance. The challenging set concentrates difficult and risky cases to find weaknesses. Mixing them gives a number that means neither.
+v do | Calculate raw agreement and Cohen's kappa for two annotators who agree on 80 of 100 binary labels with 50/50 label shares. :: Agreement is 0.80, chance agreement 0.50, and kappa (0.8 − 0.5) / 0.5 = 0.6.
+
+## Metrics
+> Each metric answers one question. Combine a few, and name what they do not cover.
+### Text and extraction metrics | C
+Accuracy; Exact and normalised match; Field-level precision and recall; Token F1; Numeric tolerance; Semantic similarity and its traps; BLEU and ROUGE (awareness) ~I; Code execution as a metric; Schema validity; Length, style and forbidden content checks; Latency and cost as metrics
+v explain | Why can embedding similarity rate a wrong answer highly? :: "The limit is 20 MB" and "The limit is 50 MB" are almost identical in wording and topic. Similarity does not measure factual agreement.
+v do | Calculate token F1 between "thirty days after delivery" and "within thirty days". :: Two shared tokens; precision 2/3 and recall 2/4 (prediction "within thirty days"); F1 ≈ 0.571.
+### RAG evaluation | C
+RAG evaluation; Faithfulness; Relevance of the answer; Context precision; Context recall; Answer correctness; Hallucination evaluation; Citation precision and recall; Abstention quality; Component vs end-to-end evaluation; Ragas: metrics and required inputs; Interpreting combinations of scores
+v explain | Faithfulness is 0.97 and answer correctness is 0.55. What does it mean? :: Answers agree with the retrieved context, but the context is wrong, incomplete or outdated. Work on content and retrieval.
+v do | For an answer with five claims of which four are supported by the context, compute faithfulness. :: 4/5 = 0.8.
+### Agent evaluation metrics | I
+Task success by end state; Trajectory quality; Tool selection accuracy; Argument correctness; Steps, cost and time per success; Consistency over repeated runs; Safety violations; Recovery from injected errors; Simulated users ~A
+v explain | Why report success over k repeated runs? :: An agent that succeeds in 80% of single runs may solve only a third of the tasks every time. Consistency decides whether people can rely on it.
+v do | With independent runs at 90% success, how likely are four successes in a row? :: 0.9⁴ ≈ 66%.
+
+## Human and model judges
+> Judges are measurement instruments. Calibrate them before you trust the reading.
+### Human evaluation | C
+Human evaluation; Rubrics with anchored levels; Pass or fail vs scales; Pairwise preference; Blind and randomised order; Expert vs crowd; Sample size; Fatigue and drift; Disagreement as information; Using reviewers' time well
+v explain | Why are clear pass-or-fail criteria often better than a 1–10 scale? :: They force a decision about what is acceptable, give higher agreement and lead directly to action. A "7" means different things to different people.
+v do | Write a three-criterion rubric with an example for pass and fail for a support answer. :: Two people who use it independently agree on at least 8 of 10 answers.
+### LLM-as-a-judge | C
+LLM-as-a-judge limitations; Judge prompts with one criterion; Reasoning before the verdict; Reference-based vs reference-free; Position bias; Length bias; Self-preference; Leniency; Calibration with human labels; True positive and true negative rate of a judge; Versioning the judge; Cost control with sampling; When code checks are better
+v explain | How do you validate an LLM judge? :: Label a sample by hand, split it into a part for developing the judge prompt and an untouched part, and report agreement, separately for good and bad outputs.
+v do | Show position bias: compare A with B and then B with A for 20 pairs. :: Count how often the verdict changes with the order. Use both orders and average, or treat contradictory results as a tie.
+
+## Comparing and gating
+> Decisions need thresholds that were agreed before anyone saw the result.
+### Regression tests and comparison | C
+Prompt regression tests; Model comparison; Benchmarking; Public benchmarks and contamination; Paired design; Confidence intervals and minimum detectable effect; Per-slice comparison; Improved and worsened lists; Critical cases with zero tolerance; Pass thresholds; Flaky cases and repetitions; CI subset vs nightly run
+v explain | The average is unchanged after a prompt update. Why might you still reject it? :: Improvements in easy cases can hide regressions in critical cases or an important slice. Look at cases that changed and at the zero-tolerance set.
+v do | Write a gate: critical cases 100%, overall drop at most 2 points, p95 latency at most +10%. :: A command returns a non-zero exit code and prints which rule failed.
+### Adversarial and safety evaluation | C
+Adversarial tests; Safety evaluation; Red teaming; Injection and jailbreak suites; Sensitive topics and over-refusal; Bias tests with paired inputs; Privacy leakage tests; Robustness to typos and languages; Measuring attack success rate; Reporting without false certainty
+v explain | Why measure over-refusal together with unsafe answers? :: A system that refuses everything has a perfect safety score and no use. Both rates are needed to see the trade-off.
+v do | Create ten pairs of inputs that differ only in name or gender and compare the results. :: Differences in score or tone are listed and judged for relevance.
+
+## Continuous evaluation
+> Quality is a property of the running system, not of a release.
+### Pipelines and tools | C
+Evaluation pipelines; Continuous evaluation; Datasets, runners, scorers and reports as components; Caching model outputs; Reproducible runs; Ragas, DeepEval and similar tools: what they automate; MLflow, promptfoo, Langfuse and platform tools (awareness) ~I; Own code vs tool; Storing results for trends; Budget and parallelism
+v explain | What do evaluation frameworks not decide for you? :: What good means in your product, which cases matter, whether the judge agrees with your experts, and where the release threshold lies.
+v do | Run the same 20 cases with your own runner and with one framework and compare the results. :: Differences are explained by prompt, model or definition of the metric.
+### Online evaluation | I
+Sampling production traffic; Online quality scores; Implicit signals: retries, edits, abandonment; Explicit feedback and its bias; A/B tests for AI features; Interleaving for ranking ~A; Alerts on quality; Closing the loop: from trace to test case; Privacy in sampled data; Quality objectives and error budgets
+v explain | Why are thumbs-up rates alone a weak quality signal? :: Few users vote, and they are not representative. They reward pleasant answers, even if wrong. Combine them with behaviour, sampled review and outcomes.
+v do | Design an alert for falling quality without exact answers. :: For example: sampled judge pass rate under 90% for three hours, or a doubled rate of "no answer", linked to example traces.

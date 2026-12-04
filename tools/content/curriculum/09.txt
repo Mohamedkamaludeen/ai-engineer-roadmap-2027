@@ -1,0 +1,107 @@
+@id 09
+@slug rag-vector-databases
+@title Embeddings, Vector Databases and RAG
+@short RAG
+@stage ai-application-engineer
+@badge rag-builder
+@summary Build retrieval-augmented generation that people can trust: ingestion, chunking, indexing, hybrid search, reranking, grounded answers with verifiable citations, and evaluation that tells you which stage failed.
+@milestone You can build, measure and debug a RAG system stage by stage, and explain each design choice with numbers.
+@objectives
+- Choose and use embedding models correctly, including prefixes, normalisation and versioning
+- Design an ingestion pipeline that handles real documents, updates and deletions
+- Compare exact and approximate indexes, and select a vector store by operating needs
+- Combine keyword, vector and metadata retrieval with fusion and reranking
+- Assemble context and generate grounded answers with citations and honest abstention
+- Evaluate retrieval separately from generation and attribute failures to a stage
+@prereq
+- Module 07: embeddings, context windows and hallucination
+- Module 08: structured output, context engineering and injection awareness
+- Module 03: data pipelines, idempotency and versioning
+@reuse
+- Search relevance, inverted indexes and pagination resemble work you may have done with Elasticsearch or OpenSearch
+- Ingestion is an event-driven pipeline with the usual concerns: retries, ordering and backfills
+- Tenant isolation and row-level permissions must extend to retrieval
+@extend
+- Relevance is graded and needs labelled queries; "it returned something" is not a test
+- A changed embedding model is a full data migration
+- Retrieved text is untrusted input to the model
+@exercises
+- Build the smallest possible RAG system without a framework: files, chunks, embeddings, search, prompt
+- Label 30 question and passage pairs from your own documents and measure recall@5 for three chunk sizes
+- Compare keyword, vector and hybrid retrieval on queries with names, codes and paraphrases
+- Break the system with outdated, contradictory and malicious documents, and record the behaviour
+- Build Project 08 (Document Q&A with RAG) and Project 09 (RAG Evaluation System)
+
+## Embeddings for retrieval
+> Retrieval quality starts with using the right embedding model in the right way.
+### Embedding models | C
+Embedding models; Training for retrieval with query and passage pairs; Symmetric vs asymmetric search; Embedding generation in batches; Query and document prefixes or input types; Maximum input length and silent truncation; Normalisation; Dimensions and shortening; Multilingual and domain models; Choosing with your own queries, not leaderboards; Cost of re-embedding; Fine-tuning an embedding model ~A
+v explain | What is asymmetric search, and why do some models need a query prefix? :: Short questions are matched with longer passages. The model was trained to embed the two roles differently, so leaving out the prescribed prefix or input type lowers retrieval quality.
+v do | Embed 200 passages in batches, store model name and dimension with them, and verify that all norms are 1 if you use the dot product. :: The norms are within 1e-3 of 1, and the metadata allows detecting a mismatched model later.
+### Similarity measures | C
+Vector similarity; Cosine similarity; Euclidean distance; Dot product; Matching the index metric to the model; Scores are not probabilities; Thresholds and abstention; Score distributions per query
+v explain | Why is a global similarity threshold of 0.8 fragile? :: Score ranges differ by model, language, query length and domain. Calibrate on labelled queries or use a reranker score or relative gap.
+v do | Plot top-1 scores for answerable and unanswerable questions. :: The distributions overlap, which shows how many errors each threshold would cause.
+
+## Document ingestion
+> Most RAG failures are ingestion failures: the answer never made it into the index in a usable form.
+### Parsing documents | C
+Document ingestion; Text extraction; HTML and Markdown parsing; PDF processing; Digital vs scanned PDFs; Reading order in multi-column layouts; Tables; Headers, footers and boilerplate removal; OCR when needed; Vision models for complex pages ~I; Office formats and email; Preserving headings and structure; Detecting extraction failures; Language detection
+v explain | Why should you look at the extracted text before tuning retrieval? :: Broken reading order, lost tables or repeated footers make correct passages unfindable. No embedding model can compensate.
+v do | Extract five varied PDFs and record one defect for each. :: The notes list, for example, merged columns, missing table structure or an empty scanned page with a proposed remedy.
+### Chunking | C
+Chunking; Chunk size; Chunk overlap; Fixed-size vs structure-aware splitting; Recursive splitting; Sentence boundaries; Keeping headings with content; Tables and code as units; Semantic chunking ~I; Contextual chunk descriptions ~I; Small chunks for search, larger for reading; Chunk identifiers and positions; Measuring the effect of chunking
+v explain | What goes wrong with chunks that are too small or too large? :: Small chunks lose context, such as what "it" refers to. Large chunks mix topics, dilute the embedding and waste context tokens.
+v do | Split a document by headings with a maximum of 300 tokens and prefix each chunk with its heading path. :: A chunk reads "Refunds > Digital goods: ..." and can be understood alone.
+### Metadata and lifecycle | C
+Metadata design: source, section, page, date, version, language, permissions; Stable document and chunk ids; Content hashing; Incremental updates; Deletions and tombstones; Replacing a document atomically; Re-embedding with index versions; Access control lists at chunk level; Freshness monitoring; Provenance for citations
+v explain | A policy changed yesterday, and the assistant still quotes the old one. Name three possible causes. :: The ingestion job did not run, the new version was added without removing the old chunks, or an answer cache was not invalidated.
+v do | Update one document and prove that old chunks are gone and unchanged documents were not re-embedded. :: Counts and hashes show that only the changed document was processed.
+
+## Vector indexes and databases
+> Choose the index for recall, latency, memory and filtering. Choose the database for operations.
+### Vector indexes | C
+Exact (flat) search; Approximate nearest neighbours; Vector indexes; HNSW graphs; IVF clustering; Product quantisation ~I; Recall vs latency; Index parameters (M, ef, nlist, nprobe); Build time and memory; Filtered search difficulties; Binary and scalar quantisation with rescoring ~I; Measuring ANN recall against exact search; When brute force is enough
+v explain | What does "recall" mean for an approximate index, and how do you measure it? :: The share of true nearest neighbours that the index returns. Compare its results with exact search for a sample of queries.
+v do | Compare exact search with an approximate index for 100,000 vectors: recall@10 and p95 latency. :: The table shows that raising the search effort increases recall and latency.
+### Vector stores in practice | C
+FAISS as a library; Chroma for development and small services; pgvector in PostgreSQL; Pinecone as a managed service; Qdrant, Weaviate and Milvus; OpenSearch and Elasticsearch with vectors; Cloud-native vector search; Namespaces and multi-tenancy; Transactions with business data; Backup and restore; Cost model; Migration and export; Selection criteria
+v explain | When is pgvector a better choice than a dedicated vector database? :: When PostgreSQL is already operated, data volume is moderate, and vectors must be joined, filtered, secured and updated transactionally with relational data.
+v apply | Choose for: a notebook prototype, 300,000 chunks with tenant permissions in an existing PostgreSQL product, 800 million vectors with strict latency. :: FAISS or Chroma; pgvector; a distributed dedicated engine or managed service with quantisation.
+
+## Retrieval
+> Retrieve broadly and cheaply, then rank precisely. Each step should have its own metric.
+### Search methods | C
+Retrieval; Top-k retrieval; Semantic search; Keyword search; BM25; Inverted indexes; Hybrid search; Reciprocal rank fusion; Weighted score fusion and normalisation; Learned sparse retrieval ~A; Metadata filtering; Pre-filtering vs post-filtering; Diversity and duplicate removal (MMR) ~I
+v explain | Why does hybrid search usually beat vector search alone? :: Vectors capture paraphrases, and keywords capture exact names, codes and rare terms. Their errors differ, so fusion recovers results that either would miss.
+v do | Fuse the rankings [a, b, c] and [c, a, d] with RRF and k = 60. :: a: 1/61 + 1/62 ≈ 0.0325; c: 1/63 + 1/61 ≈ 0.0323; b: 1/62 ≈ 0.0161; d: 1/63 ≈ 0.0159. The order is a, c, b, d.
+### Reranking and context assembly | C
+Reranking; Bi-encoders vs cross-encoders; LLM rerankers ~I; Candidate count vs latency; Context assembly; Ordering passages; Merging adjacent chunks; Token budget; Removing near-duplicates; Labelling sources for citation; Context compression ~I
+v explain | Why not use a cross-encoder for the whole collection? :: It processes each query-passage pair jointly, so its cost grows with the collection. Use it on the best 20 to 100 candidates from a fast first stage.
+v do | Rerank 50 candidates to 5 and compare nDCG@5 or MRR before and after. :: Ranking metrics improve if the right passage was in the 50. Recall@50 is the ceiling.
+### Advanced retrieval | I
+Advanced RAG; Query rewriting with conversation history; Query expansion; Multi-query retrieval; Hypothetical document embeddings ~I; Query decomposition for multi-part questions; Parent-child retrieval; Sentence-window retrieval; Routing between indexes; Text-to-SQL for structured questions; Self-correcting retrieval ~A; Graph-based retrieval (see Module 17) ~A; Latency cost of each extra step
+v explain | A user asks "And for contractors?" after a question about leave. What must happen before retrieval? :: The follow-up must be rewritten into a standalone query such as "parental leave policy for contractors" using the conversation.
+v do | Implement parent-child retrieval: search small chunks and return their section. :: The search hits a sentence, and the model receives the surrounding section once, even if several children match.
+
+## Generation with evidence
+> An answer is only useful if the reader can check it and the system knows when to stay silent.
+### Grounded generation | C
+RAG architecture end to end; Grounded generation; Instructions for using sources only; Citation generation; Verifying citations in code; Handling conflicting sources; Preferring recent or authoritative versions; Abstention when evidence is missing; Separating quotation from inference; Showing sources in the interface; Streaming with citations ~I; Injection through retrieved documents
+v explain | How do you verify a citation automatically? :: Check that the cited id was in the context, that the quoted text occurs in that passage, and for important claims run an entailment or judge check.
+v do | Ask three questions whose answers are not in the collection. :: The system says that it cannot find the answer and names the closest sources instead of inventing.
+
+## Evaluation and operations
+> Without stage-level measurement, RAG improvement is guesswork.
+### Retrieval evaluation | C
+Retrieval evaluation; Building a labelled query set; Recall@k; Precision@k; Mean reciprocal rank; nDCG ~I; Synthetic questions and their bias; Including unanswerable and ambiguous queries; Context precision and context recall; Evaluating generation separately; Comparing configurations fairly
+v explain | Recall@10 is 0.95 and answers are still poor. Where do you look next? :: At ranking, context assembly and generation. The evidence is usually retrieved, so it may be placed badly, be diluted by noise or be ignored by the prompt or model.
+v do | Compute recall@3 and reciprocal rank for relevant = {d2, d7} and results [d1, d7, d4]. :: Recall@3 = 1/2; reciprocal rank = 1/2.
+### RAG failure analysis | C
+RAG failure analysis; Missing content; Extraction errors; Chunking errors; Not retrieved; Ranked too low; Lost in context; Wrong or incomplete generation; Outdated or duplicate sources; Failure taxonomy and counts; Trace view of a request; Logging queries without results; Feedback loop into the test set
+v explain | How do you find the failing stage for a wrong answer? :: Check in order: is the answer in the corpus, in the extracted text, in one understandable chunk, in the top-k candidates, in the final context, and finally used correctly in the answer.
+v do | Classify 20 wrong answers by stage and choose the next improvement. :: A table with counts shows which stage deserves the work.
+### RAG or something else | I
+RAG vs long context; RAG vs fine-tuning; RAG vs search results without generation; RAG vs structured queries; Multi-tenant RAG; Cost and latency budget; Scaling ingestion; Permission-aware retrieval; When the content itself must be improved
+v explain | Users ask "How many open tickets do we have?". Why is RAG the wrong tool? :: It is an aggregation over structured data. Use a query or a tool, since top-k passages cannot count reliably.
+v apply | Choose for: company tone of voice, yesterday's prices, one 40-page contract. :: Fine-tuning or examples; tool or database query; long context without an index.

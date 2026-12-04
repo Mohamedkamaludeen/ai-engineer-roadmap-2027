@@ -1,0 +1,5 @@
+[('e', 'n'), ('k', 'en'), ('o', 'ken'), ('t', 'oken'), ('token', 's'), ('e', 'r')]
+tokens ['tokens']
+tokenise ['token', 'i', 's', 'e']
+awoken ['a', 'w', 'oken']
+cat ['c', 'a', 't']

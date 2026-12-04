@@ -1,0 +1,5 @@
+no caching       1000.0
+80% cached input 460.0
+half the output  875.0
+8B weights       16.0 GB at 16-bit, 4.0 GB at 4-bit
+KV cache         26.214 GB for 50 sequences of 4000 tokens

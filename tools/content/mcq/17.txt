@@ -1,0 +1,118 @@
+? b 1 | A PDF was exported from a word processor. What should you try before OCR?
++ Extract the embedded text directly :: Digital PDFs contain exact characters.
+- Print and scan it :: This would lower the quality.
+- Convert it to audio :: It adds errors.
+- Send page images to a vision model :: It works but is slower, costs more and can invent text that the file already contains exactly.
+= Detect pages without text automatically and use OCR only for them.
+
+? i 1 | The reference is "total 1,250.00" and OCR returns "total 1,260.00". Character error rate is low. Why can this still be a serious error?
++ One wrong digit changes a business value :: Character metrics do not weigh importance.
+- Error rates cannot be calculated for numbers :: They can.
+- OCR must never be used for invoices :: It is common with checks.
+- A low rate means the text is unreadable :: It means the opposite.
+= Evaluate per field and use arithmetic checks, such as lines that must add up to the total.
+
+? a 1 | An extraction pipeline processes 85% of documents automatically with 98% field accuracy. After a change, it is 95% automatic. What else must you know?
++ The accuracy on the automatically processed documents :: More automation may simply let more errors through.
+- The speed of the new version, because it decides how many documents can be processed in an hour :: Speed does not show whether more errors pass.
+- The brand of the scanner :: It is a detail at most.
+- Nothing, because higher automation is always better :: Quality may have fallen.
+= Compare automation rates at the same accuracy, or calculate total cost including errors.
+
+? b 2 | Which task is a typical weakness of general vision-language models?
++ Counting many similar objects exactly :: Accuracy drops with number and density.
+- Describing the general scene :: It is a strength.
+- Recognising that a photo shows a kitchen :: It is easy.
+- Answering in complete sentences :: It is easy.
+= Use a detection model if counts or positions must be exact.
+
+? i 2 | A vision-language model misreads a serial number in a 4K photo. What should you try first?
++ Crop the relevant region and send it at higher effective resolution :: The whole image is scaled down, so details disappear.
+- Ask the model to read the number character by character and to check its own answer twice :: It adds no pixels.
+- Ask in capital letters :: It adds no pixels.
+- Send the same image three times :: The resolution stays the same.
+= A two-step approach works well: find the region first, then read it.
+
+? i 2 | 12 shelf problems must be detected in 20,000 photos per day with positions and stable results. What is a reasonable production choice?
++ A fine-tuned detection model, with a general model for labelling and unclear cases :: It is cheap, fast and gives boxes.
+- A general vision-language model with a detailed prompt that lists the 12 problems and asks for exact positions :: Cost, stability and exact positions are questionable at this volume.
+- OCR only :: Most problems are not text.
+- Manual inspection of all photos :: It does not scale.
+= General models are excellent for a quick start and for creating training data under review.
+
+? i 3 | What is the word error rate if the reference has 10 words and the output has 1 substitution, 1 deletion and 2 insertions?
++ 40% :: (1 + 1 + 2) / 10.
+- 20% :: It ignores the insertions.
+- 33% :: It divides by the wrong length.
+- 80% :: It would be the accuracy of something else.
+= The rate can exceed 100% because insertions count. Look at errors in names and numbers separately.
+
+? a 3 | A voice agent feels slow: 0.8 s silence detection, 0.5 s recognition, 1.9 s model until complete answer, 0.6 s speech synthesis. What is the best first improvement?
++ Stream the model's output into synthesis sentence by sentence :: Speech can begin after the first sentence and not after the complete answer.
+- Use a larger recognition model, so that fewer sentences must be repeated by the caller :: It may help accuracy but adds time to each turn.
+- Lengthen the silence detection :: It makes the delay worse.
+- Add a second confirmation question :: It adds another round.
+= Afterwards, tune the end-of-speech detection and choose a model with a fast first token.
+
+? b 3 | Which condition is necessary before cloning a person's voice?
++ Documented consent for the specific use :: Voices are personal, and misuse causes serious harm.
+- At least one hour of audio :: Technical needs do not replace permission.
+- The person has published recordings under their own name :: Public availability is not consent.
+- A GPU :: It is a technical detail.
+= Label synthetic speech, and restrict who can create it.
+
+? i 4 | A question can only be answered from a diagram, but the RAG index contains text only. Which approach makes it answerable?
++ Index a description or visual embedding of the diagram and pass the image to a vision-capable model :: Both search and answer need access to the content.
+- Increase the chunk size, so that the text before and after the diagram is always in the same chunk as its caption :: The information in the figure itself is still missing.
+- Use BM25 instead of vectors :: The words are still missing.
+- Raise the number of output tokens :: The evidence is missing.
+= Check how many real questions depend on figures before building this.
+
+? a 4 | Which question benefits most from a knowledge graph?
++ "Which of our suppliers are owned by companies that also own our competitors?" :: It needs several relations to be followed exactly.
+- "Which five passages explain our return policy for electronic products in the most detail?" :: A text search is sufficient.
+- "Summarise this page" :: No relation is needed.
+- "Translate this sentence" :: It is not a retrieval task.
+= Graphs cost extraction, entity resolution and maintenance. Prove the need with a list of real questions.
+
+? a 4 | Graph extraction creates separate nodes for "IBM", "I.B.M." and "International Business Machines". Which step is missing?
++ Entity resolution :: Different names for the same entity must be merged.
+- Deduplication of text chunks :: It removes repeated passages and does not merge names.
+- Quantisation :: It concerns the model size.
+- Text-to-speech :: It is unrelated.
+= Without it, paths through the graph break and answers are incomplete without any error message.
+
+? b 5 | For which task is a small language model usually a good candidate?
++ Assigning support messages to ten categories :: The task is narrow and repeatable.
+- Writing a legal opinion across several countries :: It needs broad knowledge and careful reasoning.
+- Planning a multi-week research project :: It needs long reasoning.
+- Answering any question about world history :: It needs wide knowledge.
+= Test it on your cases. A tuned small model often equals a large one on narrow tasks.
+
+? i 5 | What is a real advantage of on-device inference?
++ It works offline and data can stay on the device :: Privacy and availability improve.
+- It gives the same quality as a cloud model, because the same weights can be used :: Devices limit model size.
+- Updates are immediate for all users :: They are slower and fragmented.
+- Battery use falls to zero :: Inference uses energy.
+= Choose it for a specific benefit, and define what happens on weak devices.
+
+? a 5 | Speculative decoding brings no speed-up on your workload. What is the most likely reason?
++ The small model's proposals are often rejected :: Checking rejected drafts costs time without gain.
+- The large model is already fast, so that the share of time for decoding is small :: Then there would be little to gain, but the typical cause is a low acceptance rate.
+- Speculative decoding works only for images :: It is used for text.
+- The temperature is 0 :: Greedy decoding usually has higher acceptance.
+= Measure the acceptance rate for your language and domain, and try a better matching draft model.
+
+? i 6 | When should you send a request to a reasoning model?
++ When the task needs several dependent steps and evaluation shows a benefit :: The extra cost must pay for itself.
+- For every request from paying customers, because their questions are usually more important :: Importance is not difficulty; simple tasks become slow and expensive.
+- Only for greetings :: They need no reasoning.
+- When the answer must arrive in 200 ms :: Reasoning takes longer.
+= A router based on task type is usually simpler and more reliable than letting a model decide each time.
+
+? a 6 | A paper reports that a new architecture beats transformers on one benchmark. What is the best reaction for a product team?
++ Note it, check baselines and cost, and test only if it could improve an important metric of yours :: Attention is a limited resource.
+- Start a migration project early, because the team needs time to learn the new architecture before competitors do :: One benchmark is weak evidence.
+- Ignore all research forever :: You would miss real progress.
+- Announce the migration to customers :: It creates a promise without proof.
+= Keep a small list of adopt, observe and ignore, with dates and your own evaluation.

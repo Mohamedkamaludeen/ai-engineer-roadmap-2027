@@ -1,0 +1,4 @@
+north    {'n': 100, 'selection_rate': 0.55, 'tpr': 0.9, 'fpr': 0.2}
+south    {'n': 100, 'selection_rate': 0.36, 'tpr': 0.6, 'fpr': 0.12}
+islands  {'n': 8, 'selection_rate': 0.25, 'tpr': 0.667, 'fpr': 0.0}
+{'impact_ratio': 0.655, 'tpr_gap': 0.3, 'fpr_gap': 0.08, 'small_groups': ['islands']}

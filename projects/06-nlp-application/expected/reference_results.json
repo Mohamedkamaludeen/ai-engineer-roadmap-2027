@@ -1,0 +1,9 @@
+{
+  "metric": "macro F1 on validation/test_labels.csv",
+  "measured": {
+    "always predict the largest class": 0.064,
+    "TF-IDF (1-2 grams) + logistic regression": 0.953
+  },
+  "pass_if_macro_f1_at_least": 0.92,
+  "note": "About 5% of the training labels are wrong on purpose. The test labels are clean."
+}

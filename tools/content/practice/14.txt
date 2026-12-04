@@ -1,0 +1,578 @@
+=== code | i | 5 | Drift monitor with PSI
+@problem
+Write `bin_edges(reference, bins)` that returns `bins − 1` inner quantile edges of the reference sample, `psi(reference, current, edges)` and `monitor(reference, current, bins=10, warn=0.1, alert=0.25, min_n=100)`, which returns a dictionary per feature with `status` (`"ok"`, `"warn"`, `"alert"` or `"insufficient"`) and `psi` (rounded to 3 decimals or None). Use a minimum share of 0.0001 per bin to avoid division by zero.
+@input
+`reference` and `current` map feature names to lists of numbers.
+@constraints
+- Edge `i` is the sorted reference value at index `len × i // bins`; remove duplicate edges
+- A value belongs to the bin counted by the number of edges that are less than or equal to it
+- A feature missing in `current` has the status "insufficient"
+@starter
+import math
+from bisect import bisect_right
+
+
+def bin_edges(reference, bins=10):
+    raise NotImplementedError
+
+
+def psi(reference, current, edges):
+    raise NotImplementedError
+
+
+def monitor(reference, current, bins=10, warn=0.1, alert=0.25, min_n=100):
+    raise NotImplementedError
+@solution
+import math
+from bisect import bisect_right
+
+
+def bin_edges(reference, bins=10):
+    ordered = sorted(reference)
+    return sorted({ordered[len(ordered) * i // bins] for i in range(1, bins)})
+
+
+def _shares(values, edges):
+    counts = [0] * (len(edges) + 1)
+    for value in values:
+        counts[bisect_right(edges, value)] += 1
+    return [max(c / len(values), 1e-4) for c in counts]
+
+
+def psi(reference, current, edges):
+    pairs = zip(_shares(reference, edges), _shares(current, edges))
+    return sum((c - r) * math.log(c / r) for r, c in pairs)
+
+
+def monitor(reference, current, bins=10, warn=0.1, alert=0.25, min_n=100):
+    report = {}
+    for name, ref in reference.items():
+        now = current.get(name, [])
+        if len(now) < min_n:
+            report[name] = {"status": "insufficient", "psi": None}
+            continue
+        value = psi(ref, now, bin_edges(ref, bins))
+        status = "alert" if value >= alert else "warn" if value >= warn else "ok"
+        report[name] = {"status": status, "psi": round(value, 3)}
+    return report
+@tests
+import random
+
+import pytest
+from exercise import bin_edges, monitor, psi
+
+
+def normal(mean, n, seed, sd=1):
+    rng = random.Random(seed)
+    return [rng.gauss(mean, sd) for _ in range(n)]
+
+
+def test_edges():
+    assert bin_edges(list(range(100)), 4) == [25, 50, 75]
+    assert bin_edges([1] * 50, 5) == [1]
+
+
+def test_worked_psi():
+    ref = [0] * 50 + [1] * 30 + [2] * 20
+    cur = [0] * 30 + [1] * 30 + [2] * 40
+    assert psi(ref, cur, [1, 2]) == pytest.approx(0.2408, abs=1e-3)
+
+
+def test_same_distribution_is_ok():
+    r = monitor({"x": normal(0, 5000, 1)}, {"x": normal(0, 5000, 2)})
+    assert r["x"]["status"] == "ok"
+
+
+def test_shift_is_detected():
+    r = monitor({"x": normal(0, 5000, 1)}, {"x": normal(1, 5000, 2)})
+    assert r["x"]["status"] == "alert"
+
+
+def test_small_or_missing_samples():
+    r = monitor({"x": normal(0, 500, 1), "y": normal(0, 500, 1)}, {"x": normal(5, 20, 2)})
+    assert r == {"x": {"status": "insufficient", "psi": None}, "y": {"status": "insufficient", "psi": None}}
+
+
+def test_values_outside_reference_range_do_not_crash():
+    assert monitor({"x": normal(0, 500, 1)}, {"x": [99.0] * 200})["x"]["status"] == "alert"
+@demo
+import random
+rng = random.Random(7)
+reference = {"amount": [rng.lognormvariate(3, 0.5) for _ in range(4000)], "age": [rng.gauss(40, 10) for _ in range(4000)],
+             "items": [rng.randint(1, 6) for _ in range(4000)]}
+current = {"amount": [rng.lognormvariate(3, 0.5) * 1.15 for _ in range(2000)], "age": [rng.gauss(40, 10) for _ in range(2000)],
+           "items": [rng.randint(3, 9) for _ in range(2000)]}
+for feature, result in monitor(reference, current).items():
+    print(f"{feature:8} {result['status']}")
+@edge
+- Constant feature in the reference
+- Values outside the reference range
+- Too few current values
+@explain
+Quantile bins give each bin the same reference share, so all parts of the distribution count equally. The minimum sample prevents alerts from noise. The thresholds 0.1 and 0.25 are conventions and not laws: calibrate them with normal weeks from your own history.
+@criteria
+- All tests pass
+- You can calculate the worked example by hand
+- You can say what to check before retraining after an alert
+
+=== code | i | 7 | Circuit breaker for a slow or failing model
+@problem
+Write `Breaker(threshold, window, cooldown, slow, clock)`. `call(func)` runs a function that returns `(result, duration)` and either returns the result or raises. A call counts as a failure if it raises or if its duration exceeds `slow`. When at least `threshold` of the last `window` calls failed (and at least `window` calls were observed), the breaker opens. While open, `call` raises `Open` without running the function until `cooldown` seconds have passed. Then one trial call is allowed (half-open): success closes the breaker and clears the history, failure opens it again. Property `state` is `"closed"`, `"open"` or `"half-open"`.
+@input
+Numbers and a clock function that returns seconds.
+@constraints
+- A slow but successful call still returns its result
+- The original exception is passed on to the caller
+@starter
+class Open(Exception):
+    pass
+
+
+class Breaker:
+    def __init__(self, threshold, window, cooldown, slow, clock):
+        raise NotImplementedError
+
+    @property
+    def state(self):
+        raise NotImplementedError
+
+    def call(self, func):
+        raise NotImplementedError
+@solution
+from collections import deque
+
+
+class Open(Exception):
+    pass
+
+
+class Breaker:
+    def __init__(self, threshold, window, cooldown, slow, clock):
+        self.threshold, self.cooldown, self.slow, self.clock = threshold, cooldown, slow, clock
+        self.recent = deque(maxlen=window)
+        self.opened_at = None
+
+    @property
+    def state(self):
+        if self.opened_at is None:
+            return "closed"
+        return "half-open" if self.clock() - self.opened_at >= self.cooldown else "open"
+
+    def _record(self, failed, trial):
+        if trial:
+            self.recent.clear()
+            self.opened_at = self.clock() if failed else None
+            return
+        self.recent.append(failed)
+        if len(self.recent) == self.recent.maxlen and sum(self.recent) >= self.threshold:
+            self.opened_at = self.clock()
+
+    def call(self, func):
+        state = self.state
+        if state == "open":
+            raise Open("circuit is open")
+        try:
+            result, duration = func()
+        except Exception:
+            self._record(True, state == "half-open")
+            raise
+        self._record(duration > self.slow, state == "half-open")
+        return result
+@tests
+import pytest
+from exercise import Breaker, Open
+
+
+class Clock:
+    now = 0.0
+
+    def __call__(self):
+        return self.now
+
+
+def fail():
+    raise ConnectionError("down")
+
+
+def make():
+    clock = Clock()
+    return Breaker(threshold=2, window=4, cooldown=10, slow=3, clock=clock), clock
+
+
+def trip(b):
+    for f in (lambda: (1, 1), lambda: (1, 1), fail, fail):
+        try:
+            b.call(f)
+        except ConnectionError:
+            pass
+
+
+def test_stays_closed_below_threshold():
+    b, _ = make()
+    assert [b.call(lambda: ("ok", 1)) for _ in range(10)] == ["ok"] * 10 and b.state == "closed"
+
+
+def test_opens_and_blocks_without_calling():
+    b, _ = make()
+    trip(b)
+    ran = []
+    assert b.state == "open"
+    with pytest.raises(Open):
+        b.call(lambda: ran.append(1))
+    assert ran == []
+
+
+def test_slowness_counts_as_failure_but_returns():
+    b, _ = make()
+    assert [b.call(lambda: ("late", 9)) for _ in range(4)] == ["late"] * 4
+    assert b.state == "open"
+
+
+def test_half_open_success_closes():
+    b, clock = make()
+    trip(b)
+    clock.now = 10
+    assert b.state == "half-open" and b.call(lambda: ("ok", 1)) == "ok" and b.state == "closed"
+
+
+def test_half_open_failure_reopens():
+    b, clock = make()
+    trip(b)
+    clock.now = 10
+    with pytest.raises(ConnectionError):
+        b.call(fail)
+    assert b.state == "open"
+    clock.now = 19
+    assert b.state == "open"
+    clock.now = 20
+    assert b.state == "half-open"
+
+
+def test_needs_a_full_window():
+    b, _ = make()
+    for _ in range(3):
+        with pytest.raises(ConnectionError):
+            b.call(fail)
+    assert b.state == "closed"
+@demo
+time_now = [0.0]
+breaker = Breaker(threshold=3, window=4, cooldown=30, slow=5, clock=lambda: time_now[0])
+durations = [1.2, 1.4, 12.0, 14.5, 13.0]
+for d in durations:
+    print(f"{d:>5}s ->", breaker.call(lambda: ("answer", d)), breaker.state)
+try:
+    breaker.call(lambda: ("answer", 1.0))
+except Open as exc:
+    print("blocked:", exc, "-> use the fallback")
+time_now[0] = 31
+print("after cooldown:", breaker.state, "->", breaker.call(lambda: ("answer", 1.1)), breaker.state)
+@edge
+- Success that is too slow
+- Failure during the trial call
+- Fewer calls than the window
+@explain
+Error-only breakers miss the most frequent failure of model providers: slowness. Counting slow calls as failures protects the latency of your own service. In production you also share the state or keep it per instance deliberately, and limit the trial to one concurrent call.
+@criteria
+- All tests pass
+- You can choose sensible values for a model with a normal p95 of 4 seconds
+
+=== code | a | 6 | Capacity planner for inference
+@problem
+Write `replicas(rate, duration, slots, target=0.7, spare=1)` using Little's law: the number of replicas so that the average concurrency uses at most `target` of the slots, plus `spare`. Write `simulate(arrivals, duration, servers, max_queue)` for a service with `servers` parallel slots and constant `duration`. `arrivals` is a sorted list of times. A request that arrives when all slots are busy waits in a first-in-first-out queue, unless `max_queue` requests are already waiting; then it is rejected. Return `{"served", "rejected", "max_wait", "p95_latency"}`, where latency is waiting plus duration, p95 is the sorted value at index `ceil(0.95 × n) − 1`, and values are rounded to 2 decimals.
+@input
+Numbers and a list of times in seconds.
+@constraints
+- A slot that becomes free at time t can serve a request that arrives at t
+- With no served requests, `max_wait` and `p95_latency` are 0.0
+@starter
+import math
+
+
+def replicas(rate, duration, slots, target=0.7, spare=1):
+    raise NotImplementedError
+
+
+def simulate(arrivals, duration, servers, max_queue):
+    raise NotImplementedError
+@solution
+import heapq
+import math
+
+
+def replicas(rate, duration, slots, target=0.7, spare=1):
+    return math.ceil(round(rate * duration / (slots * target), 9)) + spare
+
+
+def simulate(arrivals, duration, servers, max_queue):
+    free_at = [0.0] * servers
+    heapq.heapify(free_at)
+    starts, waits, rejected = [], [], 0
+    for arrival in arrivals:
+        waiting = sum(start > arrival for start in starts[-max_queue - 1:]) if max_queue >= 0 else 0
+        if free_at[0] > arrival and waiting >= max_queue:
+            rejected += 1
+            continue
+        start = max(arrival, heapq.heappop(free_at))
+        heapq.heappush(free_at, start + duration)
+        starts.append(start)
+        waits.append(start - arrival)
+    latencies = sorted(w + duration for w in waits)
+    return {
+        "served": len(waits),
+        "rejected": rejected,
+        "max_wait": round(max(waits), 2) if waits else 0.0,
+        "p95_latency": round(latencies[math.ceil(0.95 * len(latencies)) - 1], 2) if waits else 0.0,
+    }
+@tests
+from exercise import replicas, simulate
+
+
+def test_replicas_worked_example():
+    assert replicas(12, 6, 16) == 8
+    assert replicas(10, 5, 50, target=1.0, spare=0) == 1
+
+
+def test_no_waiting_when_capacity_is_enough():
+    assert simulate([0, 1, 2], 1, 1, 10) == {"served": 3, "rejected": 0, "max_wait": 0.0, "p95_latency": 1.0}
+
+
+def test_queue_builds_up():
+    assert simulate([0, 0, 0], 2, 1, 10) == {"served": 3, "rejected": 0, "max_wait": 4, "p95_latency": 6}
+
+
+def test_admission_control():
+    r = simulate([0, 0, 0, 0], 2, 1, 1)
+    assert (r["served"], r["rejected"], r["max_wait"]) == (2, 2, 2)
+
+
+def test_no_queue_allowed():
+    r = simulate([0, 1, 2], 2, 1, 0)
+    assert (r["served"], r["rejected"]) == (2, 1)
+
+
+def test_empty():
+    assert simulate([], 1, 1, 1) == {"served": 0, "rejected": 0, "max_wait": 0.0, "p95_latency": 0.0}
+@demo
+print("replicas needed:", replicas(rate=12, duration=6, slots=16))
+arrivals = [i * 0.1 for i in range(600)]
+for name, servers, queue in [("enough capacity", 22, 1000), ("overload, endless queue", 14, 1000), ("overload, short queue", 14, 10)]:
+    print(f"{name:24}", simulate(arrivals, duration=2, servers=servers, max_queue=queue))
+@edge
+- No queue allowed
+- Simultaneous arrivals
+- Slot becomes free exactly at arrival
+@explain
+10 requests per second × 2 seconds means 20 busy slots. With 14 slots, an endless queue makes everyone wait longer and longer, while a short queue rejects some requests and keeps the latency of the others stable. That is the argument for admission control in numbers.
+@criteria
+- All tests pass
+- You can explain the three demo lines to a product manager
+
+=== predict | i | 4 | Sticky assignment and canary share
+@problem
+Predict whether users change their group when the canary share grows from 10% to 30%, and what happens if the experiment name changes.
+@code
+import hashlib
+
+
+def bucket(user, salt):
+    return int(hashlib.sha256(f"{salt}:{user}".encode()).hexdigest(), 16) % 100
+
+
+def group(user, salt, share):
+    return "new" if bucket(user, salt) < share else "old"
+
+
+users = [f"user{i}" for i in range(10_000)]
+at10 = {u for u in users if group(u, "ranker-v2", 10) == "new"}
+at30 = {u for u in users if group(u, "ranker-v2", 30) == "new"}
+print("close to 10%:", 900 < len(at10) < 1100)
+print("early users stay in the new group:", at10 <= at30)
+
+other = {u for u in users if group(u, "ranker-v3", 10) == "new"}
+overlap = len(at10 & other) / len(at10)
+print("same users hit by the next experiment, about 10%:", 0.06 < overlap < 0.14)
+same_salt = {u for u in users if group(u, "ranker-v2", 10) == "new"}
+print("without a new salt, the same users are always first:", same_salt == at10)
+@explain
+Hashing gives each user a fixed bucket, so raising the share only adds users and nobody flips back. A new salt reshuffles the buckets, which spreads risk and prevents one group from carrying effects of earlier experiments. Without it, the same 10% would always be the test subjects.
+@criteria
+- You predicted that at10 is a subset of at30
+- You can implement this in a service without storing assignments
+
+=== debug | i | 1 | The inference service that dies under load
+@needs fastapi, httpx
+@problem
+Under load this service returns other users' results, becomes unresponsive during inference and is marked ready before the model works. Fix it.
+@code
+import time
+
+from fastapi import FastAPI
+
+app = FastAPI()
+model = None
+current = {}
+
+
+def load():
+    global model
+    time.sleep(0.2)
+    model = lambda text: text.upper()
+
+
+@app.get("/ready")
+async def ready():
+    return {"status": "ok"}
+
+
+@app.post("/predict")
+async def predict(body: dict):
+    current["text"] = body["text"]
+    time.sleep(0.05)
+    if model is None:
+        load()
+    return {"result": model(current["text"])}
+@solution
+import threading
+import time
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Response
+from pydantic import BaseModel
+
+MODEL_VERSION = "demo-1"
+state = {"model": None}
+slots = threading.BoundedSemaphore(8)
+
+
+def load():
+    time.sleep(0.2)
+    model = lambda text: text.upper()
+    assert model("warm up") == "WARM UP"
+    state["model"] = model
+
+
+@asynccontextmanager
+async def lifespan(app):
+    thread = threading.Thread(target=load, daemon=True)
+    thread.start()
+    yield
+    thread.join()
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+class Body(BaseModel):
+    text: str
+
+
+@app.get("/live")
+async def live():
+    return {"status": "alive"}
+
+
+@app.get("/ready")
+async def ready(response: Response):
+    if state["model"] is None:
+        response.status_code = 503
+        return {"status": "loading"}
+    return {"status": "ready", "model_version": MODEL_VERSION}
+
+
+@app.post("/predict")
+def predict(body: Body):
+    if state["model"] is None:
+        raise HTTPException(503, "model is loading")
+    if not slots.acquire(blocking=False):
+        raise HTTPException(429, "busy, please retry", headers={"Retry-After": "1"})
+    try:
+        time.sleep(0.05)
+        return {"result": state["model"](body.text), "model_version": MODEL_VERSION}
+    finally:
+        slots.release()
+@tests
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import exercise
+from fastapi.testclient import TestClient
+
+
+def wait_ready(client):
+    for _ in range(50):
+        if client.get("/ready").status_code == 200:
+            return
+        time.sleep(0.02)
+    raise AssertionError("never ready")
+
+
+def test_not_ready_while_loading():
+    exercise.state["model"] = None
+    with TestClient(exercise.app) as client:
+        assert client.get("/ready").status_code == 503
+        wait_ready(client)
+
+
+def test_parallel_requests_do_not_mix():
+    with TestClient(exercise.app) as client:
+        wait_ready(client)
+        with ThreadPoolExecutor(6) as pool:
+            texts = [f"user{i}" for i in range(6)]
+            answers = list(pool.map(lambda t: client.post("/predict", json={"text": t}).json()["result"], texts))
+    assert answers == [t.upper() for t in texts]
+
+
+def test_version_is_returned():
+    with TestClient(exercise.app) as client:
+        wait_ready(client)
+        assert client.post("/predict", json={"text": "a"}).json()["model_version"] == "demo-1"
+@explain
+1. Request data is kept in a module-level dictionary, so concurrent requests can overwrite each other; use local variables. 2. Blocking work in an `async def` route stops all requests; a plain `def` runs in the thread pool. 3. The model is loaded in the first request, and readiness always says ok; load at start-up in the background and report 503 until a test inference succeeds. 4. There is no limit, so overload grows without control; a bounded semaphore returns 429 early. The version in the response makes later analysis possible.
+@criteria
+- All tests pass
+- You can explain which Kubernetes probe uses which endpoint
+
+=== implement | a | 3 | Train, gate, register, serve
+@problem
+Build a pipeline with four commands: `validate`, `train`, `evaluate` and `promote`. Use any small tabular dataset and MLflow or your own JSON registry. The service loads the model with the alias "production". `promote` may change the alias only if the candidate beats the current model by a defined margin on the same test data and passes a segment check.
+@expect
+A run with good data promotes a better model. A run with a broken column stops at validate. A weaker candidate is registered but not promoted. A rollback command restores the previous alias within seconds.
+@solution
+Each step reads and writes explicit artefacts in a run folder: validation report, model with preprocessing, metrics per segment, and a manifest with git commit, data hash, library versions and parameters. `evaluate` always scores champion and candidate on the same frozen test set. `promote` writes a new alias entry and keeps the history, so rollback is another alias change. The service polls the alias or receives a reload signal, loads the new model beside the old one, runs a test inference and then swaps the reference. A GitHub Actions workflow runs the steps in order, uploads the reports and asks for manual approval before promotion to production.
+@explain
+The gates are ordinary code with exit codes. The alias separates "which model exists" from "which model serves", which makes promotion and rollback the same simple operation.
+@criteria
+- All four outcomes demonstrated
+- Manifest complete enough to repeat the run
+- Swap without downtime
+- Rollback tested
+
+=== scenario | a | 5 | Revenue falls, all metrics are green
+@problem
+A recommendation model was released three weeks ago. Latency, errors and offline AUC are good. Click rate is +4%, but revenue per session is −6%. Drift monitors show no alerts. The old model is still available. What do you do?
+@expect
+Immediate limitation of damage, hypotheses with checks, and corrections to the release process.
+@solution
+First decide with product whether the loss justifies an immediate rollback; a −6% effect on revenue normally does, at least back to a 50/50 split so that the effect can be measured. Hypotheses: 1. The model optimises clicks and recommends cheap or curiosity items; compare price and margin distribution of recommendations. 2. Another cause in the same period, such as season, price changes or a checkout error; the parallel old-model group answers this. 3. A segment effect, for example on mobile; compare by segment. 4. Cannibalisation: recommended items replace larger purchases. The likely cause is the first one, a wrong target. Corrections: use expected value (probability × margin) or a multi-objective ranking, define revenue per session as a guard metric in the canary, run A/B tests with business metrics before full release, and keep a small permanent control group. Drift monitors were right: the data did not change; the objective was wrong.
+@explain
+Technical health and proxy metrics can both be good while the product gets worse. The guard metric must be the thing the business cares about.
+@criteria
+- Quick limitation with a control group
+- At least three testable hypotheses
+- Target mismatch recognised
+- Guard metric added to the release process
+
+=== design | a | 6 | Serving concept for three workloads
+@problem
+One company has (a) a chat assistant with peaks of 25 requests per second between 9:00 and 17:00, (b) nightly summaries of 200,000 documents, (c) a fraud score in checkout with a 50 ms limit and 400 requests per second. It owns a Kubernetes cluster and may rent GPUs. Design the serving.
+@expect
+Different serving modes, capacity estimates, scaling signals, isolation and failure behaviour.
+@solution
+(c) Gradient boosting on CPU with at least three replicas in different zones, features from a low-latency store, autoscaling by request rate, 30 ms internal timeout, and fallback to rules if it fails; no GPU and no shared resources with the LLM. (a) LLM server with continuous batching: 25 requests per second × 5 seconds = 125 concurrent sequences; at 24 per GPU and a 70% target this is 8 replicas at peak and 2 at night; scale on waiting requests and by schedule at 8:30 because starts take minutes; streaming, admission control and a smaller model when overloaded. (b) Queue with checkpoints that runs from 20:00 to 6:00 on the GPUs that (a) does not need; 200,000 documents in 10 hours = 5.6 per second, so check throughput in tokens; use lower priority, so the chat keeps its slots, and spot capacity as reserve. Common: model registry, tracing, cost per workload, quotas and runbooks. Alternative for (a) and (b): compare with an API price using the real token volume before renting GPUs.
+@explain
+The three workloads have opposite requirements. Sharing is useful only where the peaks are at different times and priorities are enforced.
+@criteria
+- Fraud scoring isolated and without GPU
+- Concurrency calculated for chat
+- Night work uses idle capacity with priorities
+- Failure behaviour for each workload

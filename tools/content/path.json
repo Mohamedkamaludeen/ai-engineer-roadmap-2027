@@ -1,0 +1,28 @@
+{
+ "origin": {"title": "Senior Software Engineer", "text": "Your starting point: backend and frontend development, distributed systems, cloud, containers, CI/CD and system design."},
+ "stages": [
+  {"id": "python-developer", "title": "Python Developer", "text": "Think in Python: data model, typing, testing, async I/O and packaging.", "outcome": "You can deliver tested Python tools and services."},
+  {"id": "data-ml-engineer", "title": "Data & ML Engineer", "text": "The mathematics you need, trustworthy data and classical machine learning.", "outcome": "You can turn data into a validated model and a measured decision."},
+  {"id": "deep-learning-engineer", "title": "Deep Learning Engineer", "text": "Neural networks, PyTorch, language processing and the transformer.", "outcome": "You can train, debug and explain neural networks."},
+  {"id": "llm-engineer", "title": "LLM Engineer", "text": "How language models work, fail and cost, and how to build dependable software around them.", "outcome": "You can put a model behind a tested, typed and resilient interface."},
+  {"id": "ai-application-engineer", "title": "AI Application Engineer", "text": "Retrieval, frameworks, agents, fine-tuning and the evaluation that holds them together.", "outcome": "You can build AI applications and prove their quality."},
+  {"id": "production-ai-engineer", "title": "Production AI Engineer", "text": "Operation, cloud, security, advanced topics, architecture, interviews and the portfolio.", "outcome": "You can design, run and defend production AI systems."}
+ ],
+ "projects": [
+  {"id": "01", "folder": "01-python-expense-analyzer", "kind": "small", "modules": ["01"]},
+  {"id": "02", "folder": "02-data-analysis", "kind": "small", "modules": ["02", "03"]},
+  {"id": "03", "folder": "03-ml-prediction-api", "kind": "small", "modules": ["04"]},
+  {"id": "04", "folder": "04-customer-churn", "kind": "substantial", "modules": ["04"]},
+  {"id": "05", "folder": "05-image-classifier", "kind": "small", "modules": ["05"]},
+  {"id": "06", "folder": "06-nlp-application", "kind": "small", "modules": ["06"]},
+  {"id": "07", "folder": "07-transformer-application", "kind": "small", "modules": ["06"]},
+  {"id": "08", "folder": "08-rag-application", "kind": "flagship", "modules": ["07", "08", "09"]},
+  {"id": "09", "folder": "09-rag-evaluation", "kind": "flagship", "modules": ["13"]},
+  {"id": "10", "folder": "10-ai-agent", "kind": "flagship", "modules": ["11"]},
+  {"id": "11", "folder": "11-multi-agent-workflow", "kind": "small", "modules": ["11"]},
+  {"id": "12", "folder": "12-fine-tuning", "kind": "small", "modules": ["12"]},
+  {"id": "13", "folder": "13-production-ai-api", "kind": "substantial", "modules": ["14"]},
+  {"id": "14", "folder": "14-cloud-ai-deployment", "kind": "substantial", "modules": ["15"]},
+  {"id": "15", "folder": "15-final-capstone", "kind": "flagship", "modules": ["18", "20"]}
+ ]
+}

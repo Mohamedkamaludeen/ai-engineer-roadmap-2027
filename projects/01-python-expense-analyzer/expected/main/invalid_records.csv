@@ -1,0 +1,10 @@
+line,id,reason
+8,E900,missing amount
+16,E004,duplicate id
+25,E901,invalid date
+34,E902,invalid amount
+44,,missing id
+54,E903,amount must be positive
+63,E904,amount must be positive
+72,E905,invalid date
+80,E906,invalid amount

@@ -1,0 +1,7 @@
+1 ['download', 'test set']
+2 ['parse', 'permissions']
+3 ['chunk']
+4 ['embed']
+5 ['index']
+6 ['evaluate']
+cycle: plan, review

@@ -1,0 +1,5 @@
+('ana', 0, ['ask', 'answer', 'copy'])
+('ana', 9000, ['ask'])
+('bob', 10, ['ask', 'answer'])
+('cem', 50, ['ask'])
+{'ask': 4, 'answer': 2, 'copy': 1}

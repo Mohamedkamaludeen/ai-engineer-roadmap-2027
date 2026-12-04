@@ -1,0 +1,9 @@
+{
+  "tfidf_baseline": {
+    "hit@1": 0.1,
+    "hit@3": 0.2
+  },
+  "queries_with_answer": 40,
+  "queries_without_answer": 8,
+  "note": "TF-IDF compares words only. The queries are paraphrases, so a sentence-embedding model should be clearly better."
+}

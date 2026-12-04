@@ -1,0 +1,107 @@
+@id 17
+@slug advanced-ai
+@title Advanced AI Engineering
+@short Advanced AI
+@stage production-ai-engineer
+@badge frontier-explorer
+@summary Extend your range to images, documents, speech, video, graphs, small and on-device models, and systems that reason for longer. Most topics here are specialisations: choose what your work needs.
+@milestone You can judge when an advanced technique is worth its complexity and have built at least one multimodal or efficiency project to prove it.
+@objectives
+- Build document-intelligence pipelines with OCR, layout and structured extraction
+- Use vision-language, speech and video models with measurable quality
+- Extend retrieval to multimodal content and knowledge graphs where they beat simpler search
+- Select and deploy small, compressed or on-device models
+- Understand distributed inference and modern serving techniques at a decision level
+- Work with reasoning models and long-context systems, and follow new architectures critically
+@prereq
+- Modules 06 to 09 and 13
+- Module 05 for the compression and vision topics
+@depth
+- Core for every AI Engineer: document intelligence, structured extraction and vision-language basics
+- Important for many roles: speech, small language models and reasoning models
+- Advanced and Optional topics never block module completion; pick them when a project needs them
+@reuse
+- Media processing pipelines, queues and storage design carry over directly
+- Mobile and edge experience helps with on-device AI: size, battery, updates and offline behaviour
+@extend
+- Evaluation changes with modality: word error rate, field accuracy and localisation replace text metrics
+- Data volumes and privacy demands grow with audio, images and video
+@exercises
+- Extract structured data from 20 varied invoices or forms and report accuracy per field
+- Compare a vision-language model with OCR plus a text model on tables, handwriting and poor scans
+- Transcribe ten minutes of your own audio, calculate the word error rate and list the typical errors
+- Run a small model on your laptop or phone and describe what it can and cannot replace
+
+## Document intelligence
+> Companies run on documents. This is the most frequently requested multimodal skill.
+### OCR and layout | C
+OCR; Text detection and recognition; Image quality and preprocessing; Layout analysis; Reading order; Tables; Handwriting; Forms and key-value pairs; Digital PDFs do not need OCR; Vision models vs OCR engines; Character and word error rates; Cloud document services; Human review for low quality
+v explain | When do you prefer a classic OCR engine to a vision-language model? :: For high volumes of clean printed text where cost, speed, coordinates and repeatability matter. Vision-language models help with complex layouts and interpretation, but can invent plausible text.
+v do | Compute the character error rate between "1nvoice" and "invoice". :: One substitution of seven characters: 1/7 ≈ 14.3%.
+### Structured extraction | C
+Document intelligence pipelines; Document classification and splitting; Structured extraction with schemas; Evidence with page and position; Cross-field validation; Confidence from checks, not from the model; Multi-page documents; Exceptions queue; Field-level evaluation; Straight-through processing rate
+v explain | What is the straight-through processing rate, and why must it be read together with accuracy? :: The share of documents processed without human work. It can be raised by accepting more errors, so report it at a fixed accuracy.
+v do | Define automatic checks for an invoice. :: Sum of lines equals net total, tax calculation, date not in the future, known supplier, duplicate number, currency present.
+
+## Vision
+> Understanding images is now an API call. Knowing its limits is the engineering part.
+### Computer vision and vision-language models | C
+Multimodal AI; Image understanding; Computer vision tasks: classification, detection, segmentation; Vision-language models; Images as tokens, resolution and cost; Prompting with images; Grounding and coordinates; Weaknesses: counting, small text, spatial relations; Charts and screenshots; Hallucinated details; Privacy of faces and locations; Classic detector vs general model; Image embeddings and CLIP-style models ~I
+v explain | Why might a vision-language model misread a small number in a large screenshot? :: Images are scaled down or divided into tiles with limited tokens, so small details are lost. Crop the region or use a higher resolution setting.
+v do | Test a vision-language model with 20 photos on counting objects and reading labels. :: Accuracy per task is reported, and unsuitable tasks go to a detector or OCR.
+### Image generation | O
+Diffusion models; Text-to-image control; Editing and inpainting; Adapters for styles; Evaluation of images; Rights, consent and labelling; Safety filters
+v explain | What does a diffusion model learn? :: To reverse a process that gradually adds noise. Starting from noise, it removes a little in each step, guided by the text.
+v do | Create four variants of a product image and evaluate them with a written rubric. :: The rubric covers product accuracy, text errors, brand rules and legal questions.
+
+## Speech and video
+> Voice interfaces are latency problems with a language model in the middle.
+### Speech recognition and generation | I
+Speech recognition; Audio processing: sampling rate, channels, noise; Voice activity detection; Word error rate; Accents, domain terms and code-switching; Speaker diarisation; Timestamps; Speech generation; Voice cloning and consent; Streaming recognition; Voice agents: latency budget and interruptions; Speech-to-speech models ~A
+v explain | Which parts make up the delay in a voice assistant? :: Detecting the end of speech, recognition, the model's first tokens, the first synthesised audio, and network transport. Streaming overlaps these steps.
+v do | Compute the word error rate for the reference "book a table for two" and the output "book table for too". :: One deletion and one substitution in five words: 40%.
+### Video understanding | A
+Video understanding; Frame sampling; Combining transcript and images; Events and timestamps; Long videos and cost; Search in video archives; Privacy and surveillance limits
+v explain | Why is sampling one frame per second sometimes insufficient? :: Short events and motion between frames are missed. The rate must fit the event that must be recognised.
+v do | Build a searchable index for a 10-minute video from transcript segments and key frames. :: A question returns the matching timestamp and frame.
+
+## Advanced retrieval and knowledge
+> Use these when you have shown that good hybrid search is not enough.
+### Multimodal RAG | I
+Multimodal RAG; Text descriptions of images; Joint text-image embeddings; Page images with visual retrieval; Tables and charts as data; Citing images and pages; Evaluation with visual questions; Cost control
+v explain | Compare two ways to make diagrams searchable. :: Generate text descriptions at ingestion (cheap search, possible errors or omissions) or embed the page image directly with a visual retrieval model (keeps the layout, needs more storage and a vision model for the answer).
+v do | Ask ten questions that can be answered only from figures and compare both methods. :: A table shows recall and correctness per method and typical failures.
+### Graph RAG and knowledge graphs | A
+Knowledge graphs; Entities, relations and schema; Extraction with LLMs; Entity resolution; Graph RAG; Community summaries; Multi-hop questions; Graph databases and queries; Maintenance cost; When graphs beat vectors; Combining graph, vector and SQL
+v explain | Which questions justify a knowledge graph? :: Questions about relations over several steps or about the whole collection, such as "which suppliers depend on the same sub-supplier?". Simple fact lookups do not.
+v do | Extract entities and relations from ten documents and answer one two-hop question with a query. :: The answer lists the path through the graph with source references.
+### Long-context and advanced retrieval systems | I
+Long-context systems; Measuring recall by position; Context caching for large documents; Retrieval with long passages; Late interaction models ~A; Learned sparse retrieval ~A; Query planning ~A; Memory architectures ~A
+v explain | How do you test whether a model really uses its long context? :: Place known facts at different positions in realistic documents, ask questions that need one or several of them, and plot accuracy by position and length.
+v do | Run a small position test at three lengths. :: The result shows at which length the quality falls for your task.
+
+## Efficient and local models
+> The best model is often the smallest one that passes your evaluation.
+### Small language models | I
+Small language models; Where they are sufficient; Task-specific tuning; Routing between small and large; Cost and latency comparison; Structured output with small models; Multilingual limits; Maintenance
+v explain | Which tasks suit a small language model well? :: Narrow and repeatable tasks: classification, extraction, rewriting, routing. They are weak at broad knowledge and long reasoning.
+v do | Replace a large model in one task with a small one and measure the quality difference. :: The decision uses pass rate, latency and cost, with a fallback rule for uncertain cases.
+### On-device and edge AI | A
+On-device AI; Edge inference; Reasons: privacy, offline use, latency and cost; Memory, battery and heat; Formats and runtimes: ONNX, Core ML, LiteRT, llama.cpp; Browser inference with WebGPU; NPUs; Model updates and versions on devices; Hybrid local and cloud; Protection of models on devices
+v explain | What makes updates harder for on-device models? :: Many versions exist at the same time, downloads are large, devices differ in capability, and you cannot roll back quickly. Version compatibility and staged releases are needed.
+v do | Run a quantised model on a laptop or phone and record memory, tokens per second and temperature behaviour. :: You can state for which feature and which devices it is usable.
+### Model compression and distributed inference | A
+Model compression; Quantisation in depth; Pruning; Distillation; Distributed inference; Tensor and pipeline parallelism; Speculative decoding; Prefill and decode separation; Mixture-of-experts serving; Interconnect as bottleneck; Choosing hardware
+v explain | How does speculative decoding speed up generation without changing the result? :: A small model proposes several tokens, and the large model checks them in one pass. Accepted tokens save steps; the acceptance rule preserves the large model's distribution.
+v do | Calculate the expected accepted tokens per check for 4 drafts with 70% acceptance each. :: 0.7 + 0.49 + 0.343 + 0.24 ≈ 1.77 accepted drafts, plus one token from the large model.
+
+## Reasoning and new architectures
+> Follow the field with an evaluation set, not with headlines.
+### Reasoning models | I
+Reasoning models; Test-time compute; Thinking budgets; Suitable tasks; Prompting differences; Verifiers and reward signals; Cost and latency control; Limits of visible reasoning; Combination with tools; Routing to reasoning
+v explain | What does "test-time compute" mean? :: Spending more computation at answer time, through longer reasoning, several attempts or verification, to increase quality without changing the weights.
+v do | Compare three reasoning levels on 20 of your difficult cases. :: A chart shows quality, cost and latency, and the level with the best trade-off is selected.
+### Emerging architectures | O
+Emerging AI architectures; State-space and hybrid models; Diffusion language models; Mixture-of-experts trends; World models; Continual learning; Robotics and embodied AI; Reading a paper efficiently; Reproducing a claim; Deciding what to ignore
+v explain | Which questions do you ask about a new architecture claim? :: Compared with which baselines, on which tasks, at which cost, with which hardware, by whom, is code or a model available, and does it help my evaluation set?
+v do | Write a half-page summary of one new technique with a decision: adopt, observe or ignore. :: The decision has a reason and a date for the next look.

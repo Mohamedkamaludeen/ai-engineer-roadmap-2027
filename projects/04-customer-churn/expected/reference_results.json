@@ -1,0 +1,35 @@
+{
+  "test_customers": 3000,
+  "churn_rate_percent": 16.4,
+  "measured": {
+    "random order": {
+      "auc": 0.484,
+      "churners_in_top_300": 46,
+      "campaign_value": 912.0
+    },
+    "rule: fewest logins first": {
+      "auc": 0.574,
+      "churners_in_top_300": 70,
+      "campaign_value": 2640.0
+    },
+    "logistic regression": {
+      "auc": 0.73,
+      "churners_in_top_300": 130,
+      "campaign_value": 6960.0
+    },
+    "gradient boosting": {
+      "auc": 0.725,
+      "churners_in_top_300": 129,
+      "campaign_value": 6888.0
+    },
+    "gradient boosting WITH leaking columns": {
+      "auc": 0.559,
+      "churners_in_top_300": 74,
+      "campaign_value": 2928.0
+    }
+  },
+  "pass_if": {
+    "auc_at_least": 0.7,
+    "campaign_value_at_least": 5916
+  }
+}

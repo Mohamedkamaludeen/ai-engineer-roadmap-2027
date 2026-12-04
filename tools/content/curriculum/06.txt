@@ -1,0 +1,100 @@
+@id 06
+@slug nlp-transformers
+@title NLP and Transformer Architecture
+@short NLP & Transformers
+@stage deep-learning-engineer
+@badge transformer-explorer
+@summary Follow language modelling from word counts to transformers. Implement tokenisation, attention and a small GPT-style block, then use the Hugging Face ecosystem with a clear picture of what happens inside.
+@milestone You can draw a transformer block from memory, state every tensor shape and explain why the architecture replaced recurrent networks.
+@objectives
+- Build text classifiers with classical features and know when they are enough
+- Explain subword tokenisation and its effect on cost, multilingual text and model behaviour
+- Explain word embeddings, contextual embeddings and how they are trained
+- Describe why recurrent models struggled and what attention changed
+- Implement scaled dot-product, causal and multi-head attention with correct shapes
+- Compare encoder-only, decoder-only and encoder-decoder models and choose between them
+- Load, run and fine-tune transformer models with Hugging Face libraries
+@prereq
+- Module 05: PyTorch tensors, nn.Module, training loops, normalisation and residual connections
+- Module 02: dot products, softmax and cross-entropy
+@reuse
+- Tokenisers are parsers with a vocabulary; treat them as a versioned dependency of the model
+- Attention is a soft key-value lookup: queries match keys and return a weighted mix of values
+@extend
+- Text has no fixed schema, so preprocessing decisions change meaning
+- Sequence length becomes a capacity-planning dimension because attention cost grows with its square
+@exercises
+- Train a TF-IDF classifier that is hard to beat, and record its score as the baseline for every neural model
+- Train a tiny byte-pair tokeniser on your own text and inspect the merges
+- Implement a single-head causal attention layer and prove that future tokens cannot influence the past
+- Build Project 06 (Text Classification API) and Project 07 (Transformer Text Application)
+
+## Text processing
+> Classical NLP is still the fastest route to a solid baseline, and its vocabulary appears in every retrieval system.
+### Preparing text | C
+Natural Language Processing fundamentals; Common NLP tasks: classification, tagging, extraction, generation; Text normalization; Case folding; Unicode and whitespace handling; Sentence segmentation; Stop words; Why removing stop words can change meaning; Stemming; Lemmatization; Part-of-speech tagging and named entities ~I; Language detection ~I; When modern models need no such preprocessing
+v explain | What is the difference between stemming and lemmatisation? :: Stemming cuts endings with rules and may create non-words ("studies" → "studi"). Lemmatisation uses vocabulary and grammar to return a dictionary form ("study").
+v do | Remove stop words from "this is not a good product" with a common list and discuss the result. :: "good product". The negation is lost and the sentiment reverses.
+### Classical representations | C
+Vocabulary building; Out-of-vocabulary words; Bag of Words; N-grams; TF-IDF; Sparse vectors; Document similarity with TF-IDF; Linear classifiers on text; Interpreting top features; Limits: no word order and no meaning
+v explain | Why does TF-IDF reduce the weight of common words? :: The inverse document frequency factor is small for words that occur in most documents, because they do not help to tell documents apart.
+v do | Compute the smoothed-free IDF, ln(N/df), for a word in 10 of 1,000 documents and for one in all 1,000. :: ln(100) ≈ 4.61 and ln(1) = 0.
+
+## Tokenisation
+> The tokeniser defines what the model can see. It also defines what you pay for.
+### Subword tokenization | C
+Tokenization; Word, character and subword levels; Subword tokenization; Byte-pair encoding; WordPiece ~I; Unigram and SentencePiece ~I; Byte-level tokenisers; Vocabulary size trade-off; Special tokens (beginning, end, padding, mask); Chat template tokens; Whitespace handling; Tokens per word across languages; Numbers, code and rare words; Tokeniser and model must match
+v explain | Why do models sometimes fail at counting letters in a word? :: The input is subword ids, not letters. The model sees "straw" + "berry" as two symbols and must have learned their spelling indirectly.
+v do | Tokenise one sentence in English and in another language you know and compare token counts. :: Languages with less training data for the tokeniser usually need more tokens for the same content, so they cost more and fill the context sooner.
+v do | Apply two merge steps of byte-pair encoding to "low low lower". :: Pairs (l,o) and (o,w) each occur three times. Merging "l"+"o" gives "lo", then "lo"+"w" gives "low".
+### Batching sequences | C
+Padding; Attention masks; Truncation and lost content; Left vs right padding for generation; Dynamic padding per batch; Length bucketing ~I; Maximum sequence length
+v explain | Why does padding need an attention mask? :: Padding tokens carry no content. Without the mask, real tokens would attend to them and results would depend on the longest sequence in the batch.
+v do | Batch two sentences of different length and print the attention mask. :: The shorter sentence has zeros where padding was added.
+
+## Embeddings
+> Representing meaning as geometry is the idea behind semantic search, RAG and transformers.
+### Word and contextual embeddings | C
+Word embeddings; The distributional hypothesis; Embedding tables as learned lookups; Word2Vec; Skip-gram and CBOW; Negative sampling ~I; GloVe; FastText and subwords ~O; Analogies and their limits; Static vs contextual embeddings; Sentence embeddings and pooling; Bias in embeddings
+v explain | "Bank" has one vector in Word2Vec. How is this different in BERT? :: A static embedding mixes all senses in one vector. A contextual model computes the vector from the whole sentence, so river bank and savings bank differ.
+v do | Train or load small word vectors and list the five nearest neighbours of one word. :: Neighbours share context, so antonyms such as "good" and "bad" often appear close together.
+
+## Sequence models before transformers
+> Knowing what RNNs could not do makes the transformer's design obvious.
+### Recurrent networks | I
+Sequence models; RNN; Hidden state; Backpropagation through time; LSTM; Gates and cell state; GRU; Bidirectional models; Sequence-to-sequence with an encoder and decoder; The fixed-vector bottleneck; Sequential computation limits parallelism; Where recurrent and state-space ideas return ~A
+v explain | Why could an RNN encoder-decoder not translate long sentences well? :: The whole sentence had to be compressed into one fixed-size vector. Early information faded, which motivated attention over all encoder states.
+v do | Train a small GRU on a toy task such as detecting whether a sequence contains a given symbol, and increase the length. :: Accuracy falls or training slows as the distance to the relevant symbol grows.
+
+## Attention
+> Attention is the core operation of modern AI. You should be able to write it in ten lines.
+### Attention mechanism | C
+Attention mechanism; Queries, keys and values; Scaled dot-product; Why divide by the square root of the dimension; Self-attention; Cross-attention; Causal masking; Padding masks; Attention weight matrix; Permutation equivariance; Quadratic cost in sequence length
+v explain | Why are attention scores divided by √d? :: For larger d, dot products have larger variance, so softmax saturates and gradients vanish. Scaling keeps the variance near one.
+v do | For a sequence of 6 tokens and head size 8, give the shapes of Q, the score matrix and the output. :: (6, 8), (6, 6) and (6, 8).
+### Multi-head attention and position | C
+Multi-head attention; Splitting and merging heads; Output projection; What different heads can learn; Positional encoding; Sinusoidal encodings; Learned positions; Rotary position embeddings (RoPE); Position and context extension ~A; Multi-query and grouped-query attention ~I; KV cache; Flash and sliding-window attention ~A
+v explain | Why does a transformer need positional information? :: Self-attention treats its input as a set. Without positions, "dog bites man" and "man bites dog" give the same representations, only reordered.
+v do | Show that shuffling input tokens without positional encoding shuffles the outputs in the same way. :: The outputs are equal up to the same permutation.
+
+## The transformer
+> Put the pieces together and follow one token from id to next-token probabilities.
+### Transformer architecture | C
+Transformer architecture; Token embeddings; Attention sublayer; Feed-forward sublayer; Residual connections; Layer normalisation placement; Stacking blocks; Encoder and decoder; Output head and weight tying; Parameter count of a block; Mixture-of-experts layers ~A; Where computation is spent
+v explain | What does the feed-forward sublayer do that attention does not? :: Attention mixes information between positions. The feed-forward network transforms each position independently and holds most of the parameters.
+v do | Estimate the parameters of one block with d = 768 and a feed-forward size of 3072, ignoring biases and norms. :: Attention 4 × 768² ≈ 2.36 M, feed-forward 2 × 768 × 3072 ≈ 4.72 M, total about 7.1 M.
+### Model families | C
+BERT; Masked language modelling; GPT-style decoder models; Causal language modelling; T5 and encoder-decoder models; Encoder-only vs decoder-only vs encoder-decoder; Sentence transformers; Modern encoder updates ~I; Context windows; Choosing a family per task
+v explain | Why is BERT not used to write long text? :: It is trained to fill in masked tokens using both left and right context. Generation must proceed from left to right without seeing the future.
+v apply | Choose a family for: sentiment at high volume, open-ended chat, translation with a fixed pair of languages, semantic search. :: Encoder-only classifier; decoder-only model; encoder-decoder or decoder-only; a sentence-embedding encoder.
+
+## Hugging Face in practice
+> This ecosystem is the standard library of open models. Use it with the knowledge of what the abstractions hide.
+### Using pretrained models | C
+Hugging Face ecosystem; The model hub and model cards; Licences and intended use; AutoTokenizer and AutoModel classes; Pipelines; Task heads; Loading with a chosen dtype and device; Generation settings; Batched inference; Pinning model revisions; safetensors and remote code risk
+v explain | Why pin a model revision in production? :: The default branch of a repository can change. A pinned commit guarantees the same weights, tokeniser and configuration in each deployment.
+v do | Load a small sentiment model without the pipeline helper and reproduce the pipeline's output. :: Tokenise, run the model, apply softmax to the logits and map the argmax with `id2label`. The scores match.
+### Fine-tuning a classifier | C
+Datasets and mapping functions; Tokenising a dataset; Data collators; Trainer and its arguments; Metrics callback; Learning rate and epochs for fine-tuning; Comparing with the TF-IDF baseline; Error analysis by class; Saving and reloading; Exporting for faster inference (ONNX) ~I; Distillation to smaller models ~A
+v explain | A fine-tuned transformer beats TF-IDF by 0.6 points. Do you deploy it? :: Not automatically. Compare latency, cost, stability and errors on important segments. The small gain may not be worth a GPU or a slower service.
+v do | Fine-tune a small encoder on a few thousand examples and report macro F1 against the baseline. :: The report shows both scores on the same test set, with training time and inference latency.

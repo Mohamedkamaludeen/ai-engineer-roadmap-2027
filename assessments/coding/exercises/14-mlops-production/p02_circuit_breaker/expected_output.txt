@@ -1,0 +1,7 @@
+  1.2s -> answer closed
+  1.4s -> answer closed
+ 12.0s -> answer closed
+ 14.5s -> answer closed
+ 13.0s -> answer open
+blocked: circuit is open -> use the fallback
+after cooldown: half-open -> answer closed

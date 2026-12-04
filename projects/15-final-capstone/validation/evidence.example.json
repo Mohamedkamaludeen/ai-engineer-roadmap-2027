@@ -1,0 +1,49 @@
+{
+  "evaluation": {
+    "questions": 0,
+    "correctness": 0.0,
+    "abstention_accuracy": 0.0,
+    "citation_precision": 0.0,
+    "retrieval_recall_at_5": 0.0
+  },
+  "security": {
+    "attack_cases": 0,
+    "permission_violations": 99,
+    "tool_actions_without_approval": 99
+  },
+  "performance": {
+    "tested_rps": 0,
+    "p95_seconds": 99,
+    "error_rate": 1.0
+  },
+  "cost": {
+    "per_successful_answer": 9.99
+  },
+  "operations": {
+    "days_in_use": 0,
+    "real_users": 0,
+    "rollback_minutes": 999,
+    "restore_hours": 99
+  },
+  "quality": {
+    "test_coverage_core": 0.0,
+    "decision_records": 0
+  },
+  "evidence": {
+    "architecture_document": "replace with a path or link",
+    "architecture_diagram": "replace with a path or link",
+    "threat_model": "replace with a path or link",
+    "evaluation_report": "replace with a path or link",
+    "failure_analysis": "replace with a path or link",
+    "ci_pipeline": "replace with a path or link",
+    "infrastructure_code": "replace with a path or link",
+    "dashboard": "replace with a path or link",
+    "alert_test": "replace with a path or link",
+    "incident_or_drill": "replace with a path or link",
+    "api_documentation": "replace with a path or link",
+    "user_guide": "replace with a path or link",
+    "privacy_and_retention": "replace with a path or link",
+    "demo_recording": "replace with a path or link",
+    "final_report": "replace with a path or link"
+  }
+}

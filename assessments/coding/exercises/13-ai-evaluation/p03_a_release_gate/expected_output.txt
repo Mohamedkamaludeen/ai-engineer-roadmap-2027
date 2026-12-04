@@ -1,0 +1,4 @@
+ok: False overall: (0.778, 0.889)
+ - critical case ref-1 at 0.67
+ - slice refund dropped by 0.222
+worse: ['ref-1', 'ref-2'] better: ['faq-2', 'faq-3']

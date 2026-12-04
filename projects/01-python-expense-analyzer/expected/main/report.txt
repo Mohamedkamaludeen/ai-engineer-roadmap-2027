@@ -1,0 +1,19 @@
+EXPENSE REPORT
+Valid records:       80
+Invalid records:     9
+Total:               4015.80
+Average transaction: 50.20
+Highest category:    groceries
+
+Monthly spending
+  2027-01     1742.33
+  2027-02     1421.20
+  2027-03      852.27
+
+Category breakdown
+  groceries          1044.97   26.0%
+  transport           902.77   22.5%
+  utilities           862.17   21.5%
+  software            585.91   14.6%
+  dining              542.89   13.5%
+  uncategorised        77.09    1.9%

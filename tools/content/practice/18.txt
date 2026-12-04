@@ -1,0 +1,442 @@
+=== code | i | 2 | Estimation toolkit
+@problem
+Write `estimate(spec)` for an LLM feature. `spec` has `daily_users`, `uses_per_user`, `input_tokens`, `output_tokens`, `price_in`, `price_out` (per million), `duration_s`, `peak_factor`, `cached_share` (share of input tokens billed at 10% of the price). Return a dictionary with `requests_day`, `avg_rps`, `peak_rps`, `peak_concurrency`, `monthly_cost` (30 days), `cost_per_request`. Write `sensitivity(spec, change=0.2)`, which increases each of `daily_users`, `uses_per_user`, `input_tokens`, `output_tokens` by the given share, one at a time, and returns a list of `(name, increase of monthly cost in percent)`, sorted by effect from high to low, then by name.
+@input
+A dictionary of numbers.
+@constraints
+- Round rps and concurrency to 2 decimals, monthly cost to 0 decimals (int), cost per request to 5 decimals, percent to 1 decimal
+- Calculate percentages from unrounded costs
+@starter
+def estimate(spec):
+    raise NotImplementedError
+
+
+def sensitivity(spec, change=0.2):
+    raise NotImplementedError
+@solution
+def _request_cost(s):
+    effective_input = s["input_tokens"] * (1 - 0.9 * s["cached_share"])
+    return (effective_input * s["price_in"] + s["output_tokens"] * s["price_out"]) / 1_000_000
+
+
+def _monthly(s):
+    return s["daily_users"] * s["uses_per_user"] * 30 * _request_cost(s)
+
+
+def estimate(spec):
+    requests = spec["daily_users"] * spec["uses_per_user"]
+    average = requests / 86_400
+    peak = average * spec["peak_factor"]
+    return {
+        "requests_day": requests,
+        "avg_rps": round(average, 2),
+        "peak_rps": round(peak, 2),
+        "peak_concurrency": round(peak * spec["duration_s"], 2),
+        "monthly_cost": round(_monthly(spec)),
+        "cost_per_request": round(_request_cost(spec), 5),
+    }
+
+
+def sensitivity(spec, change=0.2):
+    base = _monthly(spec)
+    effects = []
+    for name in ("daily_users", "uses_per_user", "input_tokens", "output_tokens"):
+        changed = _monthly({**spec, name: spec[name] * (1 + change)})
+        effects.append((name, round(100 * (changed / base - 1), 1)))
+    return sorted(effects, key=lambda e: (-e[1], e[0]))
+@tests
+from exercise import estimate, sensitivity
+
+SPEC = dict(daily_users=50_000, uses_per_user=4, input_tokens=2500, output_tokens=300, price_in=0.4, price_out=1.6,
+            duration_s=4, peak_factor=3, cached_share=0.0)
+
+
+def test_worked_example():
+    r = estimate(SPEC)
+    assert r == {"requests_day": 200_000, "avg_rps": 2.31, "peak_rps": 6.94, "peak_concurrency": 27.78,
+                 "monthly_cost": 8880, "cost_per_request": 0.00148}
+
+
+def test_caching_reduces_input_cost():
+    assert estimate({**SPEC, "cached_share": 1.0})["cost_per_request"] == 0.00058
+
+
+def test_sensitivity_order():
+    assert sensitivity(SPEC) == [("daily_users", 20.0), ("uses_per_user", 20.0), ("input_tokens", 13.5), ("output_tokens", 6.5)]
+
+
+def test_output_dominates_with_caching():
+    names = [n for n, _ in sensitivity({**SPEC, "cached_share": 1.0})]
+    assert names.index("output_tokens") < names.index("input_tokens")
+@demo
+spec = dict(daily_users=12_000, uses_per_user=5, input_tokens=6000, output_tokens=350, price_in=0.5, price_out=2.0,
+            duration_s=6, peak_factor=4, cached_share=0.0)
+for key, value in estimate(spec).items():
+    print(f"{key:17} {value}")
+print("with 70% cached input:", estimate({**spec, "cached_share": 0.7})["monthly_cost"])
+print("most sensitive:", sensitivity(spec)[:3])
+@edge
+- Full caching
+- Very short outputs
+@explain
+The structure is always volume × tokens × price, plus rate × duration for concurrency. The sensitivity list shows which assumption deserves measurement. For long prompts this is the input length, and after caching it can be the output.
+@criteria
+- All tests pass
+- You can do the worked example without a computer within 10%
+
+=== code | a | 4 | Fair rate limiting for tenants
+@problem
+Write a class `TokenBudget(clock)` for token-based limits. `configure(tenant, per_minute, burst)` defines a bucket that refills continuously with `per_minute / 60` tokens per second up to `burst` and starts full. `reserve(tenant, estimate)` returns `(True, reservation_id)` if enough tokens are available, otherwise `(False, seconds_to_wait)` rounded up to whole seconds. A request larger than `burst` raises `ValueError`. `settle(reservation_id, actual)` corrects the bucket: unused tokens are returned (not above `burst`), and extra use is deducted, possibly below zero. Unknown tenants raise `KeyError`.
+@input
+Numbers, tenant names and a clock function in seconds.
+@constraints
+- A reservation can be settled only once (`KeyError` otherwise)
+- Tenants never influence one another
+@starter
+import math
+
+
+class TokenBudget:
+    def __init__(self, clock):
+        raise NotImplementedError
+
+    def configure(self, tenant, per_minute, burst):
+        raise NotImplementedError
+
+    def reserve(self, tenant, estimate):
+        raise NotImplementedError
+
+    def settle(self, reservation_id, actual):
+        raise NotImplementedError
+@solution
+import itertools
+import math
+
+
+class TokenBudget:
+    def __init__(self, clock):
+        self.clock, self.buckets, self.open, self.ids = clock, {}, {}, itertools.count(1)
+
+    def configure(self, tenant, per_minute, burst):
+        self.buckets[tenant] = {"rate": per_minute / 60, "burst": burst, "level": burst, "at": self.clock()}
+
+    def _refresh(self, bucket):
+        now = self.clock()
+        bucket["level"] = min(bucket["burst"], bucket["level"] + (now - bucket["at"]) * bucket["rate"])
+        bucket["at"] = now
+        return bucket
+
+    def reserve(self, tenant, estimate):
+        bucket = self._refresh(self.buckets[tenant])
+        if estimate > bucket["burst"]:
+            raise ValueError("request can never fit into the burst size")
+        if bucket["level"] < estimate:
+            return False, math.ceil((estimate - bucket["level"]) / bucket["rate"])
+        bucket["level"] -= estimate
+        reservation = next(self.ids)
+        self.open[reservation] = (tenant, estimate)
+        return True, reservation
+
+    def settle(self, reservation_id, actual):
+        tenant, estimate = self.open.pop(reservation_id)
+        bucket = self._refresh(self.buckets[tenant])
+        bucket["level"] = min(bucket["burst"], bucket["level"] + estimate - actual)
+@tests
+import pytest
+from exercise import TokenBudget
+
+
+def make():
+    now = [0.0]
+    budget = TokenBudget(lambda: now[0])
+    budget.configure("a", per_minute=600, burst=1000)
+    budget.configure("b", per_minute=600, burst=1000)
+    return budget, now
+
+
+def test_burst_then_wait():
+    budget, now = make()
+    assert budget.reserve("a", 1000)[0]
+    assert budget.reserve("a", 100) == (False, 10)
+    now[0] = 10
+    assert budget.reserve("a", 100)[0]
+
+
+def test_tenants_are_isolated():
+    budget, _ = make()
+    budget.reserve("a", 1000)
+    assert budget.reserve("b", 1000)[0]
+
+
+def test_unused_tokens_return():
+    budget, _ = make()
+    _, rid = budget.reserve("a", 1000)
+    budget.settle(rid, 200)
+    assert budget.reserve("a", 800)[0]
+
+
+def test_overuse_is_charged():
+    budget, _ = make()
+    _, rid = budget.reserve("a", 500)
+    budget.settle(rid, 1200)
+    assert budget.reserve("a", 100) == (False, 30)
+
+
+def test_limits_and_errors():
+    budget, now = make()
+    with pytest.raises(ValueError):
+        budget.reserve("a", 1001)
+    with pytest.raises(KeyError):
+        budget.reserve("nobody", 1)
+    _, rid = budget.reserve("a", 10)
+    budget.settle(rid, 10)
+    with pytest.raises(KeyError):
+        budget.settle(rid, 10)
+    now[0] = 10_000
+    assert budget.reserve("a", 1000)[0] and not budget.reserve("a", 1)[0]
+@demo
+now = [0.0]
+budget = TokenBudget(lambda: now[0])
+budget.configure("startup", per_minute=6_000, burst=4_000)
+budget.configure("bank", per_minute=60_000, burst=20_000)
+ok, first = budget.reserve("startup", 3_500)
+print("startup 3500:", ok)
+print("startup 3500 again:", budget.reserve("startup", 3_500))
+print("bank is unaffected:", budget.reserve("bank", 15_000)[0])
+budget.settle(first, 1_200)
+print("after settling with 1200 real tokens:", budget.reserve("startup", 2_500)[0])
+@edge
+- Actual use above the estimate
+- Request larger than the burst
+- Long idle time
+@explain
+Requests have very different sizes, so limiting requests per minute is unfair; tokens are the right unit. The output length is unknown in advance, so you reserve an estimate and settle later. With several gateway instances, the bucket belongs in a shared store with an atomic operation.
+@criteria
+- All tests pass
+- You can explain what changes with three gateway instances
+
+=== code | a | 3 | Architecture as data: find single points of failure
+@problem
+Write `analyse(components, flows)`. `components` maps a name to `{"availability": float, "replicas": int}`; with n replicas, a component is available with `1 − (1 − a)ⁿ`. `flows` maps a user journey to a list of steps. A step is a component name (required), a tuple `("any", [names])` (one of them must work) or a tuple `("optional", name)` (its failure does not stop the journey). Return per flow `availability` (rounded to 6 decimals) and `single_points` (sorted list of required components with one replica). Also return, under the key `"_shared"`, the sorted list of single points that occur in all flows.
+@input
+Two dictionaries.
+@constraints
+- Components in `"any"` are independent of one another
+- An `"any"` group with one name counts as required
+@starter
+def analyse(components, flows):
+    raise NotImplementedError
+@solution
+def analyse(components, flows):
+    def works(name):
+        c = components[name]
+        return 1 - (1 - c["availability"]) ** c["replicas"]
+
+    report = {}
+    for flow, steps in flows.items():
+        total, single = 1.0, set()
+        for step in steps:
+            kind, target = step if isinstance(step, tuple) else ("any", [step])
+            if kind == "optional":
+                continue
+            failure = 1.0
+            for name in target:
+                failure *= 1 - works(name)
+            total *= 1 - failure
+            if len(target) == 1 and components[target[0]]["replicas"] == 1:
+                single.add(target[0])
+        report[flow] = {"availability": round(total, 6), "single_points": sorted(single)}
+    shared = set.intersection(*(set(r["single_points"]) for r in report.values())) if report else set()
+    return {**report, "_shared": sorted(shared)}
+@tests
+from exercise import analyse
+
+C = {
+    "gateway": {"availability": 0.99, "replicas": 2},
+    "db": {"availability": 0.999, "replicas": 1},
+    "llm_a": {"availability": 0.99, "replicas": 1},
+    "llm_b": {"availability": 0.98, "replicas": 1},
+    "reranker": {"availability": 0.9, "replicas": 1},
+}
+
+
+def test_required_chain():
+    r = analyse(C, {"f": ["gateway", "db"]})
+    assert r["f"] == {"availability": 0.9989, "single_points": ["db"]}
+
+
+def test_fallback_group_is_not_a_single_point():
+    r = analyse(C, {"f": [("any", ["llm_a", "llm_b"])]})
+    assert r["f"] == {"availability": 0.9998, "single_points": []}
+
+
+def test_optional_components_do_not_count():
+    assert analyse(C, {"f": ["db", ("optional", "reranker")]})["f"]["availability"] == 0.999
+
+
+def test_group_of_one_is_required():
+    assert analyse(C, {"f": [("any", ["llm_a"])]})["f"]["single_points"] == ["llm_a"]
+
+
+def test_shared_points():
+    r = analyse(C, {"x": ["db", "llm_a"], "y": ["gateway", "db"]})
+    assert r["_shared"] == ["db"]
+@demo
+components = {
+    "gateway": {"availability": 0.995, "replicas": 3}, "database": {"availability": 0.999, "replicas": 1},
+    "search": {"availability": 0.995, "replicas": 2}, "reranker": {"availability": 0.98, "replicas": 1},
+    "primary model": {"availability": 0.995, "replicas": 1}, "backup model": {"availability": 0.99, "replicas": 1},
+}
+before = {"ask": ["gateway", "database", "search", "reranker", "primary model"]}
+after = {"ask": ["gateway", "database", "search", ("optional", "reranker"), ("any", ["primary model", "backup model"])]}
+for name, flows in (("before", before), ("after", after)):
+    result = analyse(components, flows)["ask"]
+    hours = (1 - result["availability"]) * 730
+    print(f"{name:7} {result['availability']:.4%}  about {hours:.1f} h down per month  single points: {result['single_points']}")
+@edge
+- Group with one member
+- Optional components
+- Several journeys
+@explain
+Two design decisions without new hardware, an optional reranker and a tested second model, reduce the calculated downtime from about 19 hours to less than one. The calculation assumes independent failures. Models in the same region or account can fail together, so reality is worse than the formula.
+@criteria
+- All tests pass
+- You can name two dependencies that break the independence assumption
+
+=== predict | i | 2 | Where does the time go?
+@problem
+Predict which change reduces the time to the first token most.
+@code
+def ttft(rewrite, embed, search, rerank, prompt_tokens, cached=0, prefill_per_second=10_000, parallel=False):
+    retrieval = max(embed + search, 0.12) if parallel else embed + search + 0.12
+    return round(rewrite + retrieval + rerank + (prompt_tokens - cached) / prefill_per_second, 2)
+
+
+base = dict(rewrite=0.6, embed=0.05, search=0.08, rerank=0.45, prompt_tokens=14_000)
+print("baseline:                  ", ttft(**base))
+print("parallel keyword + vector: ", ttft(**base, parallel=True))
+print("skip rewrite on first turn:", ttft(**{**base, "rewrite": 0.0}))
+print("half the passages:         ", ttft(**{**base, "prompt_tokens": 7_500, "rerank": 0.45}))
+print("cache 6,000 prefix tokens: ", ttft(**base, cached=6_000))
+print("all together:              ", ttft(**{**base, "rewrite": 0.0, "prompt_tokens": 7_500}, cached=6_000, parallel=True))
+@explain
+Prompt processing takes 1.4 of 2.7 seconds, so fewer passages and prefix caching help most, followed by removing the rewriting step when it is not needed. Parallel search is elegant and saves only about 0.1 s. Measure first, then optimise in the order of the numbers.
+@criteria
+- You identified prompt processing as the largest part
+- You can build the same table for a system of your own
+
+=== debug | a | 4 | The review that missed the leak
+@problem
+This function builds the cache key and retrieval filter for a multi-tenant assistant. A security test shows that one tenant can receive another's data and that revoked users keep access. Find the problems.
+@code
+def build_request(body, session):
+    tenant = body.get("tenant_id") or session["tenant"]
+    return {
+        "cache_key": body["question"].strip().lower(),
+        "filter": {"tenant": tenant, "groups": session.get("groups_at_login", ["*"])},
+        "model": body.get("model", "default"),
+    }
+@solution
+import hashlib
+import json
+
+ALLOWED_MODELS = {"default", "fast"}
+
+
+def build_request(body, session, current_groups):
+    """current_groups(user) asks the directory now, with a short cache."""
+    tenant, user = session["tenant"], session["user"]
+    groups = sorted(current_groups(user))
+    model = body.get("model", "default")
+    if model not in ALLOWED_MODELS:
+        raise ValueError("model not allowed")
+    scope = json.dumps([tenant, groups, model, body["question"].strip().lower()])
+    return {
+        "cache_key": hashlib.sha256(scope.encode()).hexdigest(),
+        "filter": {"tenant": tenant, "groups": groups},
+        "model": model,
+    }
+
+
+if __name__ == "__main__":
+    directory = {"ana": ["hr", "all"], "bob": ["all"]}
+    ana = build_request({"question": "Salary bands?", "tenant_id": "other"}, {"tenant": "t1", "user": "ana"}, directory.get)
+    bob = build_request({"question": "Salary bands?"}, {"tenant": "t1", "user": "bob"}, directory.get)
+    print(ana["filter"], bob["filter"], "| same cache entry:", ana["cache_key"] == bob["cache_key"])
+@tests
+import pytest
+from exercise import build_request
+
+GROUPS = {"ana": ["hr"], "bob": ["all"], "eve": []}
+S = lambda user, tenant="t1": {"tenant": tenant, "user": user, "groups_at_login": ["hr"]}
+Q = {"question": "x"}
+
+
+def test_tenant_comes_from_the_session():
+    assert build_request({**Q, "tenant_id": "t2"}, S("ana"), GROUPS.get)["filter"]["tenant"] == "t1"
+
+
+def test_current_groups_are_used_and_never_wildcard():
+    assert build_request(Q, S("eve"), GROUPS.get)["filter"]["groups"] == []
+
+
+def test_cache_scope():
+    key = lambda user, tenant="t1": build_request(Q, S(user, tenant), GROUPS.get)["cache_key"]
+    assert key("ana") != key("bob") and key("ana") != key("ana", "t2")
+
+
+def test_model_is_restricted():
+    with pytest.raises(ValueError):
+        build_request({**Q, "model": "huge-expensive"}, S("ana"), GROUPS.get)
+@explain
+1. The client can send any `tenant_id`; take it from the authenticated session. 2. The cache key contains only the question, so answers cross tenants and permission levels. 3. Groups are frozen at login, so a revoked right remains until logout. 4. The default `["*"]` gives access to everything if information is missing; the safe default is nothing. 5. The client may choose any model, which is a cost risk.
+@criteria
+- All tests pass
+- You can add these points to your design review checklist
+
+=== implement | i | 5 | Design document with review
+@problem
+Write a design document of at most four pages for one scenario in this module. Ask one person for a review with the checklist: requirements, estimates, data flow, trust boundaries, failure table, evaluation, release plan, cost, open questions.
+@expect
+A document with one overview diagram, one sequence for the main path, numbers with assumptions, at least three decisions with alternatives, and the changes made after the review.
+@solution
+Structure: 1. Problem, users, non-goals. 2. Requirements with numbers. 3. Estimates with the most sensitive assumption. 4. Overview with trust boundaries. 5. Main path and data model. 6. Decisions with alternatives and the condition for changing them. 7. Failure table. 8. Evaluation and release with gates. 9. Security and privacy. 10. Cost and operation. 11. Open questions with owners. Typical review findings are missing permission revocation, no defined behaviour during model outages, unrealistic token assumptions, and evaluation without an owner. Record how you reacted to each comment, including those that you rejected with reasons.
+@explain
+The document is also portfolio material: it shows how you think, which code alone cannot.
+@criteria
+- Numbers with assumptions
+- Three decisions with alternatives
+- Failure table complete
+- Review comments answered
+
+=== scenario | a | 6 | Timed design: insurance claims
+@problem
+45 minutes: An insurer receives 6,000 claims a day with photos, PDFs and free text. Today 300 people decide on them. Goal: decide simple claims within minutes, detect fraud signals, and support people with difficult ones. Wrong rejections are legally critical. Design the system and present it.
+@expect
+A complete answer in the structure of the module with estimates, separated responsibilities of models and rules, human control, evaluation and phased release.
+@solution
+Questions: share of simple claims, limits per claim, legal duty for explanations, existing core system, languages. Assumptions: 35% simple; 5 documents per claim. Estimate: 6,000 × about 12,000 tokens = 72 M input tokens a day, which is affordable; images dominate. Design: intake with queue → classification and extraction with evidence → validation against the policy in the core system → rules decide on coverage and amount → automatic payment only for simple, clearly covered, low amounts → everything else goes to people with a prepared file. Rejections are always decided by people. Fraud: gradient boosting on structured features, image duplicate search and text signals create a score for review, never an automatic rejection. Security: instructions inside uploaded documents are treated as data, and the reader has no tools. Evaluation: 500 historical claims with audited decisions; metrics are field accuracy, wrong payments, missed coverage, and agreement with experts, by type and customer group. Release: shadow for four weeks, then suggestions for staff, then automatic payment up to 200, then higher limits with data. Monitoring: overrides by staff, complaints, drift in claim types, cost per claim. Risks: automation bias, unfair treatment, changed fraud patterns.
+Score yourself 0–4 each: clarification, estimates, architecture, deep dive, failure and security, evaluation, communication. 21 of 28 is a good result.
+@explain
+The central decision is which actions a model may trigger. Payment of small clear claims is reversible and limited; rejection is not and stays with people.
+@criteria
+- Asked or stated key assumptions
+- Estimates before design
+- No automatic rejection
+- Shadow phase and gates
+- Score of at least 21 of 28
+
+=== design | a | 6 | Internal AI platform for 60 teams
+@problem
+A company with 60 product teams wants to avoid 60 different solutions for model access, RAG, evaluation and monitoring. Design the platform: what is shared, what stays with the teams, how it starts, and how you measure success.
+@expect
+Scope with non-goals, components, responsibilities, adoption path, governance and success metrics.
+@solution
+Principle: shared where mistakes are expensive or work is identical, and free where product knowledge matters. Phase 1 (8 weeks, 3 pilot teams): model gateway with identity, quotas, approved models, logging with redaction and cost per team, and a client library. Phase 2: evaluation service with dataset storage, runner and CI integration, because it raises quality most. Phase 3: ingestion and retrieval as a service with permission connectors for common sources. Non-goals: a visual agent builder, one prompt for all, and forced use. Teams own prompts, evaluation sets, product decisions and on-call for their feature; the platform owns availability, security basics and upgrades. Governance: data classes are technically linked with models; high-risk uses go through review; others follow published rules. Operation: service objective for the gateway, two instances in different zones, documented emergency path. Success: time from idea to first evaluated pilot, share of AI traffic over the gateway, incidents, cost per successful task, and satisfaction of developers. Main risk: the platform becomes a bottleneck, so every component needs self-service and an exit.
+@explain
+Starting with the gateway gives immediate control and visibility with little friction. Evaluation comes second because it helps teams decide, while a large framework would decide for them.
+@criteria
+- Clear shared and team-owned parts
+- Starts small with pilot teams
+- Non-goals named
+- Success metrics beyond number of users

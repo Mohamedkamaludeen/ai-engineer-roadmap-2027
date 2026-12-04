@@ -1,0 +1,2 @@
+office hours   {'on_demand': 2721.6, 'provisioned': 4380.0, 'units': 2, 'utilisation': 0.206, 'choice': 'on_demand'}
+evenly spread  {'on_demand': 2721.6, 'provisioned': 2190.0, 'units': 1, 'utilisation': 0.412, 'choice': 'provisioned'}

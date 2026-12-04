@@ -1,0 +1,59 @@
+Q b 1 | Which of your projects are you most proud of, and what does it prove?
+S Name the claim, the evidence and the difficult decision.
+D Connect the project to the job: "It proves that I can build retrieval with permissions and measure it." Then give two numbers and one mistake that taught you something. Pride should come from the solution of a hard problem and not from the number of features.
+F What would you remove? | Who used it? | How long did it take?
+R The interviewer opens your repository live. Which file do you show first and why?
+
+Q i 6 | Give an overview of your capstone in three minutes.
+S Users and problem, main flow, three key decisions, results, limits.
+D Draw the main path from request to answer, mark the trust boundaries and the evaluation path. Mention quality, p95 and cost per request. Finish with the largest remaining weakness and what you would do with another month. Do not list technologies without a reason.
+F Why this database? | What happens if the model fails? | How do you deploy?
+R You have a whiteboard and no laptop. Draw and explain.
+
+Q i 6 | Defend your choice of vector store and retrieval method.
+S Start with scale, permissions, operation and measured recall, then name the alternative and the trigger for a change.
+D For example: 180,000 chunks with relational permissions in PostgreSQL; exact search per tenant is fast enough; hybrid search improved recall@5 from 0.71 to 0.86 on 150 questions; a dedicated engine would make sense from about 20 million vectors or if p95 exceeds 200 ms. Numbers turn taste into a decision.
+F How did you label the questions? | What about deletions? | Which query type is still weak?
+R "Why did you not use the vector database that everyone uses?" Answer politely and with facts.
+
+Q i 3 | How did you evaluate your projects, and what did you change because of it?
+S Describe the dataset, metrics, a finding, the change and the effect.
+D A convincing chain: 40 failures read → 35% caused by lost tables → new extraction → correctness on table questions from 41% to 78%, with cost unchanged. Also mention something that did not help. It shows that you follow evidence.
+F How do you know the labels are right? | What did you stop doing? | What remains unmeasured?
+R The reviewer thinks that your test set is too small. How do you respond?
+
+Q a 5 | Your capstone must serve 100 times more users next month. What breaks first?
+S Use the load test: name the first limit with numbers, the immediate measure and the next limit.
+D Often the model quota or cost comes first, then database connections, then the reranker. Calculate the new concurrency and cost, decide which features degrade, and separate short-term measures (quota, caching, limits) from structural ones (queue, replicas, smaller models). Mention what you would not change.
+F What does it cost? | What would you tell users? | How do you test before the date?
+R The budget may only increase 10 times. What do you sacrifice?
+
+Q i 5 | How do you handle security in your capstone?
+S Authentication, permission filter in retrieval, typed tools with checks, secrets outside the code, output rendering, limits and attack tests.
+D Show the threat model and the tests: for example, 35 injection cases with effect-based checks, tenant isolation tests on database and cache, and a scan of dependencies and images. Admit what was not tested, for example distributed denial of service. Demonstrate one failed attack in the logs.
+F Which attack worried you most? | What do you log? | How do you rotate secrets?
+R The interviewer uploads a document with hidden instructions to your demo. What should happen?
+
+Q b 2 | What did you learn from the projects without generative AI?
+S Data quality, baselines, leakage, metrics and simple deployment, which remain valid for LLM systems.
+D Give a concrete example: a suspiciously high score caused by leakage, or a threshold chosen by cost. Explain how this changed your LLM work, for example by always having a baseline and a time-based test.
+F When would you still use gradient boosting? | What did you misjudge? | How do you explain a prediction?
+R A manager asks why you "wasted time" with old methods. What do you say?
+
+Q a 4 | Tell me about an experiment that failed.
+S Hypothesis, method, result, what it changed.
+D Example: an adapter did not beat the prompt. You explain the baselines, the interval, the cost and the decision to keep the prompt. The learning could be about data quality or about testing the idea with 50 examples before collecting 500.
+F How did you recognise the failure? | What would make you try again? | How much did it cost?
+R Your team wants to repeat the experiment with a bigger model. Do you support it?
+
+Q i 1 | How do you keep a portfolio current without rebuilding it each month?
+S Maintain few projects, keep evaluation and interfaces stable, update models through the test set, and archive the rest honestly.
+D Automated dependency updates and a monthly evaluation run show whether something has broken. A note explains the state: maintained, finished or archived. New techniques go into an existing project if they improve a metric, which is more convincing than a new demo.
+F What do you archive? | How do you handle provider changes? | How do you show development over time?
+R A model used in your flagship project was retired last week, and the demo is broken. An interview is tomorrow. What do you do?
+
+Q a 6 | What would you do differently if you built the capstone again with a team of four?
+S Change the cut of responsibilities, define contracts and evaluation first, and reduce scope.
+D Describe workstreams: data and retrieval, application and agent, platform and security, evaluation and product. Interfaces are defined with examples and fakes, so that people can work in parallel. The evaluation set is created in week one with users. You would remove one feature and add a weekly review of real conversations. Mention how you would mentor less experienced colleagues.
+F How do you split ownership? | Which decisions stay with you? | How do you keep quality equal?
+R Two team members disagree about using an agent. How do you lead to a decision?

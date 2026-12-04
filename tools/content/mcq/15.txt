@@ -1,0 +1,132 @@
+? b 1 | Which set contains equivalent object storage services?
++ Amazon S3, Azure Blob Storage, Google Cloud Storage :: All three store objects in buckets or containers.
+- Amazon RDS, Azure Cosmos DB, Google BigQuery Storage :: They are database services.
+- Amazon SQS, Azure Key Vault, Cloud Run :: They are a queue, a secret store and a container platform.
+- Amazon Bedrock, Azure SQL, Google Kubernetes Engine :: They belong to three different categories.
+= Think in roles first. The name is then easy to look up.
+
+? i 1 | The model you selected is not offered in the region where customer data must stay. What is the correct next step?
++ Compare approved alternatives in the region and clarify legally whether processing elsewhere is allowed :: Availability and residency are hard constraints.
+- Use another region for the model only, because prompts are processed briefly and never count as stored data :: Processing outside the region may already break contracts and law.
+- Copy the model weights from the provider :: Proprietary weights are not available.
+- Ignore the region, because prompts are not data :: Prompts often contain personal data.
+= Check region availability, quotas and retirement dates before you design around a model.
+
+? i 1 | What does provisioned throughput buy you?
++ Reserved model capacity with predictable performance for a fixed price :: You pay whether you use it or not.
+- A lower price per token, independent of how much of the capacity is used :: Only with high utilisation.
+- A better model :: The model is the same.
+- Unlimited requests :: Capacity is defined and limited.
+= Find the break-even with your real hourly profile, not with the daily average.
+
+? b 2 | An internal tool with a small model is used about 50 times a day. Which compute option is most economical?
++ A container or function that scales to zero :: You pay almost only for use.
+- A GPU cluster with three nodes :: It would be idle nearly all the time.
+- Provisioned throughput for a year :: It is far too much capacity.
+- A large virtual machine running at all times :: It costs money without work.
+= Check that the cold start is acceptable for the users.
+
+? a 2 | A serverless function calls an LLM for 40 seconds on average, at 100 parallel users. Costs are surprisingly high. Why?
++ Each function instance is paid for while it only waits for the model :: An async container could handle many waiting calls in one instance.
+- The platform charges a higher price for the tokens that pass through a function :: Tokens are independent of the platform.
+- Serverless functions cannot make network calls :: They can.
+- The model charges per function :: It charges per token or capacity.
+= Use high-concurrency containers for I/O-heavy work, or make long work asynchronous.
+
+? i 2 | Which situation justifies Kubernetes for an AI product best?
++ Several GPU and CPU services with different scaling needs and a team that already operates clusters :: Its flexibility is used and the skills exist.
+- One stateless API that must be available in two zones and scale with the number of requests :: A managed container service is simpler.
+- A static website :: It needs no cluster.
+- A prototype for next week :: Operating effort would dominate.
+= The platform should be the simplest one that meets the requirements.
+
+? b 3 | Files arrive in object storage and must be processed reliably. Which design is the most robust?
++ Storage event → queue → idempotent worker → dead-letter queue for failures :: It absorbs peaks, repeats safely and keeps failures visible.
+- A scheduled script that lists the bucket every minute and processes the files it has not seen :: It becomes slow, misses updates of existing files and needs its own failure handling.
+- Processing inside the upload request :: Long processing causes timeouts.
+- Sending each file by email to the team :: It is not automated.
+= Events can be delivered twice and out of order. Use object version or hash as the idempotency key.
+
+? i 3 | Which question is most important before adopting a managed RAG service?
++ Can it enforce our document permissions and can we evaluate and control retrieval? :: Without both, it is unsuitable for confidential content.
+- Does it have a nice console? :: It is not a criterion for operation.
+- Does it offer the newest embedding model with the largest number of dimensions? :: Size does not guarantee quality.
+- Is it cheaper than keeping the documents in object storage? :: Storage is a small part of the cost, and the two services do different jobs.
+= Test with your own difficult documents and look at export options.
+
+? b 4 | How should a container authenticate to a managed model service in the same cloud?
++ With a workload identity or role with minimal permissions :: There is no stored secret, and credentials are short-lived.
+- With an API key that is stored encrypted in the image and decrypted at start :: Anyone with the image and the start procedure has the key.
+- With the administrator's password :: It gives unlimited rights.
+- Without authentication inside the network :: Network position is not an identity.
+= Remove long-lived keys wherever the platform offers identities.
+
+? i 4 | GitHub Actions deploys to the cloud with a key created three years ago. What is the best improvement?
++ Federated identity with short-lived tokens limited to the repository and branch :: A leaked token is soon useless, and its scope is narrow.
+- Store the key in a second repository :: It doubles the exposure.
+- Rename the key :: It changes nothing.
+- Store the key in the encrypted secrets of the repository and rotate it once a year :: It is better than plain text, but the credential remains long-lived and broad.
+= After the change, delete the old key and check the audit log for its past use.
+
+? a 4 | A service role may call "all models" and read "all buckets". The application is attacked through prompt injection with a file tool. What would have limited the damage most?
++ A role restricted to one model and one tenant's prefix, with per-user checks in the tool :: The manipulated call would have been denied.
+- A longer system prompt that forbids the model to read files of other tenants under any circumstances :: It can be bypassed.
+- Larger log storage :: It only documents the damage.
+- A faster model :: It is unrelated.
+= Cloud permissions are the last line of defence when the model is manipulated.
+
+? i 4 | What does a private endpoint for a model API NOT do?
++ Decide whether a user is allowed to send certain data to the model :: Authorisation and data policy remain your task.
+- Ensure that requests to the model service stay on the provider's private network :: This is its purpose.
+- Allow public access to be switched off :: This is possible with it.
+- Work with private DNS names :: This is how clients find it.
+= Combine network controls with identity, policy and logging.
+
+? b 5 | Which resource often causes cost although nobody uses it?
++ A GPU endpoint with at least one instance running :: It is billed per hour and not per request.
+- A model API with pay-per-token pricing and a high quota :: No calls mean no token cost.
+- An empty queue :: It costs almost nothing.
+- A Terraform file :: It is only text.
+= List minimum sizes and fixed prices of each service in the design phase.
+
+? i 5 | Model calls return HTTP 429 at peak times, but the monthly budget is only 20% used. What is the cause?
++ Rate limits per minute, which are independent of the monthly budget :: Short peaks exceed tokens or requests per minute.
+- The provider reduces the quota of accounts that use only a small part of their budget :: Quotas do not depend on your budget use.
+- The region is offline :: It would give other errors.
+- The prompt contains a spelling mistake :: It does not cause 429.
+= Smooth the load with queues, reduce tokens, request quota, or distribute over regions or models if allowed.
+
+? a 5 | A team logs every full prompt and answer in the cloud logging service. Which two problems follow? (Select all that apply)
++ Personal or confidential data is stored in a system with wide access :: Logs are often readable by many people.
++ Log ingestion can cost more than expected at high volume :: Long texts are billed per gigabyte.
+- The model becomes slower at reasoning :: Logging does not influence it.
+- The logs retrain the model automatically :: This does not happen by itself.
+= Log metadata by default, store content separately with redaction, access control and short retention.
+
+? i 6 | Your recovery time objective is 2 hours. Rebuilding the vector index from documents takes 9 hours. What follows?
++ You need index backups or a second index, or the objective must change :: A rebuild does not meet the target.
+- No action is needed, because an index is derived data and can always be created again from the documents :: Derived data can still take too long to recreate.
+- Delete the documents after indexing :: It makes recovery impossible.
+- Increase the chunk size during the disaster :: It changes quality and still takes time.
+= Measure the rebuild time. It grows silently with your data.
+
+? b 7 | Why is infrastructure described in code?
++ Environments can be reviewed, repeated and recreated :: Manual clicks leave no reliable trace.
+- It makes the cloud free :: Resources still cost money.
+- It replaces monitoring, because the code always shows the current state of the system :: Code describes the desired state; drift and failures need observation.
+- Because the console cannot create resources :: It can.
+= Code review for infrastructure prevents many security and cost mistakes.
+
+? a 7 | A Terraform plan shows "destroy and recreate" for the production database because of a renamed parameter. What do you do?
++ Stop, examine the cause, and use a moved or imported resource or a migration :: Recreating would delete data.
+- Apply quickly before someone changes the state :: It destroys the database.
+- Delete the state file :: Terraform then loses track of all resources.
+- Apply the plan at night, after informing users about a short interruption of the service :: The data is lost at night too.
+= Protect stateful resources with deletion protection and lifecycle rules, and require plan review.
+
+? i 7 | A release contains a new image, a new prompt and a new index. The image is rolled back and answers are wrong. Why?
++ The old image now runs with the new prompt and index :: The parts of a release must match.
+- Images cannot be rolled back :: They can.
+- The load balancer stores old answers :: It does not.
+- The container registry is too small :: It is unrelated.
+= Deploy and roll back by release manifest and not by single component.

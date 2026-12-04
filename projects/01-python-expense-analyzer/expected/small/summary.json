@@ -1,0 +1,28 @@
+{
+  "valid_records": 3,
+  "invalid_records": 1,
+  "total": "1320.00",
+  "average_transaction": "440.00",
+  "highest_category": "software",
+  "monthly_spending": {
+    "2027-04": "20.01",
+    "2027-05": "1299.99"
+  },
+  "category_breakdown": [
+    {
+      "category": "software",
+      "total": "1299.99",
+      "share_percent": "98.5"
+    },
+    {
+      "category": "dining",
+      "total": "10.01",
+      "share_percent": "0.8"
+    },
+    {
+      "category": "transport",
+      "total": "10.01",
+      "share_percent": "0.8"
+    }
+  ]
+}

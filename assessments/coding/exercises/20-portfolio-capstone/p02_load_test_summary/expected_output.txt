@@ -1,0 +1,5 @@
+{'rps': 5, 'n': 200, 'p50': 1.33, 'p95': 1.73, 'error_rate': 0.0}
+{'rps': 10, 'n': 200, 'p50': 1.42, 'p95': 1.9, 'error_rate': 0.0}
+{'rps': 20, 'n': 200, 'p50': 1.94, 'p95': 2.46, 'error_rate': 0.0}
+{'rps': 30, 'n': 200, 'p50': 7.16, 'p95': 9.39, 'error_rate': 0.03}
+supported load for p95 <= 3 s and errors <= 1%: 20

@@ -1,0 +1,5 @@
+high    documents  public without authentication
+high    documents  data store is public
+medium  chat-api   single replica
+medium  llm        uses a long-lived key
+medium  vectors    no backup

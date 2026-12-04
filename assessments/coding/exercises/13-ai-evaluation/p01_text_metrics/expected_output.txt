@@ -1,0 +1,3 @@
+'The limit is 50 MB'   'The limit is 20 MB'   exact=0.0 f1=0.75
+'30 days'              'thirty days'          exact=0.0 f1=0.5
+'Paris, France'        'paris france'         exact=1.0 f1=1.0

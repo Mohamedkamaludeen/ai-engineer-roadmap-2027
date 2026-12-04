@@ -1,0 +1,91 @@
+@id 10
+@slug ai-frameworks
+@title AI Frameworks and Ecosystem
+@short Frameworks
+@stage ai-application-engineer
+@badge framework-navigator
+@summary Know what problem each major tool solves, what it costs you, and how to leave it. Build with thin layers and adopt frameworks deliberately rather than by default.
+@milestone For any AI tool you can state the problem it solves, the code it replaces, the risk it adds and a credible alternative.
+@objectives
+- Map the AI tool landscape by layer instead of memorising names
+- Use Hugging Face Transformers, Datasets and Tokenizers with awareness of what they do underneath
+- Decide when LangChain, LangGraph, LlamaIndex or Semantic Kernel is worth its abstraction
+- Call hosted models from several providers through native and OpenAI-compatible APIs
+- Serve open models with Ollama for development and vLLM for production
+- Build typed services with FastAPI and Pydantic around model calls
+- Compare cloud AI platforms by capability, governance and lock-in
+@prereq
+- Modules 08 and 09: structured output, tool calling, retrieval and evaluation
+- Module 01: FastAPI, Pydantic and async Python
+@reuse
+- Evaluate AI frameworks like any dependency: API stability, release cadence, security, exit cost
+- The adapter pattern and contract tests keep vendors replaceable
+@extend
+- Frameworks in this field change quickly; pin versions and isolate them behind your own interfaces
+- Hidden prompts inside frameworks are part of your system's behaviour
+@exercises
+- Implement one small RAG flow three ways: plain Python, LangChain or LlamaIndex, and a provider SDK; compare code, debuggability and latency
+- Point the same client code at a hosted API, Ollama and vLLM by changing only configuration
+- Read the exact prompts that a framework sends in one of its ready-made chains
+- Write a one-page adoption record for one tool, including how you would remove it
+
+## The landscape by layer
+> Names change every year. Layers and problems do not.
+### Mapping the ecosystem | C
+Layers: model, serving, access, orchestration, data, evaluation, observability; Libraries vs frameworks vs platforms; Build, adopt or buy; Reading a project's health: releases, issues, governance; Licences; Version pinning and upgrade policy; Isolating a dependency behind an interface; Cost of abstraction: debugging and latency; Security of a young ecosystem
+v explain | What is the first question to ask about an AI framework? :: Which concrete problem in my system does it solve, and how many lines of my own code would solve the same problem?
+v do | Place ten tools you have heard of into layers. :: Each tool has one primary layer and one sentence about the problem it solves. Overlaps are visible.
+
+## Hugging Face libraries
+> The common toolbox for open models, from tokeniser to training.
+### Transformers, Datasets and Tokenizers | C
+Hugging Face Transformers: unified model classes; Configuration, weights and tokeniser files; Generation API and generation config; Chat templates; Hugging Face Datasets: memory-mapped Arrow tables; Map, filter and streaming; Hugging Face Tokenizers: fast tokenisers and training your own; Offsets and alignment ~I; Accelerate for device placement ~I; PEFT and TRL (see Module 12); Evaluate and leaderboards ~O; When Transformers is not the right serving tool
+v explain | Why can a dataset larger than memory be processed with the Datasets library? :: It stores data in Arrow files that are memory-mapped, so only the parts in use are loaded. Streaming mode avoids even the local copy.
+v do | Apply a chat template to three messages and print the raw string. :: You see the role markers and special tokens the model was trained with. Writing them by hand is a common source of bugs.
+
+## Orchestration frameworks
+> Useful when they remove real work. Harmful when they hide the prompt you need to debug.
+### LangChain and LangGraph | C
+LangChain: components and integrations; Runnables and composition; Document loaders and splitters; Output parsers; Where LangChain helps and where it hides; LangGraph: explicit state graphs; Nodes, edges and conditional routing; Typed state and reducers; Checkpointing and resuming; Interrupts for human approval; Streaming events; Subgraphs ~I; When plain functions are enough
+v explain | Which problem does LangGraph solve that a Python loop does not? :: Durable, inspectable state between steps: checkpoints, resuming after failure or human approval, branching and streaming, for workflows that outlive one request.
+v do | Build a two-node graph with a conditional edge and a checkpoint, stop it, then resume it. :: The second run continues from the saved state instead of starting again.
+### LlamaIndex and Semantic Kernel | I
+LlamaIndex: data connectors and indexes; Nodes, retrievers and query engines; Strength in document-heavy applications; Semantic Kernel: plugins and planners; Fit with .NET, Java and enterprise Microsoft stacks; Microsoft Agent Framework as a successor direction ~I; Haystack, DSPy and Pydantic AI (awareness) ~O; Comparing the same task across frameworks
+v explain | When would you recommend Semantic Kernel? :: When the team builds mainly in .NET or Java on Microsoft platforms and wants AI features inside existing services with supported integrations. Check its current roadmap against Microsoft's newer agent framework.
+v apply | A team wants question answering over 30 file types from five sources. Which framework strength is relevant? :: Connectors and index abstractions, which are a focus of LlamaIndex. Verify the quality of extraction for your files before committing.
+
+## Model access
+> Treat model providers as interchangeable where possible and different where it matters.
+### Model APIs | C
+Model APIs: messages, content blocks, tools and usage; OpenAI-compatible APIs as a de facto interface; What compatibility does not guarantee; Responses-style stateful APIs vs stateless messages ~I; Anthropic APIs: Messages API, system prompt, tool use blocks and prompt caching; Multimodal inputs; Structured output differences; Streaming event formats; Error and rate-limit semantics; Batch endpoints; Key management and rotation; Data retention settings
+v explain | Two servers are "OpenAI-compatible". What can still differ? :: Supported parameters, tool-calling reliability, structured output, token counting, streaming details, error codes and limits. Run your contract tests against each one.
+v do | Call two different providers through your own interface and normalise text, tool calls, stop reason and usage. :: The same test suite passes for both adapters.
+### Gateways and routing | I
+LiteLLM: one interface to many providers; Library mode vs proxy mode; Virtual keys and budgets; Central logging; Fallback and load balancing; Gateway as a single point of failure; Commercial and cloud gateways; Policy enforcement in one place
+v explain | What does a gateway add compared with calling providers directly? :: Central keys, budgets, logging, routing and policy, and one place to change models. It also adds a network hop and a critical component that must be highly available.
+v do | Configure a fallback between two models in a gateway or your own router and simulate an outage. :: Requests succeed through the second model and the event is visible in logs.
+
+## Running open models
+> Local tools make development cheap; serving engines make production efficient.
+### Ollama and vLLM | C
+Ollama: local models with one command; Model files and quantised variants; Local API; Limits of Ollama under concurrency; vLLM: high-throughput serving; Continuous batching; Paged attention memory; Prefix caching; Tensor parallelism ~I; LoRA adapters at serving time ~I; Tool calling and structured output options; llama.cpp and other engines (awareness) ~O; Choosing hardware; Health checks and warm-up
+v explain | Why does vLLM serve many users better than a simple generate loop? :: Continuous batching adds and removes sequences at each step, and paged cache memory wastes little space, so the GPU stays busy with many requests of different length.
+v do | Run a small model in Ollama and call it with the same client code as a hosted API. :: Only the base address, key and model name change.
+
+## Service frameworks
+> The AI part is usually a small box inside an ordinary service. These libraries are the box's walls.
+### FastAPI and Pydantic for AI services | C
+FastAPI: async endpoints for model calls; Streaming responses; Lifespan events to load models and clients; Background tasks and their limits; Pydantic: validation of requests and model output; JSON Schema generation for tools; Settings and secrets; Dependency injection for clients and fakes; Concurrency limits; Authentication; Problem responses; Containerising the service
+v explain | Why create the model client in a lifespan handler rather than in each request? :: Connection pools and loaded weights are reused. Creating them per request adds latency and can exhaust sockets or memory.
+v do | Generate a tool's JSON Schema from a Pydantic model and use the same model to validate the arguments. :: One definition serves both purposes, so schema and validation cannot drift apart.
+
+## Cloud AI platforms
+> You will often meet models inside a company's existing cloud contract. Learn the categories; details follow in Module 15.
+### Azure, AWS and Google | I
+Azure AI Foundry (Microsoft Foundry): model catalogue, deployments, agents and evaluation; Azure OpenAI deployments and quotas; AWS AI services: Amazon Bedrock for models, SageMaker for training and hosting; Bedrock features: knowledge bases, guardrails and agents; Task APIs for speech, vision and documents; Google AI ecosystem: Gemini API, Vertex AI and its model garden; TPUs; Comparing identity, region, pricing and quota models; Lock-in at model, data and workflow level; Portability strategy
+v explain | What are the three levels of lock-in on a cloud AI platform? :: The model itself, the data and indexes stored in the platform, and the proprietary workflow or agent definitions. The last one is usually the hardest to move.
+v do | Create a comparison table of the three platforms for one use case. :: The rows cover model choice, region, private networking, identity, evaluation, cost model and exit path.
+### Evaluation and observability tools | I
+MLflow, Langfuse, LangSmith, Phoenix and similar tools: the problem they solve; OpenTelemetry conventions for generative AI; Traces, spans and token usage; Prompt management features; Self-hosted vs managed; Sensitive data in traces; Choosing one and linking it with existing monitoring
+v explain | Why prefer OpenTelemetry-based tracing? :: Model spans join the rest of the request trace, and the backend can be changed without rewriting the instrumentation.
+v do | Trace one request with retrieval, model call and tool call, and show tokens and latency for each span. :: The trace identifies the slowest and the most expensive step.

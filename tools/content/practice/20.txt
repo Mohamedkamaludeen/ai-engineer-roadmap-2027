@@ -1,0 +1,355 @@
+=== code | b | 1 | Repository readiness checker
+@problem
+Write `check_repo(files)`, where `files` maps a path to its text content. Return a dictionary `{"score": int, "issues": [...]}`. Checks, each worth 10 points: `README.md` exists; README contains the headings `## Quick start`, `## Results` and `## Limitations` (10 points each); at least one file `tests/test_*.py`; a workflow in `.github/workflows/`; a `LICENSE`; a dependency file (`pyproject.toml` or `requirements.txt`); an `evaluation/` folder with at least one file; no secret found. A secret is text that matches `(api[_-]?key|token|password)\s*[:=]\s*['"][A-Za-z0-9_\-]{16,}['"]`, ignoring case. Issues are messages in this order: `"missing README.md"`, `"README lacks <heading>"`, `"no tests"`, `"no CI workflow"`, `"no license"`, `"no dependency file"`, `"no evaluation"`, `"possible secret in <path>"` (for each file, sorted).
+@input
+A dictionary of strings.
+@constraints
+- Headings must match a complete line, ignoring case and spaces at the end
+- If the README is missing, report only "missing README.md" and no heading issues
+@starter
+import re
+
+
+def check_repo(files):
+    raise NotImplementedError
+@solution
+import re
+
+HEADINGS = ("## Quick start", "## Results", "## Limitations")
+SECRET = re.compile(r"(api[_-]?key|token|password)\s*[:=]\s*['\"][A-Za-z0-9_\-]{16,}['\"]", re.IGNORECASE)
+
+
+def check_repo(files):
+    issues, score = [], 0
+
+    def rule(passed, message):
+        nonlocal score
+        if passed:
+            score += 10
+        elif message:
+            issues.append(message)
+
+    readme = files.get("README.md")
+    rule(readme is not None, "missing README.md")
+    lines = {line.strip().lower() for line in (readme or "").splitlines()}
+    for heading in HEADINGS:
+        rule(heading.lower() in lines, f"README lacks {heading}" if readme is not None else None)
+    rule(any(re.fullmatch(r"tests/(.+/)?test_[^/]+\.py", p) for p in files), "no tests")
+    rule(any(p.startswith(".github/workflows/") for p in files), "no CI workflow")
+    rule(any(p in ("LICENSE", "LICENSE.md") for p in files), "no license")
+    rule(any(p in ("pyproject.toml", "requirements.txt") for p in files), "no dependency file")
+    rule(any(p.startswith("evaluation/") for p in files), "no evaluation")
+    leaks = sorted(p for p, text in files.items() if SECRET.search(text))
+    rule(not leaks, None)
+    issues += [f"possible secret in {p}" for p in leaks]
+    return {"score": score, "issues": issues}
+@tests
+from exercise import check_repo
+
+GOOD = {
+    "README.md": "# App\n## Quick start\nrun\n## Results \n90%\n## limitations\nsmall set",
+    "tests/test_app.py": "", ".github/workflows/ci.yml": "", "LICENSE": "", "pyproject.toml": "", "evaluation/cases.jsonl": "",
+}
+
+
+def test_complete_repository():
+    assert check_repo(GOOD) == {"score": 100, "issues": []}
+
+
+def test_empty_repository():
+    r = check_repo({})
+    assert r["score"] == 10
+    assert r["issues"] == ["missing README.md", "no tests", "no CI workflow", "no license", "no dependency file", "no evaluation"]
+
+
+def test_heading_must_be_a_full_line():
+    r = check_repo({**GOOD, "README.md": "## Quick start\nSee ## Results below\n## Limitations"})
+    assert r["issues"] == ["README lacks ## Results"] and r["score"] == 90
+
+
+def test_secrets():
+    r = check_repo({**GOOD, "app/config.py": 'API_KEY = "abcd1234abcd1234abcd"', "b.env": "token: 'zzzzzzzzzzzzzzzzzzzz'"})
+    assert r["issues"] == ["possible secret in app/config.py", "possible secret in b.env"] and r["score"] == 90
+
+
+def test_placeholders_are_allowed():
+    assert check_repo({**GOOD, "config.example.py": 'API_KEY = "your-key"'})["score"] == 100
+@demo
+repository = {
+    "README.md": "# Policy assistant\n## Quick start\nmake run\n## Results\n86% correct on 150 questions",
+    "requirements.txt": "fastapi", "tests/unit/test_chunks.py": "", "settings.py": 'password = "SuperSecretValue123"',
+}
+report = check_repo(repository)
+print("score:", report["score"])
+for issue in report["issues"]:
+    print("-", issue)
+@edge
+- Missing README
+- Placeholder values that are not secrets
+- Tests in subfolders
+@explain
+The checker encodes what reviewers look for in the first minutes: a result, limits, tests and no secrets. Run it in the CI of your own repositories. Pattern scanning finds only obvious secrets; use a dedicated scanner as well and revoke anything that was ever committed.
+@criteria
+- All tests pass
+- All your flagship repositories reach at least 90
+
+=== code | i | 5 | Load test summary
+@problem
+Write `summarise(samples)`, where `samples` is a list of `(load_rps, latency_s, ok)`. Return a list of rows sorted by load: `{"rps", "n", "p50", "p95", "error_rate"}` with percentiles of successful requests by the nearest-rank method (index `ceil(q × n) − 1`), rounded to 2 decimals, None if there are no successes, and the error rate rounded to 3 decimals. Write `max_load(rows, p95_limit, error_limit)`, which returns the highest load such that this load and all smaller loads meet both limits, or None.
+@input
+A list of tuples; limits.
+@constraints
+- The limit values themselves are acceptable
+- A load without successful requests never meets the limit
+@starter
+import math
+
+
+def summarise(samples):
+    raise NotImplementedError
+
+
+def max_load(rows, p95_limit, error_limit):
+    raise NotImplementedError
+@solution
+import math
+
+
+def _percentile(values, q):
+    return round(sorted(values)[math.ceil(q * len(values)) - 1], 2) if values else None
+
+
+def summarise(samples):
+    groups = {}
+    for load, latency, ok in samples:
+        groups.setdefault(load, []).append((latency, ok))
+    rows = []
+    for load in sorted(groups):
+        items = groups[load]
+        good = [latency for latency, ok in items if ok]
+        rows.append({
+            "rps": load, "n": len(items), "p50": _percentile(good, 0.5), "p95": _percentile(good, 0.95),
+            "error_rate": round(1 - len(good) / len(items), 3),
+        })
+    return rows
+
+
+def max_load(rows, p95_limit, error_limit):
+    best = None
+    for row in rows:
+        if row["p95"] is None or row["p95"] > p95_limit or row["error_rate"] > error_limit:
+            break
+        best = row["rps"]
+    return best
+@tests
+from exercise import max_load, summarise
+
+
+def test_percentiles():
+    rows = summarise([(10, i / 10, True) for i in range(1, 21)])
+    assert rows == [{"rps": 10, "n": 20, "p50": 1.0, "p95": 1.9, "error_rate": 0.0}]
+
+
+def test_errors_are_excluded_from_latency():
+    row = summarise([(5, 1.0, True), (5, 30.0, False)])[0]
+    assert row["p95"] == 1.0 and row["error_rate"] == 0.5
+
+
+def test_all_failed():
+    assert summarise([(5, 1.0, False)])[0] == {"rps": 5, "n": 1, "p50": None, "p95": None, "error_rate": 1.0}
+
+
+def test_max_load_stops_at_the_first_violation():
+    rows = [{"rps": r, "p95": p, "error_rate": e} for r, p, e in [(5, 1, 0), (10, 2, 0.01), (20, 9, 0), (30, 1, 0)]]
+    assert max_load(rows, 2, 0.01) == 10
+    assert max_load(rows, 0.5, 0.01) is None
+@demo
+import random
+rng = random.Random(4)
+samples = []
+for load, base in [(5, 1.1), (10, 1.2), (20, 1.6), (30, 6.0)]:
+    for _ in range(200):
+        samples.append((load, base * rng.uniform(0.8, 1.6), rng.random() > (0.0 if load < 30 else 0.08)))
+rows = summarise(samples)
+for row in rows:
+    print(row)
+print("supported load for p95 <= 3 s and errors <= 1%:", max_load(rows, 3.0, 0.01))
+@edge
+- Load level where everything fails
+- Better values at a higher load after a violation
+@explain
+Failed requests often end quickly or after a timeout and distort percentiles, so they are reported separately. Stopping at the first violation is deliberate: a better value at higher load is more likely an error in the test than real capacity.
+@criteria
+- All tests pass
+- A table like this is in the README of your production project
+
+=== code | i | 3 | Project score from a rubric
+@problem
+Write `grade(rubric, scores)`. `rubric` is a list of `{"name", "weight", "minimum"}`; `scores` maps names to 0–4. The result is the weighted average as a percentage (4 = 100%), rounded to 1 decimal. Return `{"percent", "passed", "reasons"}`. A project passes with at least 70% and if each criterion reaches its minimum. Reasons: `"missing score: <name>"`, `"<name> below minimum (<score> < <minimum>)"` in rubric order, then `"total below 70%"`. Missing scores count as 0. Raise `ValueError` for scores outside 0–4 or if the weights do not sum to 100.
+@input
+A list of dictionaries and a dictionary.
+@constraints
+- A missing score creates only the "missing" reason, not the "below minimum" reason
+@starter
+def grade(rubric, scores):
+    raise NotImplementedError
+@solution
+def grade(rubric, scores):
+    if sum(c["weight"] for c in rubric) != 100:
+        raise ValueError("weights must sum to 100")
+    if any(not 0 <= s <= 4 for s in scores.values()):
+        raise ValueError("scores must be between 0 and 4")
+    reasons, total = [], 0
+    for criterion in rubric:
+        name = criterion["name"]
+        if name not in scores:
+            reasons.append(f"missing score: {name}")
+            continue
+        total += criterion["weight"] * scores[name] / 4
+        if scores[name] < criterion["minimum"]:
+            reasons.append(f"{name} below minimum ({scores[name]} < {criterion['minimum']})")
+    percent = round(total, 1)
+    if percent < 70:
+        reasons.append("total below 70%")
+    return {"percent": percent, "passed": not reasons, "reasons": reasons}
+@tests
+import pytest
+from exercise import grade
+
+R = [{"name": "correctness", "weight": 40, "minimum": 3}, {"name": "evaluation", "weight": 30, "minimum": 2},
+     {"name": "docs", "weight": 30, "minimum": 0}]
+
+
+def test_pass():
+    assert grade(R, {"correctness": 4, "evaluation": 3, "docs": 2}) == {"percent": 77.5, "passed": True, "reasons": []}
+
+
+def test_minimum_blocks_a_good_total():
+    r = grade(R, {"correctness": 2, "evaluation": 4, "docs": 4})
+    assert r == {"percent": 80.0, "passed": False, "reasons": ["correctness below minimum (2 < 3)"]}
+
+
+def test_missing_and_low_total():
+    r = grade(R, {"correctness": 3})
+    assert r["reasons"] == ["missing score: evaluation", "missing score: docs", "total below 70%"]
+
+
+def test_invalid():
+    with pytest.raises(ValueError):
+        grade(R, {"docs": 5})
+    with pytest.raises(ValueError):
+        grade(R[:2], {})
+@demo
+rubric = [
+    {"name": "works as specified", "weight": 30, "minimum": 3}, {"name": "evaluation", "weight": 25, "minimum": 2},
+    {"name": "security", "weight": 20, "minimum": 2}, {"name": "operations", "weight": 15, "minimum": 1},
+    {"name": "documentation", "weight": 10, "minimum": 1},
+]
+print(grade(rubric, {"works as specified": 4, "evaluation": 3, "security": 3, "operations": 2, "documentation": 3}))
+print(grade(rubric, {"works as specified": 4, "evaluation": 4, "security": 1, "operations": 4, "documentation": 4}))
+@edge
+- High total with one unacceptable criterion
+- Missing scores
+@explain
+Minimum values prevent a beautiful interface from compensating missing security. The second demo project has a high percentage and still fails, which is the intended behaviour for a capstone.
+@criteria
+- All tests pass
+- You graded one of your own projects and wrote a reason for each score
+
+=== predict | b | 2 | Money and rounding
+@problem
+Project 01 demands exact totals. Predict which lines show surprising results.
+@code
+from decimal import ROUND_HALF_UP, Decimal
+
+print(sum([0.1] * 3) == 0.3, sum([Decimal("0.1")] * 3) == Decimal("0.3"))
+print(round(2.675, 2), round(Decimal("2.675"), 2))
+print(Decimal(0.1) == Decimal("0.1"))
+amounts = [Decimal("10.005"), Decimal("10.005")]
+cent = Decimal("0.01")
+per_line = sum(a.quantize(cent, ROUND_HALF_UP) for a in amounts)
+at_end = sum(amounts).quantize(cent, ROUND_HALF_UP)
+print(per_line, at_end)
+print(round(0.5), round(1.5), round(2.5))
+@explain
+Binary floats cannot represent 0.1 or 2.675 exactly. `Decimal(0.1)` copies the float's error, so always create decimals from strings. Rounding per line and at the end give different totals, so the specification must say which one is right. Python's `round` uses the banker's rule and rounds halves to the even number.
+@criteria
+- You predicted the difference between per-line and final rounding
+- Your Project 01 uses Decimal from strings
+
+=== debug | i | 3 | The README that promises too much
+@problem
+Review this README excerpt as a critical interviewer. The numbers come from the project's own evaluation file: 60 questions generated by a model from the indexed documents, 57 answered correctly, 3 wrong, no unanswerable questions, tested once. Find the misleading statements and write a correct version.
+@code
+readme = """
+Our AI assistant answers with 95% accuracy and never hallucinates.
+It is production-ready and scales to millions of users.
+It is 10x faster than humans and fully secure.
+"""
+print(readme)
+@solution
+import math
+
+correct, n = 57, 60
+p = correct / n
+z = 1.96
+center = (p + z * z / (2 * n)) / (1 + z * z / n)
+half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+print(f"""## Results
+- {correct} of {n} test questions answered correctly ({p:.0%}, 95% interval {center - half:.0%} to {center + half:.0%}), single run
+- The questions were generated by a model from the indexed documents, so real questions are probably harder
+
+## Limitations
+- Questions without an answer in the documents were not tested, so the hallucination rate is unknown
+- No load test and no external security review yet
+- Not suitable for decisions without checking the linked sources""")
+@explain
+"95%" hides the small, synthetic and possibly easy set; the interval reaches down to about 86%. "Never hallucinates" was not measured and is contradicted by three wrong answers. "Production-ready", "millions", "10x" and "fully secure" have no evidence. The corrected version is shorter, more credible and tells the reader what to do next.
+@criteria
+- All unsupported claims found
+- Interval or sample size stated
+- Limitations section written without excuses
+
+=== implement | a | 6 | Capstone operation diary
+@problem
+Operate your capstone for four weeks with at least five real users. Write a weekly entry with usage, quality sample, latency, cost, incidents, changes, and one decision. At the end, write the final report.
+@expect
+Four entries with numbers, at least one incident or near miss with prevention, one safe change of model, prompt or index with before and after values, and a final report of two to three pages.
+@solution
+Each week: read 20 random conversations and all negative feedback, label them, and add the failures to the evaluation set. Record questions, active users, share of abstentions, judged correctness, p95, cost per question and errors. Choose one improvement with the greatest expected effect and release it through your normal gate. Practise a rollback once. If no incident occurs, create a controlled one: block the model provider for ten minutes and observe alerts and user messages. The final report answers: did it solve the problem, for whom did it not work, what did it cost, what surprised you, and would you continue, change or stop the product? Include the shutdown or maintenance plan and delete users' data if you stop.
+@explain
+Four weeks of evidence distinguish your portfolio from almost every other one and give you natural stories for incident, quality and cost questions.
+@criteria
+- Weekly numbers with a consistent method
+- At least one change through the gate
+- Incident or drill documented
+- Honest final recommendation
+
+=== scenario | a | 6 | Architecture defence
+@problem
+An experienced engineer reviews your capstone for 30 minutes with these questions: 1. Show me what happens if two users ask the same question with different permissions. 2. What is the most expensive request? 3. Which failure would you notice last? 4. Why is this an agent? 5. How would you delete one person's data? 6. Which test are you missing? 7. What would you cut to halve the cost? 8. How do you know the judge is right? Prepare answers.
+@expect
+For each question a short direct answer, evidence from code, logs or reports, and an honest gap if there is one.
+@solution
+1. Show the filter with current groups, the cache key with scope and the automated test. 2. Take the p99 trace: for example, long history plus two tool calls, 38,000 tokens; explain the limit. 3. Usually slow quality decline in a small group; show sampling by segment and admit the delay. 4. Name the step that cannot be planned, or say that a workflow would be enough and what keeps you from changing. 5. Walk through document store, chunks, memory, logs, evaluation set, backups, with times. 6. Choose a real gap, for example multilingual injection or recovery of the region, and the plan. 7. Order by measured cost: shorter context, caching, routing to a small model; name the quality effect that you would measure. 8. Show agreement with human labels, separately for good and bad answers, and the date of the last calibration. Bring the decision records and be ready to change one live.
+@explain
+The questions look for knowledge of your own system. Preparing evidence shows gaps early enough to fix some of them.
+@criteria
+- Eight answers with evidence
+- At least two gaps admitted with a plan
+- No answer longer than two minutes before the first follow-up
+
+=== design | i | 1 | Portfolio plan
+@problem
+Design your portfolio: three flagship projects and up to five small ones from the project library, matched to one target role. For each flagship, write the claim, evidence, special difficulty, and how it differs from the others. Decide the order and what you leave out.
+@expect
+One page with target role, claims, skill coverage matrix, order of work, definition of done and stop rules.
+@solution
+Example for a role "AI Engineer for enterprise products": Flagship A, churn decision service: claim "I turn a model into a measured business decision"; evidence: time-based test, cost threshold, model card, API. Flagship B, permission-aware RAG with evaluation system: claim "I can prove and improve answer quality"; evidence: 150 labelled questions, stage metrics, failure analysis. Flagship C, capstone with tools, deployment and four weeks of operation: claim "I operate a secure AI system"; evidence: attack tests, load test, diary. Small projects: expense analyser, image classifier, fine-tuning experiment. Coverage matrix: rows are skills such as Python, data, ML, deep learning, RAG, agents, evaluation, cloud, security and MLOps; every skill appears at least once and the three most important ones twice. Left out: a multi-agent system, unless the job description asks for it. Definition of done: score of at least 90 in the repository checker, published evaluation and a two-minute explanation. Stop rule: no new feature after the claim is proven.
+@explain
+The plan starts with the role and the claims, so that each hour creates evidence for something an employer needs to know.
+@criteria
+- Claims are different and testable
+- Coverage matrix complete
+- Definition of done and stop rule
+- Something deliberately left out

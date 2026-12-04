@@ -1,0 +1,4 @@
+https://news.example/article       (True, 'ok')
+http://printer.corp.example/       (False, 'blocked address 10.1.2.3')
+ftp://news.example/file            (False, 'scheme not allowed')
+(False, 'blocked address 10.1.2.3')

@@ -1,0 +1,4 @@
+future weights all zero: True
+rows sum to one: True
+output shape: (2, 10, 64)
+parameters: 16384

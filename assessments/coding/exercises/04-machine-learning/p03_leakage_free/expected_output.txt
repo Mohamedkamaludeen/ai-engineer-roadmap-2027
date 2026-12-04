@@ -1,0 +1,3 @@
+['prepare', 'model']
+AUC 0.894
+handles unseen row: (1,)

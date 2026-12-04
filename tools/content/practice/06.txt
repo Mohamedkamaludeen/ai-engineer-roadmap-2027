@@ -1,0 +1,451 @@
+=== code | i | 2 | Byte-pair encoding from scratch
+@problem
+Write `train_bpe(words, merges)` where `words` maps a word to its frequency. Start from single characters and perform up to `merges` merges of the most frequent adjacent pair. On ties choose the lexicographically smallest pair. Return the ordered list of merged pairs. Write `encode(word, merge_list)` that applies the merges in order and returns the list of pieces.
+@input
+A dictionary of words and counts, and an integer.
+@constraints
+- Standard library only
+- Stop early when no pair remains
+- Merges apply left to right and never overlap
+@starter
+def train_bpe(words, merges):
+    raise NotImplementedError
+
+
+def encode(word, merge_list):
+    raise NotImplementedError
+@solution
+from collections import Counter
+
+
+def _merge(pieces, pair):
+    result, i = [], 0
+    while i < len(pieces):
+        if i + 1 < len(pieces) and (pieces[i], pieces[i + 1]) == pair:
+            result.append(pieces[i] + pieces[i + 1])
+            i += 2
+        else:
+            result.append(pieces[i])
+            i += 1
+    return result
+
+
+def train_bpe(words, merges):
+    state = {word: list(word) for word in words}
+    learned = []
+    for _ in range(merges):
+        counts = Counter()
+        for word, pieces in state.items():
+            for pair in zip(pieces, pieces[1:]):
+                counts[pair] += words[word]
+        if not counts:
+            break
+        best = min(counts, key=lambda pair: (-counts[pair], pair))
+        learned.append(best)
+        state = {word: _merge(pieces, best) for word, pieces in state.items()}
+    return learned
+
+
+def encode(word, merge_list):
+    pieces = list(word)
+    for pair in merge_list:
+        pieces = _merge(pieces, pair)
+    return pieces
+@tests
+from exercise import encode, train_bpe
+
+WORDS = {"low": 5, "lower": 2, "newest": 6, "widest": 3}
+
+
+def test_first_merges():
+    assert train_bpe(WORDS, 3) == [("e", "s"), ("es", "t"), ("l", "o")]
+
+
+def test_encode_known_and_unknown_words():
+    merges = train_bpe(WORDS, 4)
+    assert encode("lowest", merges) == ["low", "est"]
+    assert encode("xyz", merges) == ["x", "y", "z"]
+
+
+def test_pieces_always_rebuild_the_word():
+    merges = train_bpe(WORDS, 10)
+    for word in ["newest", "slowest", "a", ""]:
+        assert "".join(encode(word, merges)) == word
+
+
+def test_stops_when_nothing_to_merge():
+    assert train_bpe({"ab": 1}, 50) == [("a", "b")]
+
+
+def test_no_overlapping_merges():
+    assert encode("aaa", [("a", "a")]) == ["aa", "a"]
+@demo
+corpus = {"token": 8, "tokens": 5, "tokeniser": 4, "broken": 3, "spoken": 2}
+merges = train_bpe(corpus, 6)
+print(merges)
+for word in ["tokens", "tokenise", "awoken", "cat"]:
+    print(word, encode(word, merges))
+@edge
+- Word with one character
+- Repeated characters such as "aaa"
+- More merges requested than possible
+@explain
+Training counts pairs weighted by word frequency and records merges in order. Encoding replays the same order, because later merges depend on earlier ones. Unknown words are still representable as characters, which is why subword models have no out-of-vocabulary problem.
+@criteria
+- All tests pass
+- You can explain why merge order matters
+
+=== code | i | 5 | Causal multi-head attention
+@needs torch
+@problem
+Implement `attention(q, k, v, mask=None)` (scaled dot-product, returning output and weights) and a module `CausalSelfAttention(d_model, n_heads)` whose forward takes (batch, time, d_model) and returns the same shape. Use one linear layer `qkv` and one linear layer `out`, both without bias.
+@input
+Float tensors. `mask` is a boolean tensor where True means "may attend".
+@constraints
+- Do not use `nn.MultiheadAttention` or `scaled_dot_product_attention`
+- Raise `ValueError` if d_model is not divisible by n_heads
+- Changing a token must not change the output of earlier positions
+@starter
+import torch
+from torch import nn
+
+
+def attention(q, k, v, mask=None):
+    raise NotImplementedError
+
+
+class CausalSelfAttention(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        raise NotImplementedError
+
+    def forward(self, x):
+        raise NotImplementedError
+@solution
+import math
+
+import torch
+from torch import nn
+
+
+def attention(q, k, v, mask=None):
+    scores = q @ k.transpose(-2, -1) / math.sqrt(q.size(-1))
+    if mask is not None:
+        scores = scores.masked_fill(~mask, float("-inf"))
+    weights = scores.softmax(dim=-1)
+    return weights @ v, weights
+
+
+class CausalSelfAttention(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        if d_model % n_heads:
+            raise ValueError("d_model must be divisible by n_heads")
+        self.n_heads = n_heads
+        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
+        self.out = nn.Linear(d_model, d_model, bias=False)
+
+    def forward(self, x):
+        batch, time, d_model = x.shape
+        split = lambda t: t.view(batch, time, self.n_heads, d_model // self.n_heads).transpose(1, 2)
+        q, k, v = (split(t) for t in self.qkv(x).chunk(3, dim=-1))
+        mask = torch.ones(time, time, dtype=torch.bool, device=x.device).tril()
+        mixed, _ = attention(q, k, v, mask)
+        return self.out(mixed.transpose(1, 2).reshape(batch, time, d_model))
+@tests
+import pytest
+import torch
+from exercise import CausalSelfAttention, attention
+
+
+def test_weights_sum_to_one():
+    q = k = v = torch.randn(2, 5, 8)
+    out, w = attention(q, k, v)
+    assert out.shape == (2, 5, 8) and w.shape == (2, 5, 5)
+    assert torch.allclose(w.sum(-1), torch.ones(2, 5))
+
+
+def test_mask_gives_zero_weight():
+    x = torch.randn(1, 4, 8)
+    _, w = attention(x, x, x, torch.ones(4, 4, dtype=torch.bool).tril())
+    assert torch.all(w.triu(1) == 0)
+    assert w[0, 0, 0] == 1
+
+
+def test_matches_reference():
+    x = torch.randn(3, 6, 16)
+    expected = torch.nn.functional.scaled_dot_product_attention(x, x, x, is_causal=True)
+    mine, _ = attention(x, x, x, torch.ones(6, 6, dtype=torch.bool).tril())
+    assert torch.allclose(mine, expected, atol=1e-5)
+
+
+def test_future_cannot_influence_past():
+    torch.manual_seed(0)
+    layer = CausalSelfAttention(32, 4)
+    x = torch.randn(2, 10, 32)
+    changed = x.clone()
+    changed[:, 7] += 5
+    a, b = layer(x), layer(changed)
+    assert torch.allclose(a[:, :7], b[:, :7], atol=1e-5)
+    assert not torch.allclose(a[:, 7:], b[:, 7:])
+
+
+def test_parameter_count_and_validation():
+    assert sum(p.numel() for p in CausalSelfAttention(32, 4).parameters()) == 4 * 32 * 32
+    with pytest.raises(ValueError):
+        CausalSelfAttention(30, 4)
+@demo
+torch.manual_seed(0)
+x = torch.randn(1, 4, 8)
+_, weights = attention(x, x, x, torch.ones(4, 4, dtype=torch.bool).tril())
+print("future weights all zero:", bool((weights.triu(1) == 0).all()))
+print("rows sum to one:", bool(torch.allclose(weights.sum(-1), torch.ones(1, 4))))
+layer = CausalSelfAttention(d_model=64, n_heads=8)
+print("output shape:", tuple(layer(torch.randn(2, 10, 64)).shape))
+print("parameters:", sum(p.numel() for p in layer.parameters()))
+@edge
+- Sequence of length 1
+- d_model not divisible by heads
+- Changing the last token
+@explain
+Splitting into heads reshapes (batch, time, d) into (batch, heads, time, d/heads), so attention runs independently per head. Minus infinity before softmax gives exactly zero weight. After attention, transpose before reshape: reshaping without the transpose would mix tokens with heads and still give the right shape.
+@criteria
+- All tests pass
+- You can say every shape aloud
+- You can explain what breaks if the final transpose is omitted
+
+=== code | b | 1 | TF-IDF search engine
+@problem
+Write a class `TfIdfIndex(documents)` with a method `search(query, k)` returning a list of `(document_index, score)` sorted by score from high to low, then by index. Tokenise by lower-casing and matching `[a-z0-9]+`. Term weight is `count × ln((1 + N) / (1 + df)) + count` (smoothed IDF plus one). Scores are cosine similarities rounded to 4 decimals. Return only documents with a score above 0.
+@input
+A list of strings, a query string and an integer k.
+@constraints
+- Standard library only
+- Query terms that are not in the vocabulary are ignored
+@starter
+import math
+import re
+from collections import Counter
+
+
+class TfIdfIndex:
+    def __init__(self, documents):
+        raise NotImplementedError
+
+    def search(self, query, k=3):
+        raise NotImplementedError
+@solution
+import math
+import re
+from collections import Counter
+
+
+class TfIdfIndex:
+    def __init__(self, documents):
+        counts = [Counter(self._tokens(d)) for d in documents]
+        df = Counter(term for c in counts for term in c)
+        n = len(documents)
+        self.idf = {term: math.log((1 + n) / (1 + f)) + 1 for term, f in df.items()}
+        self.vectors = [self._unit(c) for c in counts]
+
+    @staticmethod
+    def _tokens(text):
+        return re.findall(r"[a-z0-9]+", text.lower())
+
+    def _unit(self, counts):
+        weights = {t: c * self.idf[t] for t, c in counts.items() if t in self.idf}
+        norm = math.sqrt(sum(w * w for w in weights.values()))
+        return {t: w / norm for t, w in weights.items()} if norm else {}
+
+    def search(self, query, k=3):
+        q = self._unit(Counter(self._tokens(query)))
+        scored = []
+        for index, vector in enumerate(self.vectors):
+            score = round(sum(w * vector.get(t, 0.0) for t, w in q.items()), 4)
+            if score > 0:
+                scored.append((index, score))
+        return sorted(scored, key=lambda pair: (-pair[1], pair[0]))[:k]
+@tests
+from exercise import TfIdfIndex
+
+DOCS = [
+    "Reset your password from the account page",
+    "Invoices are sent on the first day of the month",
+    "Change the password policy for your team",
+]
+
+
+def test_relevant_documents_first():
+    assert [i for i, _ in TfIdfIndex(DOCS).search("password reset")] == [0, 2]
+
+
+def test_rare_terms_outweigh_common_ones():
+    assert TfIdfIndex(DOCS).search("the invoices")[0][0] == 1
+
+
+def test_identical_text_scores_one():
+    assert TfIdfIndex(DOCS).search(DOCS[1], 1) == [(1, 1.0)]
+
+
+def test_unknown_terms():
+    assert TfIdfIndex(DOCS).search("kubernetes") == []
+
+
+def test_k_limits_results():
+    assert len(TfIdfIndex(DOCS).search("the", k=2)) == 2
+@demo
+docs = ["GPU memory is full during training", "Training loss becomes NaN", "How to free GPU memory", "Deploy the API to production"]
+index = TfIdfIndex(docs)
+for query in ["gpu memory", "nan loss in training", "vacation policy"]:
+    print(query, "->", index.search(query, k=2))
+@edge
+- Query with no known terms
+- Empty query
+- A document repeated exactly
+@explain
+Unit vectors turn the cosine into a sparse dot product over shared terms. Rare terms get larger IDF weights. This is lexical retrieval; you will reuse the idea as the keyword half of hybrid search in Module 09.
+@criteria
+- All tests pass
+- You can name one query that this index cannot answer and explain why
+
+=== predict | i | 6 | Shapes through a tiny transformer
+@needs torch
+@problem
+Write down every printed shape and number before running.
+@code
+import torch
+from torch import nn
+
+vocab, d, heads, time = 100, 32, 4, 6
+ids = torch.randint(0, vocab, (2, time))
+x = nn.Embedding(vocab, d)(ids)
+print(tuple(x.shape))
+
+q = x.view(2, time, heads, d // heads).transpose(1, 2)
+print(tuple(q.shape))
+
+scores = q @ q.transpose(-2, -1)
+print(tuple(scores.shape))
+
+merged = (scores.softmax(-1) @ q).transpose(1, 2).reshape(2, time, d)
+logits = nn.Linear(d, vocab, bias=False)(merged)
+print(tuple(logits.shape))
+
+shift_logits, shift_labels = logits[:, :-1], ids[:, 1:]
+print(tuple(shift_logits.shape), tuple(shift_labels.shape))
+print(sum(p.numel() for p in nn.Linear(d, vocab, bias=False).parameters()))
+@explain
+Ids (2, 6) become vectors (2, 6, 32). Four heads of size 8 give (2, 4, 6, 8), and scores compare every token with every token per head: (2, 4, 6, 6). The output head creates one logit per vocabulary entry for each position. Training shifts by one: positions 0–4 predict tokens 1–5, so both tensors have time length 5.
+@criteria
+- All shapes predicted
+- You can explain the shift in one sentence
+
+=== debug | a | 5 | The attention layer that cheats
+@needs torch
+@problem
+A language model with this layer reaches almost zero training loss within minutes and generates garbage. Find the two defects.
+@code
+import math
+
+import torch
+
+
+def causal_attention(x):
+    time, d = x.shape[-2:]
+    scores = x @ x.transpose(-2, -1) / math.sqrt(d)
+    weights = scores.softmax(dim=-2)
+    mask = torch.ones(time, time).triu()
+    return (weights * mask) @ x
+
+
+if __name__ == "__main__":
+    x = torch.randn(1, 5, 8)
+    y = x.clone()
+    y[:, -1] += 3
+    print(torch.allclose(causal_attention(x)[:, 0], causal_attention(y)[:, 0]))
+@solution
+import math
+
+import torch
+
+
+def causal_attention(x):
+    time, d = x.shape[-2:]
+    scores = x @ x.transpose(-2, -1) / math.sqrt(d)
+    allowed = torch.ones(time, time, dtype=torch.bool).tril()
+    weights = scores.masked_fill(~allowed, float("-inf")).softmax(dim=-1)
+    return weights @ x
+
+
+if __name__ == "__main__":
+    torch.manual_seed(0)
+    x = torch.randn(1, 5, 8)
+    y = x.clone()
+    y[:, -1] += 3
+    same = torch.allclose(causal_attention(x)[:, :-1], causal_attention(y)[:, :-1], atol=1e-6)
+    print("earlier positions unaffected by the last token:", same)
+@tests
+import torch
+from exercise import causal_attention
+
+
+def test_no_future_leak():
+    torch.manual_seed(1)
+    x = torch.randn(2, 6, 8)
+    y = x.clone()
+    y[:, 4:] += 2
+    assert torch.allclose(causal_attention(x)[:, :4], causal_attention(y)[:, :4], atol=1e-5)
+
+
+def test_first_position_attends_only_to_itself():
+    x = torch.randn(1, 4, 8)
+    assert torch.allclose(causal_attention(x)[:, 0], x[:, 0], atol=1e-5)
+@explain
+1. The mask is upper triangular, so each token sees itself and the future: the model can copy the answer, which gives a near-zero loss. 2. The softmax runs over the wrong axis, and masking happens after it, so the weights of a row do not sum to one. Mask with minus infinity first and normalise over the last axis. The change-the-future test is the standard unit test for any causal layer.
+@criteria
+- Both tests pass
+- You can explain why loss near zero was the warning sign
+
+=== implement | i | 7 | Baseline versus transformer report
+@problem
+Choose a public-style text classification dataset with at least 3 classes and 2,000 examples. Train TF-IDF with logistic regression and fine-tune a small pretrained encoder. Report macro F1, per-class F1, training time, model size and CPU latency at p50 and p95.
+@expect
+A table with both models on the same test split, an error analysis of 20 examples, and a deployment recommendation.
+@solution
+Split once with stratification, remove duplicates first and fix the seed. For the baseline, use word 1–2-grams with sublinear term frequency and tune C. For the encoder, tokenise with truncation, use a learning rate near 2e-5 for 2–4 epochs and select by validation macro F1. Measure latency with single requests after warm-up, not with batches only. In the error analysis, separate label noise, ambiguity, negation or long-text truncation, and missing knowledge. Recommend the baseline when the gap is small, and describe the event that would change the decision, such as more languages or paraphrased inputs.
+@explain
+The exercise trains the habit of buying complexity only with evidence.
+@criteria
+- Same split and deduplicated data
+- Latency measured on single requests
+- Recommendation follows from the numbers
+
+=== scenario | i | 2 | The multilingual cost surprise
+@problem
+A support assistant is priced per conversation. After launch in India and the Gulf region, gross margin falls from 60% to 15%, although conversations have the same number of words. Some users also report that the assistant "forgets" earlier messages. Explain both symptoms and propose measures.
+@expect
+A token-based explanation for cost and context loss, a measurement, and at least three options with trade-offs.
+@solution
+The tokeniser splits Hindi, Tamil or Arabic into more tokens per word than English, so equal conversations cost more, and the same history fills the context window or the token-based trimming limit earlier, which looks like forgetting. Measure tokens per word and per conversation by language with the model's own tokeniser. Options: choose a model whose tokeniser handles these languages better and compare quality and price per conversation instead of per token; summarise older turns instead of truncating them; shorten system prompts and cache the stable prefix; route simple intents to a small model; adjust pricing or limits by tokens. Avoid translating everything to English without testing, because names, tone and code-switching can be damaged. Add an evaluation set per language, since quality may differ as well as cost.
+@explain
+Tokens, not words, are the unit of cost, latency and memory. Any product that spans languages needs dashboards by language.
+@criteria
+- Both symptoms explained by token counts
+- Measurement proposed
+- Three options with trade-offs
+- Quality per language considered
+
+=== design | i | 6 | Pick the model family
+@problem
+A publisher wants four features: tag articles with 200 topics, find related articles, write a three-sentence teaser, and answer reader questions about one article. Choose a model family for each, and decide what can be shared.
+@expect
+A table with family, input and output, reason and cost level for each feature.
+@solution
+Topic tags: an encoder with a multi-label head (sigmoid outputs), cheap and consistent, with per-topic thresholds. Related articles: a sentence-embedding encoder with vectors stored once per article; combine with recency and topic filters. Teaser: a decoder-only instruction model, run once at publishing time and reviewed by an editor, so latency is irrelevant and caching is trivial. Questions: a decoder-only model with the article in the context; no vector search is needed if one article fits the window. Shared: the article text pipeline, one embedding per article used for related articles and as features for tagging, and one evaluation set. Do not use one large model for all four simply because it can: tagging and similarity run at high volume and need stable results.
+@explain
+Matching the family to the task gives lower cost and more predictable behaviour, and generation is used only where text must be written.
+@criteria
+- Encoder for tagging and similarity
+- Decoder for writing and questions
+- Notes when retrieval is unnecessary
+- Offline vs online execution considered

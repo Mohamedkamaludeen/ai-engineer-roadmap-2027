@@ -1,0 +1,3 @@
+start loss below 1.5: True
+final loss below 0.01: True
+predictions: [0 1 1 0]

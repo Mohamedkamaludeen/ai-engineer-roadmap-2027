@@ -1,0 +1,59 @@
+Q i 1 | Design a RAG application on a cloud of your choice and translate it to another cloud.
+S Storage with events, ingestion workers, a database with vectors, a managed model, a container API with identity, a gateway with authentication, and observability. The roles stay; names, identity and limits change.
+D On AWS: S3, SQS, ECS or Lambda workers, RDS PostgreSQL with pgvector, Bedrock, ECS behind a load balancer, Cognito or an existing identity provider, CloudWatch with OpenTelemetry. On Azure: Blob Storage, Service Bus or Event Grid, Container Apps, PostgreSQL Flexible Server, Azure AI Foundry models, Entra ID, Application Insights. Portable parts are containers, SQL, prompts, evaluation and Terraform structure. Provider-specific parts are identity, events and model features.
+F Which part is hardest to port? | Where do you keep tenants apart? | What does it cost at low use?
+R The client uses Azure for identity and AWS for data. What do you recommend?
+
+Q b 4 | How do you handle secrets and identity for an AI service?
+S Use workload identities instead of keys, keep unavoidable secrets in a secret manager with rotation, grant least privilege, and separate deploy from run permissions.
+D The service role can call specific models and read specific data. User authorisation is checked in the application and passed to tools, because the service role alone does not know the user. CI uses federated short-lived credentials. Third-party keys are fetched at start-up or on rotation and never appear in logs, images or prompts.
+F How do you rotate without downtime? | What if a key leaks? | How do you audit model access?
+R A provider API key was found in a notebook in a public repository. Describe the next hour.
+
+Q i 2 | How do you choose between managed model API, managed endpoint and self-hosting in the cloud?
+S By model need, data terms, traffic shape, latency, team skills and cost at real utilisation.
+D The managed API is the default: no capacity management and strong models. A managed endpoint fits custom or fine-tuned models without operating GPUs. Self-hosting on Kubernetes pays off with constant high load, special control or several adapters. I compare total cost including idle time, people and upgrades, and keep the same internal interface to change later.
+F What is the break-even method? | How do you plan for GPU shortage? | How do you handle model retirement?
+R Traffic is 2 requests per second by day and zero at night. Compare the three options roughly.
+
+Q i 5 | How do you control the cost of an AI workload in the cloud?
+S Estimate per unit, tag by feature and tenant, set budgets and technical limits, remove idle capacity, and review cost with each architecture change.
+D Cost drivers are tokens, GPU hours, minimum sizes of search services, data transfer and logs. I publish cost per successful task, so that product decisions can consider it. Budgets only inform, so hard limits are implemented in the application: maximum tokens, quotas per tenant and automatic switch-off of development environments.
+F What do you do about a sudden peak? | When do you commit to reservations? | How do you allocate shared costs?
+R The bill is 38,000 instead of 9,000. You have read access to billing and logs. How do you proceed?
+
+Q a 4 | How do you build a private AI architecture without public endpoints?
+S Private subnets, private endpoints for storage, secrets, database and model API, controlled egress, private DNS and access through a gateway with identity.
+D Inbound traffic comes through a firewall and a gateway with authentication or only through a company network. Outbound traffic is denied by default and allowed for named destinations. Build pipelines use private registries or runners in the network. I test it by checking that a container cannot reach the internet and that model access from outside is refused. Costs and operational effort of private endpoints are part of the decision.
+F What breaks most often? | How do developers work with it? | Does it replace encryption?
+R Security demands "no data over the internet", and the chosen model exists only in another region. Options?
+
+Q i 7 | How do you structure Terraform for an AI platform?
+S Small modules by responsibility, separate state per environment and lifecycle, remote encrypted state with locking, reviewed plans and policy checks.
+D Long-lived data resources are separated from frequently changing services, so that an application change cannot threaten the database. Environments differ only in variables. Model deployments, quotas and alerts are also code. Plans are posted in pull requests; apply runs with a federated identity and approval for production. Drift detection runs regularly.
+F How do you manage secrets? | How do you import existing resources? | When would you use another tool?
+R Two engineers applied different plans at the same time, and the state is damaged. What now?
+
+Q a 6 | What does disaster recovery mean for an AI application?
+S Restore data, configuration, indexes and model access within agreed objectives, and test it.
+D I classify components: source documents, transactions and evaluation data must be backed up; the index can be rebuilt if time allows; prompts and infrastructure are in Git; models depend on provider and region, so a second approved model or region is prepared and evaluated. Quotas in the recovery region must exist in advance. A yearly paper exercise is not enough; I delete and rebuild a test environment.
+F What are RTO and RPO? | What is the cheapest acceptable standby? | Who declares the disaster?
+R The region with your model is down for 6 hours. Your standby region has zero quota. What can you still offer?
+
+Q i 5 | Which signals do you monitor in the cloud beyond CPU and memory?
+S Tokens and requests against quotas, latency of model and search, queue age, GPU use, cost per hour, error types, and security events.
+D Quota alerts come before the limit is reached. Queue age shows delayed ingestion better than queue length. Synthetic questions test the full path every few minutes, including an answer check. Security logs show unusual data reads or model calls outside working hours. All signals carry environment and release id.
+F How do you limit the cost of logs? | Where do you store prompts? | Which alerts wake someone?
+R Users see old answers, and all services are healthy. Which metric would have shown it?
+
+Q b 2 | Serverless, containers or Kubernetes for an LLM-backed API?
+S A managed container service is often the best start: streaming, high concurrency, little operation. Functions suit short events; Kubernetes suits many services or GPUs with existing skills.
+D LLM calls are long and mostly waiting, so concurrency per instance matters more than CPU. Function platforms may limit duration, streaming or package size. Kubernetes brings control and operating cost. I also check private networking, scale to zero, regions and the team's experience.
+F How do you handle cold starts? | Where do background jobs run? | How do you test limits?
+R The gateway timeout is 30 seconds and some answers take 50. Give three solutions.
+
+Q a 1 | Is multi-cloud a good strategy for AI?
+S Only for a concrete reason such as regulation, a decisive model advantage or an acquisition. Otherwise portability at the right seams is better than running everywhere.
+D Running the same system on two clouds doubles operations and leads to the lowest common denominator. I keep options open through containers, SQL, own prompts and evaluation, and a model interface. A second model provider for fallback can be useful without moving the rest. Data gravity and transfer costs usually decide where computation should be.
+F What is data gravity? | How do you measure portability? | What would you never abstract?
+R The board wants "no dependency on one provider" after an outage. Translate this into realistic measures.

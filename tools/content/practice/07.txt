@@ -1,0 +1,454 @@
+=== code | i | 2 | Sampling: temperature, top-k and top-p
+@problem
+Write `distribution(logits, temperature=1.0, top_k=None, top_p=None)` that returns the final probabilities as a list in the original order. Apply temperature first, then top-k, then top-p on the renormalised result, then renormalise. Temperature 0 means greedy: probability 1.0 for the highest logit (lowest index on ties). Write `sample(probs, rng)` that draws an index using `rng.random()` and the cumulative sum.
+@input
+A list of floats; optional settings; a `random.Random` instance.
+@constraints
+- Numerically stable for logits up to 1000
+- Top-p keeps the smallest set of most likely tokens whose sum is at least p, and always at least one token
+- On equal probabilities prefer the lower index
+@starter
+import math
+
+
+def distribution(logits, temperature=1.0, top_k=None, top_p=None):
+    raise NotImplementedError
+
+
+def sample(probs, rng):
+    raise NotImplementedError
+@solution
+import math
+
+
+def _normalise(values):
+    total = sum(values)
+    return [v / total for v in values]
+
+
+def distribution(logits, temperature=1.0, top_k=None, top_p=None):
+    if temperature == 0:
+        best = logits.index(max(logits))
+        return [1.0 if i == best else 0.0 for i in range(len(logits))]
+    scaled = [x / temperature for x in logits]
+    top = max(scaled)
+    probs = _normalise([math.exp(x - top) for x in scaled])
+    order = sorted(range(len(probs)), key=lambda i: (-probs[i], i))
+    if top_k is not None:
+        keep = set(order[:top_k])
+        probs = _normalise([p if i in keep else 0.0 for i, p in enumerate(probs)])
+    if top_p is not None:
+        keep, mass = set(), 0.0
+        for i in order:
+            keep.add(i)
+            mass += probs[i]
+            if mass >= top_p - 1e-12:
+                break
+        probs = _normalise([p if i in keep else 0.0 for i, p in enumerate(probs)])
+    return probs
+
+
+def sample(probs, rng):
+    point, cumulative = rng.random(), 0.0
+    for index, p in enumerate(probs):
+        cumulative += p
+        if point < cumulative:
+            return index
+    return max(i for i, p in enumerate(probs) if p > 0)
+@tests
+import math
+import random
+
+import pytest
+from exercise import distribution, sample
+
+LOGITS = [math.log(p) for p in (0.5, 0.3, 0.15, 0.05)]
+
+
+def test_plain_softmax():
+    assert distribution(LOGITS) == pytest.approx([0.5, 0.3, 0.15, 0.05])
+
+
+def test_greedy_and_ties():
+    assert distribution([1.0, 3.0, 3.0], temperature=0) == [0.0, 1.0, 0.0]
+
+
+def test_low_temperature_sharpens():
+    assert distribution(LOGITS, 0.5)[0] > 0.5 > distribution(LOGITS, 2.0)[0]
+
+
+def test_top_k():
+    assert distribution(LOGITS, top_k=2) == pytest.approx([0.625, 0.375, 0, 0])
+
+
+def test_top_p_keeps_smallest_sufficient_set():
+    assert distribution(LOGITS, top_p=0.8) == pytest.approx([0.625, 0.375, 0, 0])
+    assert distribution(LOGITS, top_p=0.81)[2] > 0
+    assert distribution(LOGITS, top_p=0.01) == pytest.approx([1, 0, 0, 0])
+
+
+def test_combined():
+    assert distribution(LOGITS, top_k=3, top_p=0.5) == pytest.approx([1, 0, 0, 0])
+
+
+def test_large_logits_do_not_overflow():
+    assert sum(distribution([1000.0, 999.0, -1000.0])) == pytest.approx(1.0)
+
+
+def test_sample_frequencies():
+    rng = random.Random(0)
+    draws = [sample([0.7, 0.0, 0.3], rng) for _ in range(5000)]
+    assert 1 not in draws
+    assert draws.count(0) / 5000 == pytest.approx(0.7, abs=0.03)
+@demo
+logits = [2.0, 1.5, 0.5, -1.0]
+show = lambda p: [round(x, 3) for x in p]
+print("t=0.2     ", show(distribution(logits, 0.2)))
+print("t=1.0     ", show(distribution(logits)))
+print("t=2.0     ", show(distribution(logits, 2.0)))
+print("top_k=2   ", show(distribution(logits, top_k=2)))
+print("top_p=0.6 ", show(distribution(logits, top_p=0.6)))
+@edge
+- Temperature 0
+- top_p smaller than the largest probability
+- Very large logits
+@explain
+Subtracting the maximum before exponentiating prevents overflow. Filtering sets probabilities to zero and renormalises, which is equivalent to setting the logits to minus infinity. The small tolerance protects the `>=` comparison from floating-point error.
+@criteria
+- All tests pass
+- You can explain why a high temperature with no top-p can produce nonsense
+
+=== code | i | 5 | LLM cost and capacity calculator
+@problem
+Write `monthly_cost(requests, input_tokens, output_tokens, price_in, price_out, cached_fraction=0.0, cached_discount=0.9, retry_rate=0.0)`. Prices are per million tokens. The cached fraction of input tokens is billed at `price_in × (1 − cached_discount)`. A `retry_rate` of 0.1 means 10% more calls. Round to 2 decimals. Write `kv_cache_gb(layers, kv_heads, head_dim, tokens, batch, bytes_per_value=2)` in GB (10⁹ bytes), rounded to 3 decimals. Write `weights_gb(billions, bits)` rounded to 1 decimal.
+@input
+Numbers as described.
+@constraints
+- Raise `ValueError` for fractions outside 0–1
+@starter
+def monthly_cost(requests, input_tokens, output_tokens, price_in, price_out,
+                 cached_fraction=0.0, cached_discount=0.9, retry_rate=0.0):
+    raise NotImplementedError
+
+
+def kv_cache_gb(layers, kv_heads, head_dim, tokens, batch, bytes_per_value=2):
+    raise NotImplementedError
+
+
+def weights_gb(billions, bits):
+    raise NotImplementedError
+@solution
+def monthly_cost(requests, input_tokens, output_tokens, price_in, price_out,
+                 cached_fraction=0.0, cached_discount=0.9, retry_rate=0.0):
+    for value in (cached_fraction, cached_discount, retry_rate):
+        if not 0 <= value <= 1:
+            raise ValueError("fractions must be between 0 and 1")
+    calls = requests * (1 + retry_rate)
+    input_price = price_in * (1 - cached_fraction * cached_discount)
+    return round(calls * (input_tokens * input_price + output_tokens * price_out) / 1_000_000, 2)
+
+
+def kv_cache_gb(layers, kv_heads, head_dim, tokens, batch, bytes_per_value=2):
+    return round(2 * layers * kv_heads * head_dim * tokens * batch * bytes_per_value / 1e9, 3)
+
+
+def weights_gb(billions, bits):
+    return round(billions * bits / 8, 1)
+@tests
+import pytest
+from exercise import kv_cache_gb, monthly_cost, weights_gb
+
+
+def test_plain_cost():
+    assert monthly_cost(100_000, 2000, 300, 1.0, 4.0) == 320.0
+
+
+def test_cache_lowers_input_cost_only():
+    assert monthly_cost(100_000, 2000, 300, 1.0, 4.0, cached_fraction=0.5) == 230.0
+
+
+def test_retries_increase_everything():
+    assert monthly_cost(100_000, 2000, 300, 1.0, 4.0, retry_rate=0.1) == 352.0
+
+
+def test_invalid_fraction():
+    with pytest.raises(ValueError):
+        monthly_cost(1, 1, 1, 1, 1, cached_fraction=1.5)
+
+
+def test_memory():
+    assert weights_gb(7, 16) == 14.0
+    assert weights_gb(70, 4) == 35.0
+    assert kv_cache_gb(32, 8, 128, 8000, 1) == 1.049
+
+
+def test_cache_scales_with_batch():
+    assert kv_cache_gb(32, 8, 128, 1000, 10) == pytest.approx(10 * kv_cache_gb(32, 8, 128, 1000, 1), abs=0.01)
+@demo
+base = dict(requests=500_000, input_tokens=3000, output_tokens=250, price_in=0.5, price_out=2.0)
+print("no caching      ", monthly_cost(**base))
+print("80% cached input", monthly_cost(**base, cached_fraction=0.8))
+print("half the output ", monthly_cost(**{**base, "output_tokens": 125}))
+print("8B weights      ", weights_gb(8, 16), "GB at 16-bit,", weights_gb(8, 4), "GB at 4-bit")
+print("KV cache        ", kv_cache_gb(32, 8, 128, 4000, 50), "GB for 50 sequences of 4000 tokens")
+@edge
+- Fraction outside 0–1
+- Zero requests
+@explain
+With a long stable prompt, input dominates, so caching saves far more than shortening the output. The demo lets you see which lever matters for your own ratio. The cache formula has a factor 2 for keys and values.
+@criteria
+- All tests pass
+- You can estimate the first demo line mentally within 10%
+
+=== code | i | 2 | Context window manager
+@problem
+Write `fit_messages(messages, budget, count)` where `messages` is a list of `{"role", "content"}` dictionaries and `count` is a function from text to token count. Always keep every system message and the final message. Then add earlier messages from newest to oldest while they fit. A `tool` message must be kept or dropped together with the message directly before it. Return the kept messages in original order. Raise `ValueError` if the mandatory messages exceed the budget.
+@input
+A message list, an integer budget and a counting function.
+@constraints
+- Stop at the first unit that does not fit, so that history has no gaps
+- Do not modify the input
+- Treat consecutive tool messages after one assistant message as a single unit
+@starter
+def fit_messages(messages, budget, count):
+    raise NotImplementedError
+@solution
+def fit_messages(messages, budget, count):
+    if not messages:
+        return []
+    size = lambda group: sum(count(messages[i]["content"]) for i in group)
+    system = [i for i, m in enumerate(messages) if m["role"] == "system"]
+    units = []
+    for i, message in enumerate(messages):
+        if message["role"] == "system":
+            continue
+        if message["role"] == "tool" and units:
+            units[-1].append(i)
+        else:
+            units.append([i])
+    kept = set(system)
+    used = size(system)
+    if units:
+        last = units.pop()
+        kept.update(last)
+        used += size(last)
+    if used > budget:
+        raise ValueError(f"mandatory messages need {used} tokens, budget is {budget}")
+    for unit in reversed(units):
+        cost = size(unit)
+        if used + cost > budget:
+            break
+        kept.update(unit)
+        used += cost
+    return [messages[i] for i in sorted(kept)]
+@tests
+import pytest
+from exercise import fit_messages
+
+count = lambda text: len(text.split())
+M = lambda role, words: {"role": role, "content": " ".join(["w"] * words)}
+
+
+def test_everything_fits():
+    msgs = [M("system", 5), M("user", 5), M("assistant", 5), M("user", 5)]
+    assert fit_messages(msgs, 100, count) == msgs
+
+
+def test_oldest_turns_are_dropped():
+    msgs = [M("system", 5), M("user", 10), M("assistant", 10), M("user", 5)]
+    assert fit_messages(msgs, 20, count) == [msgs[0], msgs[2], msgs[3]]
+
+
+def test_no_gaps_in_history():
+    msgs = [M("user", 1), M("assistant", 50), M("user", 2), M("assistant", 2), M("user", 2)]
+    assert fit_messages(msgs, 10, count) == msgs[2:]
+
+
+def test_tool_results_stay_with_their_call():
+    msgs = [M("user", 2), M("assistant", 2), M("tool", 20), M("tool", 1), M("user", 2)]
+    assert fit_messages(msgs, 10, count) == [msgs[4]]
+    assert fit_messages(msgs, 25, count) == msgs[1:]
+
+
+def test_mandatory_too_large():
+    with pytest.raises(ValueError):
+        fit_messages([M("system", 50), M("user", 50)], 60, count)
+
+
+def test_empty():
+    assert fit_messages([], 10, count) == []
+@demo
+words = lambda text: len(text.split())
+chat = [
+    {"role": "system", "content": "You are a concise travel assistant"},
+    {"role": "user", "content": "Find flights from Colombo to Riyadh next week please"},
+    {"role": "assistant", "content": "searching flights"},
+    {"role": "tool", "content": "UL265 06:30 direct 4h50 price 310"},
+    {"role": "assistant", "content": "The best option is UL265 at 06:30"},
+    {"role": "user", "content": "Is baggage included"},
+]
+for budget in (12, 20, 30, 60):
+    print(budget, [m["role"] for m in fit_messages(chat, budget, words)])
+@edge
+- Tool results larger than the budget
+- Mandatory messages too large
+- Empty list
+@explain
+The function treats an assistant call and its tool results as one unit, because most APIs reject orphaned tool results. Stopping at the first unit that does not fit keeps the history contiguous; skipping a large old message and keeping older ones would create confusing references. In production you would replace dropped units with a summary.
+@criteria
+- All tests pass
+- You can explain where output tokens must be reserved
+
+=== predict | i | 1 | Greedy decoding from a toy model
+@problem
+This toy language model uses bigram counts. Predict the greedy output, the sampled outputs' possible first words, and why the second greedy run never stops by itself.
+@code
+from collections import Counter, defaultdict
+
+text = "the cat sat on the mat . the cat ate the fish . the dog sat on the cat ."
+words = text.split()
+table = defaultdict(Counter)
+for a, b in zip(words, words[1:]):
+    table[a][b] += 1
+
+
+def greedy(start, limit, stop=None):
+    out = [start]
+    while len(out) < limit:
+        nxt = table[out[-1]].most_common(1)[0][0]
+        if nxt == stop:
+            break
+        out.append(nxt)
+    return " ".join(out)
+
+
+print(dict(table["the"]))
+print(greedy("the", 8, stop="."))
+print(greedy("dog", 12))
+probability = table["the"]["cat"] / sum(table["the"].values())
+print(round(probability, 3))
+@explain
+After "the", "cat" is the most frequent word (3 of 6). Greedy decoding then follows "cat" → "sat" (ties are resolved by first occurrence) → "on" → "the" → "cat", so it falls into a loop. Real models show the same repetition under greedy decoding, which is one reason for sampling and repetition controls. A stop condition and a maximum length are always needed.
+@criteria
+- You predicted the loop
+- You can relate stop tokens and max tokens to this example
+
+=== debug | i | 5 | The budget alert that never fired
+@problem
+A cost guard should block requests after a monthly budget of 50.00 is spent. In production, the company spent 600. Find the three defects.
+@code
+class CostGuard:
+    def __init__(self, budget, price_in, price_out):
+        self.budget, self.price_in, self.price_out = budget, price_in, price_out
+        self.spent = 0
+
+    def allow(self):
+        return self.spent <= self.budget
+
+    def record(self, usage):
+        cost = usage["input"] * self.price_in + usage["output"] * self.price_in
+        self.spent = cost / 1_000_000
+
+
+if __name__ == "__main__":
+    guard = CostGuard(50.0, price_in=1.0, price_out=5.0)
+    calls = 0
+    while guard.allow() and calls < 100_000:
+        guard.record({"input": 2000, "output": 800, "reasoning": 1200})
+        calls += 1
+    print(calls)
+@solution
+class CostGuard:
+    def __init__(self, budget, price_in, price_out):
+        self.budget, self.price_in, self.price_out = budget, price_in, price_out
+        self.spent = 0.0
+
+    def allow(self, estimated_cost=0.0):
+        return self.spent + estimated_cost < self.budget
+
+    def record(self, usage):
+        output = usage["output"] + usage.get("reasoning", 0)
+        cost = (usage["input"] * self.price_in + output * self.price_out) / 1_000_000
+        self.spent += cost
+        return cost
+
+
+if __name__ == "__main__":
+    guard = CostGuard(50.0, price_in=1.0, price_out=5.0)
+    calls = 0
+    while guard.allow() and calls < 100_000:
+        guard.record({"input": 2000, "output": 800, "reasoning": 1200})
+        calls += 1
+    print(calls, "calls,", round(guard.spent, 2), "spent")
+@tests
+import pytest
+from exercise import CostGuard
+
+
+def test_costs_accumulate():
+    guard = CostGuard(1.0, 1.0, 5.0)
+    guard.record({"input": 100_000, "output": 0})
+    guard.record({"input": 100_000, "output": 0})
+    assert guard.spent == pytest.approx(0.2)
+
+
+def test_output_price_and_reasoning_tokens():
+    guard = CostGuard(100.0, 1.0, 5.0)
+    guard.record({"input": 0, "output": 100_000, "reasoning": 100_000})
+    assert guard.spent == pytest.approx(1.0)
+
+
+def test_blocks_after_budget():
+    guard = CostGuard(0.01, 1.0, 5.0)
+    guard.record({"input": 20_000, "output": 0})
+    assert not guard.allow()
+@explain
+1. `self.spent = cost` overwrites the total instead of adding. 2. Output tokens are billed at the input price. 3. Reasoning tokens are ignored, although they are billed as output. The guard also checks only past spending; passing an estimate for the next call prevents overshoot from one huge request. In a real system the counter must be shared between instances.
+@criteria
+- All tests pass
+- You can describe how to make the guard safe with several server instances
+
+=== implement | i | 2 | Measure randomness
+@problem
+Choose one factual, one extraction and one creative prompt. Run each 20 times at temperature 0, 0.7 and 1.2 (or the settings your model supports). Report distinct outputs, schema validity for the extraction, average output length, and time to first token.
+@expect
+A table with nine rows and a paragraph per prompt that recommends settings. Exact text will vary between runs; the pattern should not.
+@solution
+Expected pattern: at temperature 0 there are few distinct outputs, but not necessarily one. Extraction stays valid at low settings and degrades at 1.2 unless the output is schema-constrained. Creative output becomes more varied and, at the highest setting, less coherent. Latency follows output length rather than temperature. Record model version, date, parameters and prompts so that the test can be repeated after an upgrade. A good recommendation names the setting and the check that protects the product if the model deviates.
+@explain
+This is your first evaluation of a probabilistic system: you describe behaviour with rates instead of a single example.
+@criteria
+- 20 runs per cell
+- Validity checked by code, not by eye
+- Model version recorded
+- Acceptable range stated for each task
+
+=== scenario | a | 5 | Model migration under pressure
+@problem
+Your document assistant uses a pinned model that will be shut down in 60 days. The successor is 40% cheaper but refuses more often, formats dates differently and is better at tables. You have 35 saved test cases, no monitoring of answer quality and three enterprise customers with contracts. Plan the migration.
+@expect
+A time-boxed plan with evaluation, adaptation, controlled release, customer communication and rollback limits.
+@solution
+Week 1: extend the evaluation set from 35 to at least 200 cases from anonymised logs, covering each customer, document type and known incidents; define pass rules, including date format and refusal rate. Run both models and list regressions by type. Weeks 2–3: adapt. Move date formatting into code instead of the prompt, adjust instructions that cause refusals, and keep one prompt version per model. Compare at least one alternative vendor, so that you are not choosing between one option and an outage. Weeks 4–5: shadow the new model on live traffic, compare automatically and by sampled human review, and then release to 5%, 25% and 100% behind a flag, enterprise customers last and informed in advance. Keep the old model as a fallback until its shutdown date, and state clearly that rollback ends then. Afterwards: monitor quality continuously, record a model owner and review date, and keep a tested second model.
+@explain
+The deadline is fixed, so the evaluation set is the first deliverable. Behaviour that matters contractually, such as date formats, belongs in code.
+@criteria
+- Evaluation set expanded first
+- Deterministic parts moved to code
+- Staged rollout with a rollback limit
+- A long-term measure against the next deprecation
+
+=== design | i | 5 | API, managed endpoint or self-hosted?
+@problem
+A hospital group wants to summarise 4,000 clinical letters a day in two languages. Data must stay in the country. The team has strong Kubernetes skills and no GPU experience. Choose a hosting model and justify it with rough numbers.
+@expect
+A comparison of three options on data protection, cost, quality, skills and time, with a decision and the condition that would change it.
+@solution
+Volume: 4,000 letters × about 1,500 input and 250 output tokens = 6 M input and 1 M output tokens a day, which is small. A public API is cheapest but is only possible with in-country processing, a suitable processing agreement and no retention. A managed endpoint in a cloud region inside the country meets the residency need, gives contractual controls and avoids operating GPUs; cost is moderate and quality is high. Self-hosting gives maximum control, but one GPU would be idle most of the day, two are needed for availability, and the team would have to learn drivers, serving and upgrades. Decision: managed endpoint in region through a thin internal gateway that removes identifiers where possible, logs access and allows a model change. Run as an overnight or micro-batch job, with clinicians approving each summary. Reconsider self-hosting if the region loses the service, regulation changes, or volume grows by more than ten times.
+@explain
+The calculation shows that utilisation, not token price, rules out self-hosting here. The gateway keeps the decision reversible.
+@criteria
+- Daily tokens estimated
+- Residency and retention addressed
+- Human approval for clinical text
+- Trigger for revisiting the decision

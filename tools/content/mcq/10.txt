@@ -1,0 +1,132 @@
+? b 1 | What is the best reason to adopt an AI framework?
++ It removes work you would otherwise have to write, test and maintain :: The benefit can be stated and compared with its cost.
+- Many job advertisements mention it, so using it makes hiring new engineers easier :: That may help a little, but it does not show that the system needs it.
+- It has the most stars :: Popularity does not show that it fits.
+- It makes evaluation unnecessary :: No framework does this.
+= Write down the problem first. If you cannot, you do not need the framework yet.
+
+? i 1 | A framework upgrade changes answer quality, although your code and model are the same. What is a plausible cause?
++ The framework's built-in prompt or splitting default changed :: These hidden defaults are part of your system's behaviour.
+- The GPU driver changed the model's knowledge :: Drivers do not alter knowledge.
+- The model provider changes weights whenever a client library is updated :: Client versions do not influence the provider's weights.
+- Upgrades can never influence output :: Defaults, prompts and parsing can all change.
+= Pin versions, log the final requests and run the evaluation set on each upgrade.
+
+? b 2 | What does a chat template do?
++ Converts role-based messages into the exact token format the model was trained on :: It includes role markers and special tokens.
+- Generates example conversations in the right style, which are then used for fine-tuning :: It formats messages and does not create data.
+- Styles the chat window in the browser :: It is unrelated to the user interface.
+- Encrypts messages :: It performs no encryption.
+= A wrong template often gives rambling or repetitive output without an error message.
+
+? i 2 | Why can Hugging Face Datasets handle a 200 GB dataset on a machine with 16 GB of memory?
++ Data is stored in Arrow files that are memory-mapped or streamed :: Only the needed pages are loaded.
+- It compresses the dataset so strongly that the complete table fits into memory :: Compression is not the mechanism.
+- It deletes rows that do not fit :: No data is dropped.
+- It always keeps all data on the GPU :: GPU memory is even smaller.
+= Be careful with operations that create Python lists from complete columns, because they load everything.
+
+? b 3 | What is the central concept of LangGraph?
++ A graph of steps that read and update a shared, typed state :: Edges define what runs next, including loops.
+- A database that stores facts as nodes and relations for retrieval :: It orchestrates workflows and is not a graph database.
+- A library for drawing charts :: It concerns execution.
+- A model that understands graphs :: It calls models and is not one.
+= Explicit state makes it possible to save, inspect, resume and test a workflow.
+
+? i 3 | A workflow must wait up to two days for a manager's approval and then continue. Which feature matters most?
++ Durable checkpoints with interrupt and resume :: State survives restarts and waiting costs no running process.
+- A larger context window :: It does not preserve program state.
+- A long HTTP timeout and an automatic retry :: Connections do not survive days, restarts or deployments.
+- More parallel nodes :: Parallelism does not help with waiting.
+= A workflow engine such as Temporal solves the same problem. Choose by what you already operate.
+
+? a 3 | You debug a wrong answer in a framework chain with five nested abstractions. What is the most effective first step?
++ Capture the raw request and response of the model call :: It shows the real prompt, context and output.
+- Read the framework's marketing page :: It does not show what was sent.
+- Increase the log level of the database :: The model call is in question.
+- Replace the chain with your own code, and see if the error disappears :: You do not yet know the cause, and the rewrite may hide it.
+= If a framework makes the raw request hard to see, count that as a serious cost.
+
+? i 3 | For which situation is a framework such as LlamaIndex most helpful?
++ Combining many document sources and index types in a document-heavy application :: Connectors and retrieval abstractions are its focus.
+- Training a CNN :: This is the job of PyTorch.
+- Serving a large open model to thousands of users with high throughput and low latency :: It needs a serving engine.
+- Calling one model once with a fixed prompt :: A direct API call is simpler.
+= Even then, check the extraction quality on your own files.
+
+? b 4 | What does "OpenAI-compatible API" usually mean?
++ The server accepts a similar request and response format, so existing clients can connect :: The base address and model name change.
+- The model has the same quality as OpenAI's models :: Format says nothing about quality.
+- The server is operated by OpenAI :: Many projects implement the format.
+- The server behaves identically for all parameters, tools and limits, so that no further tests are needed :: Support and semantics can differ.
+= Compatibility reduces code changes but does not replace tests for tools, schemas, streaming and errors.
+
+? i 4 | In the Anthropic Messages API, where does the system prompt go?
++ In a separate top-level system field, not as a message with the role "system" :: This differs from many OpenAI-style requests.
+- As the first entry in the messages list with the role "system", the same as in most other chat APIs :: Many OpenAI-style APIs do this; the Messages API uses a separate field.
+- In the HTTP header :: Headers carry keys and versions.
+- In the model name :: The name only selects the model.
+= Adapters must handle such differences: system prompt, content blocks, tool results and stop reasons.
+
+? a 4 | An LLM gateway proxy handles all model traffic. Which risk must be designed for first?
++ It becomes a single point of failure and holds all provider keys :: Availability and security requirements rise.
+- It makes tokens longer :: It does not change tokenisation.
+- It can only forward requests to one provider at a time, which prevents any fallback :: Routing between several providers is its purpose.
+- It removes the need for authentication :: It needs strong authentication.
+= Run several instances, protect keys, define behaviour if the gateway fails and monitor its added latency.
+
+? b 5 | For which use is Ollama the most natural choice?
++ Local development and demos with small open models :: It is simple to install and run.
+- Serving an application with thousands of concurrent users :: Engines for high throughput are better suited.
+- Training a foundation model :: It is an inference tool.
+- Storing embeddings :: It can create them but is not a database.
+= The same client code can later point to a production serving engine.
+
+? i 5 | What is continuous batching?
++ Requests join and leave the running batch at each generation step :: Short answers do not wait for long ones.
+- Waiting until a fixed number of requests has arrived and then processing them together :: That is static batching.
+- Running the same request several times :: This is sampling or hedging.
+- Batching only during training :: The term describes serving.
+= It greatly increases GPU utilisation when output lengths vary.
+
+? a 5 | A vLLM server handles short prompts well but queues requests when prompts grow to 20,000 tokens. What is the most likely limit?
++ KV cache memory, which grows with tokens per sequence :: Fewer sequences fit at the same time.
+- The HTTP server, which limits the size of request bodies :: Requests are queued and not rejected, and bodies of this size are small.
+- The size of the tokeniser file :: It is constant.
+- The JSON parser :: Its cost is negligible.
+= Options: shorter prompts, prefix caching, more memory, a lower maximum length or a model with a smaller cache.
+
+? i 6 | Why should a loaded model or API client be created once at application start?
++ To reuse weights and connections and avoid a large delay in each request :: Loading and handshakes are expensive.
+- Because FastAPI forbids objects in functions :: It does not.
+- To keep a conversation's earlier messages inside the model between two requests :: The model is stateless between calls; history is sent again.
+- To reduce output tokens :: It has no effect on them.
+= Use the lifespan mechanism and close resources cleanly at shutdown.
+
+? a 6 | A FastAPI background task generates a 5-minute report after the response was sent. What can go wrong?
++ The task is lost if the process restarts, and there is no retry or status :: Background tasks live only in the process.
+- The response is delayed until the report is finished, so the client runs into a timeout :: The response is sent first.
+- FastAPI refuses tasks longer than one minute :: There is no such limit.
+- The task blocks all other servers :: Other processes are unaffected.
+= Use a durable queue with workers for work that must not be lost.
+
+? b 7 | Which pairing of platform and main purpose is correct?
++ Amazon Bedrock: access to several foundation models through one managed service :: It offers models plus features such as guardrails and knowledge bases.
+- Amazon Bedrock: a relational database :: It is not a database.
+- Vertex AI: an email service :: It is Google Cloud's AI platform.
+- Azure AI Foundry: a code editor for developing Windows applications together with AI models :: It is a platform to build and manage AI applications.
+= Learn the categories: model access, training and hosting, search, guardrails, evaluation and agents.
+
+? a 7 | A company builds all agents with a cloud provider's visual builder. Which part will be hardest to move later?
++ The proprietary workflow and agent definitions :: They cannot run elsewhere without being rebuilt.
+- The text of the prompts :: Text can be copied, though it needs testing.
+- The documents that were uploaded to its object storage :: They can be exported.
+- The evaluation questions :: They are plain data.
+= Keep prompts, tools, evaluation data and business logic in your repository, and use the platform for execution.
+
+? i 7 | Why link LLM traces with ordinary application tracing?
++ It shows the model call in the context of the full request, including database, tools and queues :: The slow or wrong step may lie outside the model.
+- It makes the model's answers reproducible, because the same trace id always leads to the same generated text :: Tracing only observes.
+- It is required to call a model :: It is optional.
+- It removes personal data automatically :: You must configure redaction.
+= Decide early which prompt content may be stored, for how long, and who may see it.

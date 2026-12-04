@@ -1,0 +1,11 @@
+{
+  "metric": "mean absolute error on validation/test_labels.csv (lower is better)",
+  "measured": {
+    "median per city": 284.5,
+    "median rent per m2 and city, times area": 122.2,
+    "ridge regression": 87.7,
+    "histogram gradient boosting": 81.3
+  },
+  "pass_if_mae_at_most": 102.0,
+  "must_beat": "median rent per m2 and city, times area"
+}

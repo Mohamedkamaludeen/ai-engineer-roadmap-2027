@@ -1,0 +1,132 @@
+? b 1 | A language model assigns probability 0.1 to each of 500 tokens. Why is the total computed as a sum of logs?
++ The direct product underflows to zero in floating point :: 0.1 to the power 500 is far below the smallest representable double.
+- Logs give the model a smoother loss, which improves the predicted probabilities :: Logs change the representation of the number, not the quality of the prediction.
+- Probabilities cannot be multiplied mathematically :: They can; the problem is finite numerical precision.
+- Sums are required by the softmax function :: Softmax normalises scores and places no demand on how sequences are combined.
+= Log space turns products into sums and keeps values in a safe range. Ordering is preserved because log is increasing.
+
+? b 2 | Two embeddings point in the same direction, but one is twice as long. What is their cosine similarity?
++ 1 :: Cosine depends only on the angle, which is zero.
+- 2 :: Cosine is bounded by −1 and 1; the length ratio does not appear.
+- 0.5 :: This confuses the length ratio with similarity.
+- It depends on the number of dimensions :: The formula normalises by both lengths whatever the dimension.
+= Cosine similarity ignores magnitude. If magnitude carries meaning, use the dot product and make sure the embedding model was trained for it.
+
+? i 2 | For which vectors do Euclidean distance and cosine similarity always produce the same nearest-neighbour ranking?
++ Vectors normalised to unit length :: For unit vectors, squared distance equals 2 − 2·cosine, so one is a decreasing function of the other.
+- Vectors with only positive entries :: Positive vectors can still differ in length, which affects Euclidean distance.
+- Vectors with fewer than 100 dimensions :: Dimension does not make the measures agree.
+- Any vectors produced by the same model :: Not unless the model or your code normalises its output.
+= This identity lets a vector index built for one metric serve another, provided you normalise both stored and query vectors.
+
+? b 3 | X has shape (64, 300) and W has shape (300, 10). What is the shape of X @ W?
++ (64, 10) :: The inner dimensions match and disappear; the outer dimensions remain.
+- (300, 300) :: This would be the shape of X transposed times X.
+- (10, 64) :: The batch dimension stays first in this order.
+- The shapes are incompatible :: 300 matches 300, so the product is defined.
+= Say the meaning as well as the numbers: 64 examples in, 64 examples with 10 scores each out.
+
+? i 3 | Why is np.linalg.solve(A, b) generally preferred over np.linalg.inv(A) @ b?
++ It is faster and loses less numerical precision :: Factorisation solves the system without forming the inverse.
+- It works even when A is singular :: Both fail for singular matrices; least squares or a pseudo-inverse is needed.
+- It returns an exact rational answer :: Results are still floating point.
+- It removes the need to centre the data before the system is solved :: Centring is a separate modelling step.
+= The explicit inverse is rarely what you need. Ask for the solution instead.
+
+? a 3 | A 4096×4096 weight update is restricted to the product of a 4096×16 and a 16×4096 matrix. Which statements are correct? (Select all that apply)
++ The update has rank at most 16 :: The rank of a product cannot exceed the smaller inner dimension.
++ It stores 131,072 numbers instead of about 16.8 million :: 2 × 4096 × 16 = 131,072 against 4096² = 16,777,216.
+- The product has shape (16, 16) :: The inner 16s cancel, leaving 4096×4096.
+- Any full-rank update can be represented exactly this way :: Restricting the rank restricts which updates are reachable.
+= This is the arithmetic behind LoRA: the hypothesis is that useful adaptation lives in a low-rank subspace.
+
+? b 4 | Salaries in a dataset are 30k, 32k, 35k, 36k and 900k. Which single number best describes a typical salary?
++ The median, 35k :: It is unaffected by how extreme the largest value is.
+- The mean, about 207k :: One outlier moves the mean above every ordinary value.
+- The maximum, 900k :: This describes the extreme, not the typical case.
+- The standard deviation :: It measures spread, not centre.
+= Use the median for skewed data, and report spread with the interquartile range.
+
+? i 4 | Ice cream sales and drowning incidents are strongly correlated. What is the best interpretation?
++ A confounder, warm weather, influences both :: Hot days increase swimming and ice cream purchases independently.
+- Ice cream causes drowning :: Correlation alone cannot establish a causal direction.
+- The data must be wrong :: Strong correlations through a shared cause are common and real.
+- The correlation must be zero after normalisation :: Scaling does not change Pearson correlation.
+= In ML the same trap appears as features that predict the label in history but fail after an intervention.
+
+? i 5 | A test detects 95% of cases and has a 5% false positive rate. The condition affects 1 in 1,000 people. A random person tests positive. Roughly how likely is it that they have the condition?
++ About 2% :: 0.00095 / (0.00095 + 0.04995) ≈ 1.9%.
+- 95% :: This is P(positive | condition), the reverse conditional.
+- 50% :: This would need a prior near 5%, not 0.1%.
+- 5% :: This is the false positive rate, not the posterior.
+= Rare events make most alerts false even with a good detector. Precision depends on the base rate, so report it at the real prevalence.
+
+? i 5 | Which quantity is the output of a softmax layer over 10 classes best described as?
++ The parameters of a categorical distribution :: Ten non-negative values that sum to 1, one per class.
+- The expected number of examples for each class in the current batch :: Softmax normalises scores for one example and says nothing about counts.
+- A normal distribution over classes :: Classes are discrete and unordered.
+- Calibrated frequencies by definition :: Softmax guarantees a valid distribution, not that 0.8 is right 80% of the time.
+= Distinguishing a valid distribution from a calibrated one matters when probabilities drive decisions.
+
+? a 5 | API latencies are strongly right-skewed. Which modelling choice is most reasonable?
++ Treat the logarithm of latency as roughly normal :: Multiplicative effects tend to create log-normal shapes.
+- Treat latency as normal with the sample mean and deviation :: This predicts impossible negative latencies and underestimates the tail.
+- Treat latency as uniform between its minimum and maximum :: A uniform model ignores the concentration at low values.
+- Discard the slowest 5% and use a normal distribution :: The tail is usually what the service objective is about.
+= Match the distribution to the mechanism, and check by plotting the log-transformed data.
+
+? i 6 | Model A scores 82% and model B 84% on the same 100 test questions. What is the best conclusion?
++ The difference is within noise; use more data or a paired comparison :: The standard error of each accuracy is near 4 points at n = 100.
+- B is better, because both models answered the same questions under equal conditions :: Two questions decide this difference.
+- A is better because lower scores overfit less :: A test score says nothing like that on its own.
+- The models are identical :: Failing to show a difference is not evidence of equality.
+= Pair the results question by question, since the disagreements carry the information, and report an interval.
+
+? a 6 | A team checks its A/B test daily and stops as soon as p < 0.05. What is the consequence?
++ The real false positive rate rises well above 5% :: Each look is another chance to cross the threshold by luck.
+- The test loses all power :: Power is not the main problem; spurious wins are.
+- Nothing, since p-values remain valid at any time :: Standard p-values assume one analysis at a fixed sample size.
+- The effect size becomes exactly unbiased :: Early stopping tends to exaggerate the effect.
+= Fix the sample size in advance, or use a sequential method designed for repeated looks.
+
+? b 7 | The partial derivative of the loss with respect to weight w is +2. What will one gradient descent step do to w?
++ Decrease it :: The update subtracts learning rate times gradient.
+- Increase it :: Moving along the gradient increases the loss.
+- Leave it unchanged :: Only a zero gradient leaves the weight unchanged.
+- Set it to 2 :: The gradient sets direction and relative size, not the new value.
+= Update rule: w ← w − η·∂L/∂w. The minus sign is the whole idea of descent.
+
+? i 7 | For L = (w·x − y)² with w = 1, x = 2 and y = 4, what is dL/dw?
++ −8 :: 2·(2 − 4)·2 = −8.
+- −4 :: This forgets the inner derivative x = 2 from the chain rule.
+- 4 :: This is the loss value itself.
+- 8 :: The sign is wrong; the prediction is below the target.
+= The chain rule gives outer derivative 2(wx − y) times inner derivative x. Verify such results with a finite difference.
+
+? b 8 | Training loss oscillates wildly and then becomes NaN. Which change should you try first?
++ Lower the learning rate :: Overshooting steps grow until values overflow.
+- Train for more epochs :: More steps of a diverging process do not help.
+- Increase the model size :: Capacity is unrelated to divergence and may worsen it.
+- Remove feature scaling :: Unscaled features make the problem more badly conditioned.
+= Divergence is a step-size symptom until proven otherwise. Also check the inputs for NaN and extreme values.
+
+? a 8 | Why does standardising features usually speed up gradient descent for linear models?
++ It makes the loss surface more evenly curved, so one learning rate suits all directions :: Very different scales create long narrow valleys in which steps zigzag.
+- It reduces the number of parameters :: The parameter count is unchanged.
+- It makes a non-convex loss convex :: The linear model with squared error was already convex.
+- It adds new information to the gradients, which lets the model find a better minimum than without scaling :: Scaling changes the path and speed, not the information.
+= The technical term is the condition number: the ratio between the steepest and flattest curvature.
+
+? i 9 | A classifier assigns probability 0.01 to the true class. What does cross-entropy do?
++ Produces a large loss, about 4.6 nats :: −ln(0.01) ≈ 4.605.
+- Produces a loss near zero because the probability is small :: A small probability on the true class is the bad case.
+- Produces a loss of 0.99 :: That is 1 − p, a linear penalty, not the logarithmic one.
+- Ignores it unless the predicted class changes :: The loss depends on probability, not only on argmax.
+= Confident mistakes are punished heavily, which is why mislabelled data can dominate training.
+
+? a 9 | KL divergence from P to Q is being used to compare two distributions. Which statement is true?
++ It is generally different from KL from Q to P, and it can be infinite if Q is zero where P is not :: KL weights log ratios by P and is not symmetric.
+- It is a symmetric distance satisfying the triangle inequality :: It satisfies neither property, so it is not a metric.
+- It is always between 0 and 1 :: It is non-negative but unbounded.
+- It equals entropy when P and Q are identical :: It equals zero; cross-entropy would equal the entropy.
+= The asymmetry matters in distillation, alignment penalties and drift detection, where the choice of reference changes the result.

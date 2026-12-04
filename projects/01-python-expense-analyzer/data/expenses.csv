@@ -1,0 +1,90 @@
+id,date,description,category,amount
+E001,2027-01-02,Fuel Stop,transport,48.85
+E002,2027-01-03,Corner Market,groceries,89.94
+E003,2027-01-04,Green Basket,groceries,18.86
+E004,2027-01-05,Cloud Hosting,Software,95.56
+E005,2027-01-07,Ride Share,transport,51.41
+E006,2027-01-07,Code Editor,software,83.92
+E900,2027-01-09,Receipt lost,groceries,
+E007,2027-01-07,Noodle House, dining ,33.82
+E008,2027-01-07,Ride Share, transport ,26.83
+E009,2027-01-08,Fibre Internet,utilities,43.57
+E010,2027-01-09,Noodle House,dining,30.10
+E011,2027-01-09,Green Basket,groceries,28.55
+E012,2027-01-10,Fuel Stop,transport,18.62
+E013,2027-01-10,Ride Share,transport,20.43
+E004,2027-01-14,Booked twice,transport,12.00
+E014,2027-01-10,Daily Foods,groceries,76.59
+E015,2027-01-11,Green Basket,,54.31
+E016,2027-01-11,Daily Foods,groceries,51.81
+E017,2027-01-13,Noodle House,Dining,19.11
+E018,2027-01-14,Noodle House,Dining,28.43
+E019,2027-01-16,Power Company,Utilities,47.86
+E020,2027-01-17,Daily Foods,groceries,76.16
+E021,2027-01-18,Power Company,utilities,46.26
+E901,2027-02-30,Impossible day,dining,20.00
+E022,2027-01-19,Noodle House, dining ,13.66
+E023,2027-01-20,City Metro,Transport,49.87
+E024,2027-01-21,Code Editor, software ,122.24
+E025,2027-01-21,City Metro,transport,32.28
+E026,2027-01-21,City Metro,transport,28.48
+E027,2027-01-22,Cafe Aurora,Dining,68.38
+E028,2027-01-24,Fibre Internet,Utilities,103.34
+E029,2027-01-26,Ride Share,Transport,4.01
+E902,2027-02-11,Text amount,software,twelve
+E030,2027-01-27,Cafe Aurora,dining,67.65
+E031,2027-01-27,Fuel Stop, transport ,45.15
+E032,2027-01-27,City Metro,transport,53.34
+E033,2027-01-28,Design Tool,software,42.18
+E034,2027-01-30,City Metro,   ,22.78
+E035,2027-01-31,Power Company,utilities,97.98
+E036,2027-02-02,Fuel Stop,transport,6.32
+E037,2027-02-02,Fuel Stop,transport,25.54
+E038,2027-02-04,Design Tool,software,126.35
+,2027-02-20,No identifier,dining,18.40
+E039,2027-02-04,Green Basket,Groceries,18.79
+E040,2027-02-04,Design Tool,Software,75.38
+E041,2027-02-05,Cafe Aurora,Dining,59.54
+E042,2027-02-06,Green Basket,groceries,89.84
+E043,2027-02-06,Daily Foods,groceries,56.62
+E044,2027-02-07,Ride Share,transport,21.34
+E045,2027-02-09,Ride Share,Transport,54.24
+E046,2027-02-10,Ride Share,Transport,56.35
+E047,2027-02-10,Daily Foods,groceries,75.93
+E903,2027-03-01,Refund booked here,travel,-250.00
+E048,2027-02-11,Green Basket,Groceries,14.56
+E049,2027-02-13,Noodle House,Dining,47.93
+E050,2027-02-13,Green Basket,groceries,66.88
+E051,2027-02-15,Power Company,utilities,115.70
+E052,2027-02-16,Cafe Aurora,dining,54.00
+E053,2027-02-18,Fibre Internet,Utilities,69.11
+E054,2027-02-19,City Metro,transport,12.36
+E055,2027-02-19,City Metro,transport,35.81
+E904,2027-03-07,Zero value,utilities,0
+E056,2027-02-20,Green Basket,groceries,87.19
+E057,2027-02-22,Fuel Stop,transport,30.82
+E058,2027-02-22,Corner Market, Groceries ,16.81
+E059,2027-02-23,Daily Foods,groceries,58.54
+E060,2027-02-25,Noodle House,dining,18.05
+E061,2027-02-27,Daily Foods,groceries,79.73
+E062,2027-02-28,City Metro,transport,47.47
+E063,2027-03-01,Power Company,utilities,86.75
+E905,03/15/2027,Other date format,transport,7.80
+E064,2027-03-02,Power Company,Utilities,56.94
+E065,2027-03-02,City Metro,transport,37.53
+E066,2027-03-02,Corner Market,groceries,70.58
+E067,2027-03-03,Fuel Stop,transport,59.17
+E068,2027-03-03,Noodle House,dining,58.24
+E069,2027-03-03,Corner Market,groceries,37.89
+E070,2027-03-04,Fibre Internet,Utilities,110.70
+E906,2027-03-20,Not a number,software,NaN
+E071,2027-03-05,City Metro,transport,52.22
+E072,2027-03-06,City Metro,transport,32.45
+E073,2027-03-06,Ride Share,Transport,4.26
+E074,2027-03-08,Design Tool,software,40.28
+E075,2027-03-08,Cafe Aurora,dining,21.11
+E076,2027-03-09,Noodle House,dining,22.87
+E077,2027-03-10,Ride Share, transport ,3.86
+E078,2027-03-11,Power Company,utilities,83.96
+E079,2027-03-13,Fuel Stop,transport,43.76
+E080,2027-03-13,Green Basket,Groceries,29.70

@@ -1,0 +1,44 @@
+{
+  "valid_records": 80,
+  "invalid_records": 9,
+  "total": "4015.80",
+  "average_transaction": "50.20",
+  "highest_category": "groceries",
+  "monthly_spending": {
+    "2027-01": "1742.33",
+    "2027-02": "1421.20",
+    "2027-03": "852.27"
+  },
+  "category_breakdown": [
+    {
+      "category": "groceries",
+      "total": "1044.97",
+      "share_percent": "26.0"
+    },
+    {
+      "category": "transport",
+      "total": "902.77",
+      "share_percent": "22.5"
+    },
+    {
+      "category": "utilities",
+      "total": "862.17",
+      "share_percent": "21.5"
+    },
+    {
+      "category": "software",
+      "total": "585.91",
+      "share_percent": "14.6"
+    },
+    {
+      "category": "dining",
+      "total": "542.89",
+      "share_percent": "13.5"
+    },
+    {
+      "category": "uncategorised",
+      "total": "77.09",
+      "share_percent": "1.9"
+    }
+  ]
+}

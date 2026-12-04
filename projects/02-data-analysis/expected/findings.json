@@ -1,0 +1,29 @@
+{
+  "cleaning": {
+    "rows_raw": 3037,
+    "exact_duplicates_removed": 37,
+    "missing_distance": 45,
+    "missing_rating": 687,
+    "distances_converted_from_metres": 24,
+    "impossible_durations_removed": 9,
+    "rows_clean": 2991
+  },
+  "median_minutes": 30.0,
+  "mean_minutes": 31.5,
+  "p95_minutes": 53.0,
+  "late_share_percent": 11.2,
+  "median_minutes_by_city": {
+    "Colombo": 28.0,
+    "Galle": 26.0,
+    "Kandy": 35.0
+  },
+  "slowest_city": "Kandy",
+  "median_minutes_rain": 36.0,
+  "median_minutes_no_rain": 28.0,
+  "late_share_peak_percent": 13.4,
+  "late_share_off_peak_percent": 7.1,
+  "correlation_distance_minutes": 0.63,
+  "share_without_rating_percent": 22.8,
+  "share_without_rating_when_late_percent": 56.8,
+  "short_trips_median_minutes": 25.0
+}

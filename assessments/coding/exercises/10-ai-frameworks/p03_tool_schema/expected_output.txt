@@ -1,0 +1,4 @@
+convert - Convert an amount to euros.
+{'amount': 'number', 'currency': 'string', 'round_up': 'boolean'} required: ['amount', 'currency']
+{'result': 5.0}
+rejected: True

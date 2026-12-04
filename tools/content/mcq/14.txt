@@ -1,0 +1,132 @@
+? b 1 | A model takes 90 seconds to load. Kubernetes sends traffic immediately and requests fail. What is missing?
++ A readiness probe that succeeds only after the model is loaded and warmed up :: Traffic is then sent only to usable pods.
+- A larger Docker image :: It makes starting slower.
+- More CPU requests on the database :: It is not involved.
+- A liveness probe that restarts the pod as soon as the first requests have failed :: It would restart the pod while it is loading.
+= Use a startup probe or generous liveness settings so that slow loading does not cause restart loops.
+
+? i 1 | Which serving mode fits "score all 8 million customers every night"?
++ Batch inference :: Nobody waits for a single result and throughput matters.
+- Streaming inference with token output :: It is meant for interactive text.
+- A synchronous API call per customer from a browser :: It wastes overhead and fails easily.
+- Edge inference on customers' phones :: It does not fit the purpose.
+= Batch jobs can use cheaper, interruptible capacity and large batches.
+
+? i 1 | A queue worker crashes after generating a report but before acknowledging the message. What happens, and what protects you?
++ The message is delivered again; an idempotent consumer avoids a duplicate result :: At-least-once delivery is normal.
+- The message is lost, because the worker had already taken it from the queue before the crash :: Unacknowledged messages return.
+- The queue deletes all messages :: It affects only this one.
+- The report is generated exactly once by definition :: Exactly-once processing needs your design.
+= Store results under a job id and check before starting expensive work.
+
+? b 2 | What is the main purpose of experiment tracking?
++ Record parameters, data, code version and results so that runs can be compared and repeated :: Memory and file names are not enough.
+- Make training faster :: It adds minimal overhead.
+- Replace the test set by comparing the training metrics of many runs automatically :: It records results and does not evaluate by itself.
+- Serve the model :: It is the task of the serving layer.
+= A run without a data version and code commit is an anecdote.
+
+? a 2 | Predictions from March cannot be reproduced, although the model version is known. What was most likely not versioned?
++ The preprocessing or feature code and the environment :: The model alone does not define the prediction.
+- The colour of the dashboard :: It has no influence.
+- The random seed that the model used during its training :: It matters for repeating the training, not for repeating a prediction with the same model.
+- The name of the registry :: It is only a label.
+= Package preprocessing with the model, or version them together as one release.
+
+? i 3 | A pipeline trains and deploys automatically each night. Upstream, a column was filled with zeros. What should have stopped the release?
++ A data validation step before training and an evaluation gate against the current model :: Both detect the problem before users do.
+- A faster orchestrator :: It would deploy the bad model sooner.
+- A larger model :: It learns the wrong data too.
+- An alert on the latency of the prediction service, sent to the engineer on call during the night :: The broken model answers as fast as the good one.
+= Automation without gates automates mistakes.
+
+? i 3 | When is a scheduled container with experiment tracking preferable to Kubeflow?
++ With a few models and a small team without a platform group :: The simple solution meets the need with little operation.
+- With many pipelines from several teams that share data and infrastructure :: A platform becomes worthwhile.
+- Never, because only Kubeflow can train models :: Any container can train.
+- When no data is available :: Then neither helps.
+= Choose the smallest automation that gives repeatability, gates and traceability.
+
+? b 4 | What is a shadow deployment?
++ The new model receives copies of real requests, but its answers are not shown to users :: It tests behaviour without user risk.
+- A small share of users receives the new model's answers without being told about it :: That is a canary with real user impact.
+- A model without logging :: Logging is essential for the comparison.
+- A backup in another region :: It is disaster recovery.
+= Make sure that shadow traffic causes no side effects, such as emails or payments.
+
+? i 4 | A canary with 1% of traffic shows equal error rates after 40 requests. Can you go to 100%?
++ No, the sample is too small to detect relevant differences :: Define a minimum number of requests and time.
+- Yes, because equal error rates show that the new version is not worse :: Random variation hides problems at 40 requests.
+- Yes, if it is Friday :: The weekday does not add evidence.
+- No, canaries may never go to 100% :: They may, in steps.
+= At 1% errors, 40 requests contain 0.4 errors on average. You cannot see a doubling.
+
+? a 4 | After a rollback of the model, predictions are worse than before the release. The release also changed the embedding index. What was overlooked?
++ Model and index belong together and must be rolled back as one unit :: The old model now works with incompatible data.
+- Rollbacks always reduce quality :: A complete rollback restores the old state.
+- The canary was too short :: It does not explain the state after rollback.
+- The old model was trained on older data and is therefore always worse after some weeks :: It worked before the release, so time is not the explanation.
+= Define a release as the set of everything that must match: model, features, prompt, index, schema.
+
+? i 4 | An A/B test assigns users randomly on every request. What is the problem?
++ Users switch between variants, so effects mix and experience is inconsistent :: Assignment must be sticky per user or unit.
+- Random assignment is unsuitable for web applications, because requests arrive in irregular intervals :: Randomisation is necessary; the unit is wrong.
+- The test needs three variants :: Two are sufficient.
+- Requests are always identical :: They are not.
+= Assign with a hash of user id and experiment name.
+
+? b 5 | Customers from a new country start to use the product, and the input distribution changes. What is this?
++ Data drift :: The inputs change while the relationship may stay the same.
+- Concept drift :: Here the relationship between input and target changes.
+- Overfitting :: It is a training problem.
+- A memory leak :: It is a software fault.
+= Data drift is a warning and not a proof of worse quality. Check performance by segment.
+
+? a 5 | Fraud labels arrive after 60 days. How can you notice model problems earlier? (Select all that apply)
++ Monitor input and score distributions by segment :: Changes appear immediately, without labels.
++ Have a random sample of transactions reviewed by experts quickly :: It gives early labels without selection bias.
+- Wait 60 days and then check accuracy :: It is correct but too late on its own.
+- Use the model's own predictions as labels :: The model would always agree with itself.
+= Combine fast proxies with slow truth, and calibrate the proxies when labels arrive.
+
+? a 5 | A credit model only receives outcomes for approved applicants and is retrained automatically on them. What is the long-term risk?
++ A feedback loop: it never learns about rejected cases and confirms its own decisions :: The training data is selected by the model.
+- The model becomes more and more generous, because approved applicants are usually good customers :: The main problem is selective data; the direction of the change is not certain.
+- Labels become available sooner :: Timing does not change.
+- No risk, since real data is used :: It is real and selectively collected.
+= Keep a small randomised approval group where legally and ethically possible, or use methods for selection bias.
+
+? i 6 | An LLM service gets 10 requests per second, each taking 5 seconds. How many requests are in progress on average?
++ 50 :: Little's law: 10 × 5.
+- 2 :: It divides instead of multiplying.
+- 10 :: This is the arrival rate.
+- 15 :: It adds the numbers.
+= Compare this with the concurrent sequences a replica supports, and plan reserve for peaks and failures.
+
+? a 6 | Which signal is best for autoscaling an LLM inference server?
++ Number of waiting requests together with running sequences :: It reflects the actual queue and capacity use.
+- GPU utilisation, because it shows how busy the accelerator is at the moment :: It is close to 100% at moderate load and cannot show a growing queue.
+- Size of the container image :: It is constant.
+- Number of log lines :: It depends on the log configuration.
+= Consider start-up time: if a replica needs five minutes, scale before the queue becomes long.
+
+? i 6 | Throughput of a GPU service increases with larger batches, and users complain. Why?
++ Requests wait for the batch and compete within it, so individual latency rises :: Batching trades latency for throughput.
+- Larger batches reduce the precision of the calculation, so that answers become worse and must be repeated :: The results remain essentially the same.
+- The GPU works only with batch size 1 :: It is most efficient with larger batches.
+- Throughput and latency are the same metric :: They can move in opposite directions.
+= Set a maximum waiting time for batches and separate interactive and offline traffic.
+
+? b 7 | Which log entry helps most when a customer disputes a decision from last month?
++ Request id, time, model version, input reference, output and release id :: It lets you reconstruct the decision.
+- "Prediction OK" :: It contains no evidence.
+- The average accuracy of the model in the month of the decision, by region :: It does not describe this decision.
+- The complete training dataset :: It belongs in versioned storage and not in a log line.
+= Define retention and access, because such logs may contain personal data.
+
+? a 7 | At 150% load, a service accepts everything. All requests time out after 30 seconds, although the GPU is busy the whole time. Which change helps most?
++ Reject or degrade excess requests early and drop work whose deadline has passed :: Capacity is used for answers that are still needed.
+- Increase the timeout to several minutes, so that every request receives an answer in the end :: The queue grows further.
+- Add retries in the client :: They increase the load.
+- Switch off metrics :: It saves almost nothing.
+= This is called goodput collapse. Admission control keeps part of the users fully served.

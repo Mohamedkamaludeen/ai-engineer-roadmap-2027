@@ -1,0 +1,6 @@
+score: 50
+- README lacks ## Limitations
+- no CI workflow
+- no license
+- no evaluation
+- possible secret in settings.py

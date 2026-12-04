@@ -1,0 +1,4 @@
+{'goal': 'How many A1 do we have?'}
+{'action': 'stock', 'args': {'sku': 'a1'}, 'observation': "ERROR KeyError: 'a1'"}
+{'action': 'stock', 'args': {'sku': 'A1'}, 'observation': 3}
+done | 3 units of A1 available | 2 steps | cost 0.03

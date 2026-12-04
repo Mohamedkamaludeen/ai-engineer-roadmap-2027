@@ -1,0 +1,59 @@
+Q b 1 | RAG or fine-tuning: how do you decide?
+S RAG for facts that change, need sources or permissions. Fine-tuning for behaviour, format, style, or to make a small model good at a narrow task. They can be combined.
+D First I check whether failures come from missing knowledge or from wrong behaviour, for example by putting the right facts in the prompt by hand. If the answer is then right, it is a retrieval problem. If it is still wrong in form or reasoning pattern, examples or fine-tuning may help. Cost, data volume and maintenance decide the rest.
+F Can fine-tuning reduce hallucination? | How do they work together? | What is the cheapest experiment?
+R A client wants to "train the AI on our 20,000 PDFs". How do you clarify the request?
+
+Q i 3 | Explain LoRA in detail.
+S Freeze the base weights and learn a low-rank update ΔW = B·A, scaled by alpha/r, for selected layers.
+D A has shape (r, inputs) and B (outputs, r). B starts at zero, so training starts from the unchanged model. Only a fraction of a percent of the parameters is trained, which reduces gradient and optimiser memory. Rank controls capacity, target modules decide where the model can change, and merging adds the product into the weights for serving without overhead.
+F Why is B initialised with zero? | What does alpha do? | When is full fine-tuning better?
+R An adapter has no visible effect at all after loading. List the possible reasons.
+
+Q i 2 | How do you build a good fine-tuning dataset?
+S Define the behaviour, write a guideline, collect diverse real cases with expert answers, review quality, remove duplicates and personal data, split by source, and document.
+D I derive categories from real failures, not from imagination. Each category receives enough examples, including refusals and questions for clarification. Two reviewers label a sample independently, because disagreement shows that the guideline is unclear. Synthetic data extends coverage but is reviewed and must not dominate. The test set comes from real traffic and is never used for writing examples.
+F How many examples do you start with? | What do you do with conflicting labels? | How do you detect contamination?
+R Two experts give different answers to 25% of the cases. Do you continue with training?
+
+Q i 4 | Which hyperparameters matter most in LoRA training?
+S Learning rate, number of epochs and data quality matter most; then rank and target modules, batch size and schedule.
+D A typical start is rank 8 to 16, learning rate around 1e-4 to 2e-4, 1 to 3 epochs, warm-up and cosine decay, and an effective batch of 8 to 32. I watch validation loss and sample outputs every few hundred steps. If both losses are high, I check the format first. If only validation is bad, I reduce epochs or add variety.
+F What is the sign of too high a rate? | How do you use gradient accumulation? | What do you log?
+R You have budget for three runs. Which do you choose?
+
+Q a 5 | How do you evaluate a fine-tuned model?
+S Against strong baselines on an unseen realistic test set, with task metrics, format validity, general regressions, safety, cost and latency.
+D The criteria are fixed before training. I compare paired results with intervals and read the cases that became worse. For open text, I use blind comparison by people and a calibrated judge. I also test inputs outside the training distribution, because tuned models can fail there with confidence. The final report recommends "use", "do not use" or "collect more data", with the reason.
+F What if quality is equal but cost is lower? | How do you test forgetting? | Who is in the blind comparison?
+R The tuned model wins on your test set, but users prefer the old one. What may have happened?
+
+Q a 3 | How does QLoRA work, and what are its limits?
+S It stores the frozen base in 4-bit NF4 and trains 16-bit LoRA adapters on top, which fits larger models on one GPU.
+D During the forward pass, weights are dequantised to the compute type. Gradients flow through them to the adapters. Compared with LoRA on 16-bit weights it is slower per step, and there may be small differences if you merge into full-precision weights afterwards, so the final artefact must be evaluated and not only the training version. Long sequences can still exceed the memory because activations are unaffected.
+F What is gradient checkpointing for? | What happens when you merge? | When is it the wrong choice?
+R The model performed well in training evaluation and worse after merging and converting. How do you find the cause?
+
+Q i 6 | How do you deploy and operate a fine-tuned model?
+S Register model, adapter, base revision, template, data and evaluation together; release gradually; monitor; and plan retraining and retirement.
+D The artefact includes tokeniser and chat template. CI runs the evaluation on the exact artefact that will be served. I compare in shadow mode, then release to a small share. Monitoring covers quality samples, format errors, input drift, latency and cost. Because new base models appear often, dataset and evaluation are maintained as reusable assets.
+F Merge or dynamic adapters? | What triggers retraining? | How do you roll back?
+R A new base model with a simple prompt now beats your tuned model. What do you recommend?
+
+Q a 6 | What legal and privacy questions do you check before training?
+S Right to use the data for this purpose, personal data, licence of the base model, terms for model outputs, and duties to document and delete.
+D Customer conversations may have been collected for support and not for training. Personal data must be removed or have a legal basis, and memorisation must be tested with extraction attempts. Base licences can restrict use, size of company or naming. Outputs of commercial models may not be allowed for training competing models. I document the sources and involve legal early, since a trained model cannot simply be cleaned.
+F How do you test memorisation? | What does data minimisation mean here? | Who signs off?
+R After release, the model repeats a customer's phone number. What do you do today and next week?
+
+Q b 5 | Why might fine-tuning make a model worse?
+S Poor or inconsistent data, overfitting, wrong format or template, forgetting general skills, and weakened safety.
+D The model imitates what it sees, including mistakes and gaps. Training too long leads to memorised phrases. A template mismatch between training and serving is a frequent and silent cause. Narrow data shifts general behaviour. Each has a test: data review, validation curves, tokenised example inspection, general benchmark subset and safety set.
+F Which of these do you check first? | How do you separate data problems from training problems? | How do you explain it to a client?
+R Answers became shorter and less polite after tuning, although the task score increased. Is it a success?
+
+Q i 1 | What is distillation, and when is it attractive?
+S Training a small model to imitate a larger one on your task. It is attractive for high volume, strict latency or private deployment of a narrow task.
+D The large model labels or answers many real inputs, people review a sample, and the small model learns from them. Quality often comes close on narrow tasks and drops outside. The router can send uncertain cases to the teacher. Terms of use must allow it, and the pipeline must be repeatable because the task changes.
+F How do you choose inputs? | How do you detect out-of-scope requests? | How do you calculate the break-even?
+R The teacher makes systematic mistakes in 3% of cases. What happens to the student, and how do you prevent it?

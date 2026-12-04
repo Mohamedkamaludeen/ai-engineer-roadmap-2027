@@ -1,0 +1,4 @@
+12 ['system', 'user']
+20 ['system', 'assistant', 'user']
+30 ['system', 'assistant', 'tool', 'assistant', 'user']
+60 ['system', 'user', 'assistant', 'tool', 'assistant', 'user']

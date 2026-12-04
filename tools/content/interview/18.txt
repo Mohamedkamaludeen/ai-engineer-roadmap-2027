@@ -1,0 +1,59 @@
+Q a 6 | Design a customer support assistant for an online shop with 3 million customers. It answers questions and can change orders.
+S Clarify scope and risk. Use routing, RAG for policies, typed tools for order data, a policy gate for actions, hand-over to people, evaluation and staged release.
+D Estimate: 40,000 conversations a day with 6 turns is about 2.8 requests per second on average and 10 at peak. Public questions use hybrid retrieval. Order facts come only from tools with the customer's identity. Changes use a state machine with confirmation and limits. A small model routes, and a larger one writes. Degraded mode: search results and contact form. Evaluation: 300 real cases by intent, action correctness at 100% on critical cases, and online resolution without repeated contact within 7 days.
+F How do you prevent wrong refunds? | What happens during a model outage? | How do you support Arabic?
+R After release, resolution is 55%, but customer satisfaction falls in the group that was handed over. What do you investigate?
+
+Q a 6 | Design enterprise search with answers over 30 million documents from 12 systems with permissions.
+S Connectors with change events, a normalised document model with access lists, hybrid index with filters, reranking, grounded answers, and strong attention to revocation and freshness.
+D Permissions are the hardest part: group memberships are resolved at query time, and sensitive sources are checked again live. Storage: 30 million documents × 8 chunks = 240 million vectors; with 512 dimensions in 8-bit, about 123 GB plus the index, so a distributed engine. Freshness targets differ by source. Evaluation sets are built per department. Content logs follow the same permissions.
+F How do you handle a document that is in three systems? | What do you do about 240 million chunks and cost? | How do you roll out?
+R Legal discovers that salaries can be found through a clever question. What was the likely failure, and which control would have stopped it?
+
+Q a 6 | Design real-time moderation for a chat app with 20,000 messages per second.
+S A cascade: cheap rules and small classifiers for all messages, stronger models for uncertain cases, people for appeals and difficult topics.
+D 20,000 per second exclude an LLM for each message. A small classifier at 5 ms on CPU or a shared GPU handles all; perhaps 2% go to a larger model asynchronously, which is 400 per second. Decisions depend on severity: block, limit, label or review. Latency budget is 50 ms inline. Policies differ by country and age. Evaluation covers recall for severe harm, false positives by language and dialect, and adversarial spelling. Appeals provide labels.
+F What happens during live events? | How do you handle context over several messages? | How do you protect moderators?
+R A minority dialect is blocked three times more often. What do you change in the short and long term?
+
+Q i 1 | How do you turn "we want AI in our product" into requirements?
+S Ask for the user's job, the present process, the cost of errors, data, volume, and the decision that improves. Then define a measurable first result.
+D I look for frequent, costly tasks in which a draft or suggestion is useful and errors can be noticed. Several ideas are compared by value, feasibility, data access and risk. The output is a one-page frame with users, scope, non-goals, quality target, baseline and stop criteria. Sometimes the result is a search improvement without any model.
+F How do you say no? | Who must be in the room? | What is a good pilot?
+R The CEO saw a demo of a travel agent and wants one for your B2B accounting software in 8 weeks. How do you lead the conversation?
+
+Q i 2 | Show how you estimate the cost and capacity of an LLM feature in two minutes.
+S Users × uses × tokens gives volume; price gives cost; arrival rate × duration gives concurrency.
+D Example: 50,000 daily users × 4 uses = 200,000 requests; × 2,500 input and 300 output tokens = 500 M and 60 M tokens a day; at 0.40 and 1.60 per million, this is 200 + 96 = about 300 a day or 9,000 a month. Peak is perhaps 3 times the average of 2.3 per second = 7 per second; × 4 s = 28 concurrent. I then name the most sensitive assumption, usually input length.
+F How does caching change it? | What if 5% of users cause 60%? | When does self-hosting make sense?
+R Finance has approved 3,000 per month. Which levers do you use, and in which order?
+
+Q a 4 | How do you design for provider or model failure?
+S Detect slowness and errors, stop calling early, use an evaluated alternative, degrade by capability, and practise it.
+D Each feature has a defined minimum: perhaps search results without generated text. Fallback models are tested with the same evaluation, and tool support is declared. Requests share a deadline. State is stored outside, so that conversations continue. Dependencies on one region or account are considered. Drills in production-like conditions show whether the alternative really has quota.
+F How do you avoid switching back and forth? | What about running conversations? | How do you communicate it?
+R Both providers are slow at the same time. What does your product do?
+
+Q a 4 | Design multi-tenancy for an AI platform.
+S Carry the tenant identity through all layers, enforce it in stores and caches, limit quotas, allocate cost, and offer isolation levels.
+D The tenant comes from authentication and never from the prompt. Database row-level security, index partitions, cache keys, storage prefixes and log fields include it. Quotas protect against noisy neighbours. Large customers can have dedicated data stores, keys, regions or capacity with the same code. Tests try to cross the boundary on each path. Deleting a tenant is an automated process.
+F How do you do tenant-specific prompts? | What do you share safely? | How do you find leaks?
+R One tenant wants its own fine-tuned model and another forbids any use of its data. How does the platform support both?
+
+Q i 5 | What does an evaluation architecture look like?
+S Versioned datasets, a runner, scorers, a result store, gates in CI, online sampling with review, and a path back into the datasets.
+D The runner calls the same code as production. Scorers range from exact checks to calibrated judges and people. Results are stored by release manifest and slice. The gate reads defined thresholds. Online, traces are sampled by rule and randomly, reviewed in a small tool and turned into cases after removing personal data. An owner is responsible for the set as for a service.
+F How do you keep it cheap? | How do you evaluate tools with side effects? | What happens when the judge changes?
+R The team says evaluation slows them down. How do you redesign it?
+
+Q i 3 | When is an agent architecture justified in a design?
+S When steps depend on findings, tools are available, results can be checked and mistakes are limited.
+D I show the simpler alternative first, usually a workflow with one or two model decisions. If an agent remains useful, I add durable state, budgets, a policy gate, approvals, traces and tests in a simulated environment. I also describe how to lower autonomy again if quality is insufficient.
+F Where do you put the memory? | How do you limit cost? | What is the failure rate of long chains?
+R The interviewer insists on a multi-agent design. How do you handle it without being stubborn?
+
+Q a 5 | How do you compare two architectures and recommend one?
+S Define criteria from the requirements, compare realistic options with numbers, show uncertainty, recommend, and name the condition for changing the decision.
+D Criteria might be time to first value, quality potential, cost at current and tenfold volume, operating effort, risk and reversibility. I test the most uncertain assumption with a short experiment rather than debating it. The record keeps rejected options with reasons, which saves future teams the same discussion.
+F How do you deal with strong opinions? | What if the data is missing? | How do you handle sunk cost?
+R Half a year later, the main reason for your decision is no longer true. What do you do?

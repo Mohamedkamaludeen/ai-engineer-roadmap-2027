@@ -1,0 +1,3 @@
+tool said: ERROR: KeyError: 'keybord'
+tool said: {"item": "keyboard", "units": 4}
+{'status': 'needs_confirmation', 'call': {'id': '3', 'name': 'place_order', 'args': {'item': 'keyboard', 'units': 2}}}

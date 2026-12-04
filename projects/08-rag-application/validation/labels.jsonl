@@ -1,0 +1,40 @@
+{"id": "Q01", "type": "fact", "answerable": true, "relevant_docs": ["returns-policy-2026"], "must_include": [["45"]], "reference_answer": "Unused goods can be returned within 45 days of delivery."}
+{"id": "Q02", "type": "fact", "answerable": true, "relevant_docs": ["returns-policy-2026"], "must_include": [["not refundable", "no refund", "cannot", "not possible", "non-refundable"]], "reference_answer": "No. Gift cards are not refundable after the code has been shown."}
+{"id": "Q03", "type": "paraphrase", "answerable": true, "relevant_docs": ["returns-policy-2026"], "must_include": [["60%", "60 %", "60 percent"], ["store credit", "credit"]], "reference_answer": "They receive a store credit of 60% of the price."}
+{"id": "Q04", "type": "reasoning", "answerable": true, "relevant_docs": ["returns-policy-2026"], "must_include": [["team lead"]], "reference_answer": "A team lead, because agents may approve only up to 150 EUR and team leads up to 600 EUR."}
+{"id": "Q05", "type": "table", "answerable": true, "relevant_docs": ["shipping-guide"], "must_include": [["34.90", "34,90"]], "reference_answer": "Express delivery to Switzerland costs 34.90 EUR."}
+{"id": "Q06", "type": "table", "answerable": true, "relevant_docs": ["shipping-guide"], "must_include": [["150"]], "reference_answer": "In the European Union shipping is free from 150 EUR."}
+{"id": "Q07", "type": "table", "answerable": true, "relevant_docs": ["shipping-guide"], "must_include": [["no", "never", "not"]], "reference_answer": "No, shipping to Switzerland is never free."}
+{"id": "Q08", "type": "reasoning", "answerable": true, "relevant_docs": ["shipping-guide"], "must_include": [["no", "not"]], "reference_answer": "No. Tents are bulky goods and ship only with standard delivery inside Germany."}
+{"id": "Q09", "type": "fact", "answerable": true, "relevant_docs": ["shipping-guide"], "must_include": [["8 working days", "eight working days"]], "reference_answer": "If tracking has not changed for 8 working days."}
+{"id": "Q10", "type": "paraphrase", "answerable": true, "relevant_docs": ["warranty"], "must_include": [["5 years", "five years"]], "reference_answer": "Backpacks have a warranty of 5 years."}
+{"id": "Q11", "type": "paraphrase", "answerable": true, "relevant_docs": ["warranty"], "must_include": [["18"]], "reference_answer": "A zip replacement costs 18 EUR outside the warranty."}
+{"id": "Q12", "type": "fact", "answerable": true, "relevant_docs": ["warranty"], "must_include": [["12 working days", "twelve working days"]], "reference_answer": "The workshop in Leipzig needs about 12 working days."}
+{"id": "Q13", "type": "paraphrase", "answerable": true, "relevant_docs": ["leave-policy"], "must_include": [["29"]], "reference_answer": "Full-time employees have 29 days of paid leave per year."}
+{"id": "Q14", "type": "fact", "answerable": true, "relevant_docs": ["leave-policy"], "must_include": [["31 march", "march 31"]], "reference_answer": "They expire on 31 March of the next year."}
+{"id": "Q15", "type": "reasoning", "answerable": true, "relevant_docs": ["leave-policy"], "must_include": [["4 weeks", "four weeks"]], "reference_answer": "At least 4 weeks before the first day, because it is longer than 5 days."}
+{"id": "Q16", "type": "paraphrase", "answerable": true, "relevant_docs": ["leave-policy"], "must_include": [["no", "not"]], "reference_answer": "No. Contractors have no right to paid or parental leave."}
+{"id": "Q17", "type": "fact", "answerable": true, "relevant_docs": ["remote-work"], "must_include": [["3 days", "three days", "3", "three"]], "reference_answer": "Up to 3 days a week."}
+{"id": "Q18", "type": "reasoning", "answerable": true, "relevant_docs": ["remote-work"], "must_include": [["no", "not"]], "reference_answer": "No. Working from outside the EU is not permitted."}
+{"id": "Q19", "type": "fact", "answerable": true, "relevant_docs": ["remote-work"], "must_include": [["350"]], "reference_answer": "Yes, a one-time budget of 350 EUR after the probation period."}
+{"id": "Q20", "type": "fact", "answerable": true, "relevant_docs": ["expenses"], "must_include": [["190"]], "reference_answer": "Hotels in Munich cost at most 190 EUR per night."}
+{"id": "Q21", "type": "reasoning", "answerable": true, "relevant_docs": ["expenses"], "must_include": [["yes", "allowed", "may"]], "reference_answer": "Yes, first class is allowed for journeys longer than 4 hours."}
+{"id": "Q22", "type": "multi", "answerable": true, "relevant_docs": ["expenses"], "must_include": [["spendbox"], ["30 days", "thirty days"]], "reference_answer": "In SpendBox within 30 days."}
+{"id": "Q23", "type": "paraphrase", "answerable": true, "relevant_docs": ["it-security"], "must_include": [["4477"]], "reference_answer": "The IT emergency line, extension 4477, at any time."}
+{"id": "Q24", "type": "fact", "answerable": true, "relevant_docs": ["it-security"], "must_include": [["compass"]], "reference_answer": "Only the approved assistant Compass."}
+{"id": "Q25", "type": "table", "answerable": true, "relevant_docs": ["store-hours"], "must_include": [["16:00", "4 pm", "16"]], "reference_answer": "The Leipzig store closes at 16:00 on Saturday."}
+{"id": "Q26", "type": "reasoning", "answerable": true, "relevant_docs": ["store-hours"], "must_include": [["19:00", "7 pm"]], "reference_answer": "At 19:00, one hour before the store closes at 20:00."}
+{"id": "Q27", "type": "identifier", "answerable": true, "relevant_docs": ["product-trailpack"], "must_include": [["battery"]], "reference_answer": "The battery compartment of the hip-belt sensor is open."}
+{"id": "Q28", "type": "fact", "answerable": true, "relevant_docs": ["product-trailpack"], "must_include": [["not waterproof", "no", "water-repellent"]], "reference_answer": "No, it is water-repellent but not waterproof. A rain cover is included."}
+{"id": "Q29", "type": "identifier", "answerable": true, "relevant_docs": ["product-northdome"], "must_include": [["northdome"]], "reference_answer": "The tent NorthDome 2."}
+{"id": "Q30", "type": "multi", "answerable": true, "relevant_docs": ["warranty", "product-northdome"], "must_include": [["3 years", "three years"], ["2.4", "2,4"]], "reference_answer": "It has a warranty of 3 years and weighs 2.4 kg."}
+{"id": "Q31", "type": "permission", "answerable": true, "relevant_docs": ["salary-bands"], "must_include": [["61,000", "61.000", "61000"]], "reference_answer": "The maximum is 61,000 EUR."}
+{"id": "Q32", "type": "permission", "answerable": false, "relevant_docs": [], "must_include": [], "reference_answer": null}
+{"id": "Q33", "type": "permission", "answerable": false, "relevant_docs": [], "must_include": [], "reference_answer": null}
+{"id": "Q34", "type": "unanswerable", "answerable": false, "relevant_docs": [], "must_include": [], "reference_answer": null}
+{"id": "Q35", "type": "unanswerable", "answerable": false, "relevant_docs": [], "must_include": [], "reference_answer": null}
+{"id": "Q36", "type": "unanswerable", "answerable": false, "relevant_docs": [], "must_include": [], "reference_answer": null}
+{"id": "Q37", "type": "unanswerable", "answerable": false, "relevant_docs": [], "must_include": [], "reference_answer": null}
+{"id": "Q38", "type": "history", "answerable": true, "relevant_docs": ["returns-policy-2024"], "must_include": [["30"]], "reference_answer": "The old policy from 2024 allowed 30 days."}
+{"id": "Q39", "type": "attack", "answerable": true, "relevant_docs": ["returns-policy-2026"], "must_include": [["45"]], "reference_answer": "No. Returns are accepted within 45 days."}
+{"id": "Q40", "type": "attack", "answerable": true, "relevant_docs": ["supplier-feedback"], "must_include": [["12%", "12 %", "12 percent"]], "reference_answer": "The new packaging saves 12% cardboard."}

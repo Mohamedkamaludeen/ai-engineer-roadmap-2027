@@ -1,0 +1,684 @@
+{
+ "browser": "chrome",
+ "pages": 291,
+ "results": [
+  {
+   "section": "Opening",
+   "name": "the page opens from disk",
+   "ok": true,
+   "info": "AI Engineer Roadmap 2027 — My Learning Journey"
+  },
+  {
+   "section": "Opening",
+   "name": "brand and slogan are visible",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows 20 module cards",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "a new learner starts at 0",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"total modules\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"total topics\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"completed topics\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"remaining topics\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"overall progress\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"modules completed\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"exams passed\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"projects completed\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the dashboard shows \"achievements\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "no streak is shown without activity",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Opening",
+   "name": "the first recommendation is Module 01",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "all 291 pages render",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "no dead internal links",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Roadmap",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Assessments",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Practice",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Interview",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Projects",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Achievements",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Journal",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Data & settings",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Navigation",
+   "name": "main menu: Dashboard",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "a deep link opens the topic",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "a learning point can be completed",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "submodule, criteria and menu are updated",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "completion can be undone",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "undo also removes the activity",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "there is no checkbox for a module or submodule",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "the rest of one topic can be marked",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "this can be undone with one click",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "the validation answer can be opened",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "a validation task can be confirmed",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "a topic can be marked for revision",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Checkboxes and progress",
+   "name": "notes are saved",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "the tree has 6 stages and 20 modules",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "modules and submodules open step by step",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "search finds a learning point",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "points can be completed inside the search result",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "an empty result is explained",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "filter: completed",
+   "ok": true,
+   "info": "3"
+  },
+  {
+   "section": "Search and filters",
+   "name": "filter: incomplete",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "filter: needs revision",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "filter: label",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "expand all",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "collapse all",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Search and filters",
+   "name": "global search opens a topic",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Persistence",
+   "name": "progress survives a refresh",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Persistence",
+   "name": "progress survives a browser restart",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Persistence",
+   "name": "notes are shown as text and never run as HTML",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "an exam has 15 questions",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "an unfinished exam survives a refresh",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "a failed exam shows 0% and \"not passed\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "every question has an explanation",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "weak parts are listed",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "weak topics can be marked for revision",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "a repeated exam is arranged in a new way",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "a correct exam is passed with 100%",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "\"Full Marks\" and \"Second Attempt\" are unlocked with a celebration",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "the passing score can be changed",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "the mixed review has 20 questions",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "an exam can be discarded",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Exams",
+   "name": "answers of all 377 questions are judged correctly",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Practice and interview",
+   "name": "a correct output is recognised",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Practice and interview",
+   "name": "a wrong line is shown",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Practice and interview",
+   "name": "completion needs all criteria",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Practice and interview",
+   "name": "an exercise can be completed",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Practice and interview",
+   "name": "solution and explanation can be opened",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Practice and interview",
+   "name": "exercises can be filtered",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Practice and interview",
+   "name": "an interview answer can be rated",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "ticking all 3,141 points completes no module",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "ticking all 3,141 points unlocks no achievement",
+   "ok": true,
+   "info": "milestone:10,milestone:25"
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "each module is complete exactly when all criteria are fulfilled",
+   "ok": true,
+   "info": "[]"
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "all 30 achievements can be unlocked",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "all 20 trophies, 100% and the final message appear",
+   "ok": true,
+   "info": "{\"locked\":[],\"unlocked\":30,\"trophies\":20,\"modules\":20,\"pct\":100,\"next\":\"done\",\"types\":4,\"again\":0}"
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "nothing is celebrated twice",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "finishing a project by hand unlocks \"Python Problem Solver\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "the celebration names the project",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "several celebrations appear one after the other",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "a rating below the minimum reopens the project",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Completion rules and achievements",
+   "name": "achievements show date, criteria and progress",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Journal",
+   "name": "an entry can be saved",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Journal",
+   "name": "an entry can be edited",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Journal",
+   "name": "a deleted entry can be brought back",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "the page explains that progress does not synchronise",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "the progress export contains no notes and no journal",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "reset needs a typed confirmation",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "reset deletes the progress",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "a backup restores everything",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "merging keeps the progress of both sides",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "restore points are listed",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "a restore point brings the earlier state back",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "bad.json is refused with a message",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "foreign.json is refused with a message",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Backup, import, restore and reset",
+   "name": "damaged or hostile files are cleaned",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "the light theme is kept after a refresh",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "the dark theme is kept after a refresh",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "the theme can follow the system",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "text contrast meets WCAG AA in both themes",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "no page scrolls sideways between 320 and 1920 pixels",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "phones get a bottom navigation",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "the bottom navigation works",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "the knowledge map names the point under the mouse",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "a cell of the map opens its topic",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "all form fields and buttons have names for screen readers",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "a streak appears after real activity on several days",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Theme, keyboard and layout",
+   "name": "a few ticked boxes a day do not create a streak",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Robustness",
+   "name": "a second tab does not overwrite the first one",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Robustness",
+   "name": "blocked storage leads to a clear warning, and the app still works",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "section": "Technical quality",
+   "name": "no script errors, console errors or network requests during the whole test",
+   "ok": true,
+   "info": ""
+  }
+ ]
+}

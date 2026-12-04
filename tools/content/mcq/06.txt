@@ -1,0 +1,125 @@
+? b 1 | Why can removing stop words harm a sentiment classifier?
++ Words such as "not" may be removed, which reverses the meaning :: Many stop-word lists contain negations.
+- It makes the vocabulary larger :: It makes it smaller.
+- Classifiers need at least one stop word per text :: No such requirement exists.
+- Stop words are usually the features with the highest weights in a trained sentiment model :: Most carry little information, but some matter for this task.
+= Preprocessing is a modelling decision. Test it on your task instead of applying a standard recipe.
+
+? i 1 | A word appears in every document of a collection. With the formula tf × ln(N/df), what weight does it get?
++ Zero, because ln(1) = 0 :: It does not help to distinguish documents.
+- The highest weight, because it is frequent :: High term frequency is cancelled by the zero IDF.
+- One :: No term equals one here.
+- A negative weight :: df cannot exceed N, so the logarithm is not negative.
+= Libraries often add smoothing so that the weight is small rather than exactly zero.
+
+? b 2 | Why do modern language models use subword tokens instead of whole words?
++ Any word can be represented with a limited vocabulary, including rare and new ones :: Unknown words are split into known pieces.
+- Subwords reduce the number of tokens per sentence, which makes training and inference cheaper for every language :: Word tokens would give shorter sequences.
+- Subwords carry no meaning, which avoids bias :: They carry learned meaning and bias.
+- GPUs cannot process words :: Models process integer ids in any case.
+= Subwords balance vocabulary size against sequence length.
+
+? i 2 | You swap a model's tokeniser for another with the same vocabulary size. What happens?
++ Output becomes nonsense because ids now refer to different tokens :: The embedding table was learned for the original mapping.
+- Nothing, since the vocabulary sizes match :: Equal size does not mean equal mapping.
+- The model raises a shape error, because the embedding table no longer fits the new ids :: Shapes match when the sizes are equal, so it fails silently.
+- Quality improves if the new tokeniser is newer :: The weights know nothing about the new ids.
+= Treat the tokeniser and weights as one versioned artefact.
+
+? i 2 | During batched generation with a decoder-only model, prompts of different length are right-padded. What is the risk?
++ New tokens are generated after padding tokens, which degrades output :: Generation continues from the last position, so prompts should be left-padded.
+- The attention mask cannot represent padding on the right, so the request is rejected :: The mask can represent both sides; the problem is the position of new tokens.
+- The shorter prompts are dropped :: They are processed, only badly.
+- The batch runs twice as slowly :: Speed is not the main concern.
+= For generation pad on the left and pass the attention mask. For classification with encoders, right padding is normal.
+
+? b 3 | What is a limit of Word2Vec compared with contextual embeddings?
++ Each word has one vector regardless of the sentence :: Different senses are averaged together.
+- It can only represent English words :: It works for any language with text.
+- It produces sparse vectors :: Its vectors are dense.
+- It needs sentences that people have labelled with their meaning :: It learns from raw text.
+= Contextual models compute a new vector for each occurrence.
+
+? a 3 | In word vectors trained on general text, "cheap" and "expensive" are near neighbours. Why?
++ They appear in very similar contexts, which is what the training objective captures :: Distributional similarity is not the same as having the same meaning.
+- The vectors were not normalised before the comparison, so their length decides about the neighbours :: Normalisation does not separate antonyms.
+- The vocabulary was too small :: Size does not cause this effect.
+- It indicates a bug in training :: It is expected behaviour.
+= This matters for semantic search too: a query about refunds may retrieve text that says refunds are not available.
+
+? i 4 | What problem did attention originally solve in encoder-decoder RNNs?
++ The decoder no longer depended on a single fixed-size vector for the whole input :: It can look at all encoder states at each step.
+- It removed the need for training data :: Data is still required.
+- It let the encoder and the decoder process all positions in parallel instead of step by step :: Recurrence remained sequential until transformers removed it.
+- It replaced word embeddings :: Embeddings are still used.
+= Transformers then asked whether recurrence was needed at all if attention was available.
+
+? b 5 | In self-attention, where do queries, keys and values come from?
++ Linear projections of the same sequence :: Each token produces its own query, key and value.
+- Queries come from the input, while keys and values come from the training data :: All three come from the current sequence; the training data is not consulted at run time.
+- Random matrices that never change :: The projections are learned.
+- The output vocabulary :: The vocabulary is used only at the output head.
+= In cross-attention the queries come from one sequence, and the keys and values from another.
+
+? i 5 | What does the causal mask do?
++ Sets scores for future positions to minus infinity before the softmax :: Their weights become zero, so a token uses only itself and the past.
+- Sets future weights to zero after the softmax without renormalising :: The remaining weights would not sum to one.
+- Removes padding tokens :: This is the separate padding mask.
+- Hides the first token from the model :: The first token is visible to all positions.
+= Without it, a language model could copy the next token in training and would learn nothing useful.
+
+? a 5 | You double the sequence length from 4,000 to 8,000 tokens with standard attention. What happens to the attention score computation?
++ It grows about four times :: The score matrix has n² entries.
+- It doubles :: Only the per-token parts, such as the feed-forward layers, double.
+- It stays the same :: The matrix depends on the length.
+- It grows about eight times :: The cost is quadratic and not cubic.
+= Optimised kernels reduce memory use but not the quadratic number of comparisons.
+
+? a 5 | Why does a KV cache speed up text generation?
++ Keys and values of earlier tokens are reused, so each step processes only the new token :: Without it the whole prefix would be recomputed for each token.
+- It stores complete answers to frequent prompts :: That is response caching.
+- It compresses the model weights :: That is quantisation.
+- It lets the model predict several future tokens in one step and verify them with a smaller model afterwards :: That describes speculative decoding, and the roles of the models are reversed.
+= The price is memory that grows with layers, heads, sequence length and batch size, which often limits concurrency.
+
+? i 5 | Without positional information, what would a transformer encoder output for "dog bites man" and "man bites dog"?
++ The same set of token vectors in a different order :: Self-attention is permutation equivariant.
+- Identical vectors at every position of both sentences :: The vectors differ by word; they only move with their tokens.
+- An error :: The computation is valid.
+- Two different results, because each word changes its neighbours' vectors :: The neighbours are the same set, so each word gets the same vector as before.
+= Positional encodings break this symmetry. Rotary embeddings do it by rotating queries and keys according to position.
+
+? b 6 | What is the purpose of residual connections in a transformer block?
++ They give information and gradients a direct path through many layers :: Each sublayer adds a correction to its input.
+- They share weights between neighbouring layers, so that the block needs fewer parameters :: They add no weight sharing.
+- They replace the softmax in attention :: They are added around sublayers.
+- They enforce causality :: The mask does that.
+= The running sum is often called the residual stream.
+
+? i 6 | Which pairings of model family and training objective are correct? (Select all that apply)
++ BERT and masked token prediction :: It uses context from both sides.
++ GPT-style models and next-token prediction :: It uses left context only.
+- GPT-style models and predicting masked tokens from both sides :: This would break causal generation.
+- BERT and next-token prediction with a causal mask :: BERT is bidirectional.
+= The objective explains the strengths: encoders understand complete inputs, and decoders generate.
+
+? a 6 | In a standard transformer block with feed-forward size 4d, where are most of the parameters?
++ In the feed-forward sublayer, about two thirds :: It has roughly 8d² parameters against 4d² for attention.
+- In the layer normalisation :: It has only about 2d.
+- In the attention sublayer, because it has queries, keys, values and an output :: These four matrices have about 4d² parameters, half of the feed-forward part.
+- In the positional encoding :: It has few or none.
+= Mixture-of-experts models modify the feed-forward part because it dominates parameters and compute.
+
+? i 7 | A service loads a hub model by name without a revision. One day its predictions change although nobody deployed. What is the most likely cause?
++ The repository was updated and a new instance downloaded different files :: The default branch is mutable.
+- The GPU changed its weights :: Hardware does not edit weights.
+- The tokeniser updates its vocabulary from the requests and slowly changes the inputs :: Tokenisers are static.
+- Model weights expire after some months :: They do not expire.
+= Pin the commit hash, mirror the files in your own registry and record a content hash.
+
+? b 7 | What should you compare a fine-tuned transformer classifier with first?
++ A TF-IDF and logistic regression baseline on the same split :: It shows what the added complexity buys.
+- A random number generator :: It is too weak to justify the cost.
+- The training accuracy of the same model :: This does not show generalisation.
+- The largest available LLM only :: It may be a useful reference but not the simplest alternative.
+= On many classification tasks the classical baseline is within a few points at a tiny fraction of the cost.

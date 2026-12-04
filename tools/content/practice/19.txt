@@ -1,0 +1,399 @@
+=== code | b | 2 | LRU cache with expiry
+@problem
+Implement `LRUCache(capacity, ttl, clock)` with `get(key)` (returns None if missing or expired) and `put(key, value)`. When full, remove the least recently used entry. Expired entries do not count as present and are removed when they are found. Both operations must run in O(1). `len(cache)` returns the number of stored entries.
+@input
+A positive capacity, time to live in seconds, and a clock function.
+@constraints
+- `get` marks an entry as recently used but does not extend its lifetime
+- `put` on an existing key updates value and lifetime
+@starter
+class LRUCache:
+    def __init__(self, capacity, ttl, clock):
+        raise NotImplementedError
+
+    def get(self, key):
+        raise NotImplementedError
+
+    def put(self, key, value):
+        raise NotImplementedError
+
+    def __len__(self):
+        raise NotImplementedError
+@solution
+from collections import OrderedDict
+
+
+class LRUCache:
+    def __init__(self, capacity, ttl, clock):
+        self.capacity, self.ttl, self.clock = capacity, ttl, clock
+        self.items = OrderedDict()
+
+    def get(self, key):
+        if key not in self.items:
+            return None
+        value, expires = self.items[key]
+        if self.clock() >= expires:
+            del self.items[key]
+            return None
+        self.items.move_to_end(key)
+        return value
+
+    def put(self, key, value):
+        self.items[key] = (value, self.clock() + self.ttl)
+        self.items.move_to_end(key)
+        if len(self.items) > self.capacity:
+            self.items.popitem(last=False)
+
+    def __len__(self):
+        return len(self.items)
+@tests
+from exercise import LRUCache
+
+
+def make(capacity=2, ttl=10):
+    now = [0]
+    return LRUCache(capacity, ttl, lambda: now[0]), now
+
+
+def test_eviction_order():
+    c, _ = make()
+    c.put("a", 1)
+    c.put("b", 2)
+    assert c.get("a") == 1
+    c.put("c", 3)
+    assert c.get("b") is None and c.get("a") == 1 and c.get("c") == 3
+
+
+def test_update_moves_to_end():
+    c, _ = make()
+    c.put("a", 1)
+    c.put("b", 2)
+    c.put("a", 9)
+    c.put("c", 3)
+    assert c.get("a") == 9 and c.get("b") is None
+
+
+def test_expiry_is_not_extended_by_get():
+    c, now = make()
+    c.put("a", 1)
+    now[0] = 9
+    assert c.get("a") == 1
+    now[0] = 10
+    assert c.get("a") is None and len(c) == 0
+
+
+def test_falsy_values():
+    c, _ = make()
+    c.put("zero", 0)
+    assert c.get("zero") == 0
+@demo
+time_now = [0]
+cache = LRUCache(2, ttl=60, clock=lambda: time_now[0])
+cache.put("q1", "answer 1")
+cache.put("q2", "answer 2")
+cache.get("q1")
+cache.put("q3", "answer 3")
+print([cache.get(k) for k in ("q1", "q2", "q3")])
+time_now[0] = 61
+print(cache.get("q1"), len(cache))
+@edge
+- Value 0 or empty string
+- Expired entry at full capacity
+- Update of an existing key
+@explain
+`OrderedDict` combines a hash map with a linked list, which gives O(1) for both operations. Checking `key not in items` instead of the value handles falsy values. In the interview, mention how you would make it thread-safe, and that a distributed cache needs a shared store.
+@criteria
+- Solved in under 20 minutes
+- You explained complexity and edge cases aloud
+
+=== code | i | 2 | Sessionise events and compute a funnel
+@problem
+Write `sessions(events, gap)` where events are `(user, time, action)` in any order. A new session starts if more than `gap` seconds passed since the user's previous event. Return a list of `(user, start, [actions])` sorted by user and start. Write `funnel(session_list, steps)`, returning the number of sessions that reach each step in order (other actions in between are allowed).
+@input
+A list of tuples, an integer, and a list of step names.
+@constraints
+- O(n log n)
+- Events with equal time keep their input order
+@starter
+def sessions(events, gap):
+    raise NotImplementedError
+
+
+def funnel(session_list, steps):
+    raise NotImplementedError
+@solution
+def sessions(events, gap):
+    result, last = [], {}
+    for user, time, action in sorted(events, key=lambda e: (e[0], e[1])):
+        if user not in last or time - last[user] > gap:
+            result.append((user, time, []))
+        result[-1][2].append(action)
+        last[user] = time
+    return result
+
+
+def funnel(session_list, steps):
+    counts = [0] * len(steps)
+    for _, _, actions in session_list:
+        position = 0
+        for action in actions:
+            if position < len(steps) and action == steps[position]:
+                counts[position] += 1
+                position += 1
+    return counts
+@tests
+from exercise import funnel, sessions
+
+EVENTS = [("b", 5, "open"), ("a", 100, "buy"), ("a", 0, "open"), ("a", 10, "search"), ("a", 5000, "open")]
+
+
+def test_sessions():
+    assert sessions(EVENTS, 1800) == [("a", 0, ["open", "search", "buy"]), ("a", 5000, ["open"]), ("b", 5, ["open"])]
+
+
+def test_gap_boundary():
+    assert len(sessions([("a", 0, "x"), ("a", 10, "y")], 10)) == 1
+    assert len(sessions([("a", 0, "x"), ("a", 11, "y")], 10)) == 2
+
+
+def test_equal_times_keep_order():
+    assert sessions([("a", 1, "first"), ("a", 1, "second")], 5)[0][2] == ["first", "second"]
+
+
+def test_funnel():
+    s = sessions(EVENTS, 1800)
+    assert funnel(s, ["open", "search", "buy"]) == [3, 1, 1]
+    assert funnel([("a", 0, ["buy", "open"])], ["open", "buy"]) == [1, 0]
+
+
+def test_empty():
+    assert sessions([], 5) == [] and funnel([], ["a"]) == [0]
+@demo
+events = [("ana", 0, "ask"), ("ana", 20, "answer"), ("ana", 45, "copy"), ("bob", 10, "ask"), ("bob", 30, "answer"),
+          ("ana", 9000, "ask"), ("cem", 50, "ask")]
+table = sessions(events, gap=1800)
+for row in table:
+    print(row)
+print(dict(zip(["ask", "answer", "copy"], funnel(table, ["ask", "answer", "copy"]))))
+@edge
+- Gap exactly at the limit
+- Unsorted input
+- Steps in the wrong order
+@explain
+Sorting by user and time makes one linear pass sufficient. Python's sort is stable, so equal times keep their order. In SQL, the same logic uses LAG to find gaps and a running sum to number the sessions.
+@criteria
+- Solved in under 25 minutes with tests
+- You can write the SQL version
+
+=== code | i | 2 | Order a pipeline and find cycles
+@problem
+Write `plan(tasks)`, where `tasks` maps a task to the list of tasks it depends on. Return a list of stages. Each stage is a sorted list of tasks that can run in parallel, and all dependencies are in earlier stages (as early as possible). Dependencies that are not keys count as tasks without dependencies. Raise `ValueError` with the message `"cycle: a, b"` listing the sorted tasks that cannot be ordered.
+@input
+A dictionary of lists.
+@constraints
+- O(V + E) apart from sorting
+- Do not modify the input
+@starter
+def plan(tasks):
+    raise NotImplementedError
+@solution
+def plan(tasks):
+    waiting = {name: set(deps) for name, deps in tasks.items()}
+    for deps in tasks.values():
+        for name in deps:
+            waiting.setdefault(name, set())
+    dependents = {}
+    for name, deps in waiting.items():
+        for dep in deps:
+            dependents.setdefault(dep, []).append(name)
+    missing = {name: len(deps) for name, deps in waiting.items()}
+    stage = sorted(name for name, count in missing.items() if count == 0)
+    stages, done = [], 0
+    while stage:
+        stages.append(stage)
+        done += len(stage)
+        following = []
+        for name in stage:
+            for child in dependents.get(name, []):
+                missing[child] -= 1
+                if missing[child] == 0:
+                    following.append(child)
+        stage = sorted(following)
+    if done < len(missing):
+        raise ValueError("cycle: " + ", ".join(sorted(n for n, c in missing.items() if c > 0)))
+    return stages
+@tests
+import pytest
+from exercise import plan
+
+
+def test_stages():
+    assert plan({"train": ["clean", "split"], "split": ["clean"], "clean": ["load"], "report": ["train"]}) == [
+        ["load"], ["clean"], ["split"], ["train"], ["report"]]
+
+
+def test_parallel_tasks():
+    assert plan({"c": ["a", "b"], "a": [], "b": []}) == [["a", "b"], ["c"]]
+
+
+def test_cycle():
+    with pytest.raises(ValueError, match="cycle: a, b"):
+        plan({"a": ["b"], "b": ["a"], "c": []})
+
+
+def test_self_dependency_and_empty():
+    with pytest.raises(ValueError, match="cycle: x"):
+        plan({"x": ["x"]})
+    assert plan({}) == []
+
+
+def test_input_unchanged_and_duplicates():
+    tasks = {"b": ["a", "a"]}
+    assert plan(tasks) == [["a"], ["b"]] and tasks == {"b": ["a", "a"]}
+@demo
+pipeline = {
+    "embed": ["chunk"], "chunk": ["parse"], "parse": ["download"], "permissions": ["download"],
+    "index": ["embed", "permissions"], "evaluate": ["index", "test set"],
+}
+for number, stage in enumerate(plan(pipeline), start=1):
+    print(number, stage)
+try:
+    plan({"plan": ["review"], "review": ["plan"], "start": []})
+except ValueError as exc:
+    print(exc)
+@edge
+- Task that depends on itself
+- Dependency without its own entry
+- Independent tasks
+@explain
+Counting open dependencies (Kahn's algorithm) releases tasks level by level, which directly gives the parallel stages. Tasks that are never released belong to a cycle or depend on one. The same logic runs in orchestrators and agent planners.
+@criteria
+- Solved in under 25 minutes
+- You can explain the complexity
+
+=== predict | i | 3 | Quick-fire theory numbers
+@problem
+Answer each item in under 20 seconds, then run the program.
+@code
+import math
+
+print("1. parameters of Linear(768, 3072) with bias:", 768 * 3072 + 3072)
+print("2. initial loss for 50,000 classes:", round(math.log(50_000), 2))
+print("3. F1 for precision 0.5 and recall 1.0:", round(2 * 0.5 * 1 / 1.5, 3))
+print("4. raw vectors, 10M x 768 float32 in GB:", round(10e6 * 768 * 4 / 1e9, 1))
+print("5. P(at least one error) for 20 steps at 1%:", round(1 - 0.99**20, 3))
+print("6. standard error of an accuracy of 0.9 with n=400:", round(math.sqrt(0.9 * 0.1 / 400), 4))
+print("7. LoRA parameters, r=8, 4096x4096:", 8 * (4096 + 4096))
+print("8. attention scores for 2,000 tokens, 12 heads, 12 layers:", f"{2000**2 * 12 * 12:,}")
+@explain
+These small calculations appear as follow-up questions, because they show whether you understand the size of things. Practise the method (which quantities multiply) and round generously; nobody expects exact digits.
+@criteria
+- At least six of eight within 10%
+- You can explain the formula of each line
+
+=== debug | i | 2 | Code review under time pressure
+@problem
+You have 15 minutes. This function from a candidate's repository should return the IDs of near-duplicate documents. Find the bugs and the performance problem, and explain them as in an interview.
+@code
+def near_duplicates(docs, threshold=0.8):
+    result = []
+    for i in range(len(docs)):
+        for j in range(len(docs)):
+            a = docs[i]["text"].split(" ")
+            b = docs[j]["text"].split(" ")
+            same = [w for w in a if w in b]
+            if len(same) / len(a) > threshold:
+                result.append((docs[i]["id"], docs[j]["id"]))
+    return result
+@solution
+from itertools import combinations
+
+
+def near_duplicates(docs, threshold=0.8):
+    """Pairs with Jaccard similarity of word sets >= threshold, each pair once."""
+    words = {d["id"]: frozenset(d["text"].lower().split()) for d in docs}
+    result = []
+    for (id_a, a), (id_b, b) in combinations(words.items(), 2):
+        if not a or not b:
+            continue
+        if min(len(a), len(b)) < threshold * max(len(a), len(b)):
+            continue
+        if len(a & b) / len(a | b) >= threshold:
+            result.append((id_a, id_b))
+    return result
+
+
+if __name__ == "__main__":
+    docs = [{"id": 1, "text": "Reset your password now"}, {"id": 2, "text": "reset your  password now"},
+            {"id": 3, "text": "reset"}, {"id": 4, "text": ""}]
+    print(near_duplicates(docs))
+@tests
+from exercise import near_duplicates
+
+D = lambda *texts: [{"id": i, "text": t} for i, t in enumerate(texts)]
+
+
+def test_no_self_pairs_and_each_pair_once():
+    assert near_duplicates(D("a b c", "a b c")) == [(0, 1)]
+
+
+def test_symmetric_measure():
+    assert near_duplicates(D("a", "a b c d e f")) == []
+
+
+def test_case_spaces_and_empty():
+    assert near_duplicates(D("Hello World", "hello   world", "")) == [(0, 1)]
+
+
+def test_threshold_is_inclusive():
+    assert near_duplicates(D("a b c d", "a b c d e"), 0.8) == [(0, 1)]
+@explain
+1. Each document is compared with itself and each pair twice. 2. The measure divides by the first document only, so a one-word text is a "duplicate" of any text that contains the word. 3. Repeated words are counted several times. 4. An empty text gives an error or a wrong result, because splitting by one space creates empty strings. 5. Performance: texts are split again for each pair and `in` searches a list, so it is cubic in effect. Sets and one-time preparation help; for millions of documents use MinHash with locality-sensitive hashing or embeddings with an index.
+@criteria
+- Tests pass
+- You named the scaling solution without being asked
+
+=== implement | i | 6 | Portfolio and story package
+@problem
+Create a package for applications: one-page resume, profile text, a two-minute and a ten-minute script for two projects, and six behavioural stories. Have them reviewed by one engineer and one person outside technology.
+@expect
+All statements have evidence, the scripts stay within the time, and the non-technical reviewer can repeat what your projects do.
+@solution
+Collect evidence first: evaluation reports, latency and cost numbers, repository links and diagrams. Write achievement statements in the form action, object, effect, method. Keep only skills that you can discuss for ten minutes. Structure project scripts as problem, constraint, decision, result, limit, and put the demo second, since it may fail. Choose stories that cover failure, conflict, leadership, ambiguity, technical depth and saying no, and end each with what changed afterwards. Reviewers mark unsupported claims, jargon and gaps. Record yourself once and remove filler sentences.
+@explain
+Preparing evidence first prevents exaggeration and makes follow-up questions pleasant instead of dangerous.
+@criteria
+- Every number is measured
+- Scripts within the time limit
+- Two reviews incorporated
+- No skill listed that you cannot defend
+
+=== scenario | a | 5 | Incident interview: the silent quality drop
+@problem
+Role play for 20 minutes: "Since yesterday evening, the share of 'I could not find this' answers in our HR assistant rose from 8% to 31%. No deployment happened. Latency and errors are normal." Answer aloud, and ask for the data that you need.
+@expect
+A structured investigation with prioritised hypotheses, quick limitation, communication and prevention.
+@solution
+Impact: how many users, since when exactly, all topics or some? Limit: show a notice and the search results, so that people are not blocked. Evidence: compare traces from before and after for the same questions, look at the number and scores of retrieved passages. Hypotheses: 1. Ingestion deleted or replaced documents at night (check chunk counts by source). 2. A permission synchronisation failed and filters remove everything (compare users with different groups). 3. The embedding or model provider changed something (test fixed reference questions). 4. A real change in questions, such as a new company announcement that is not documented (look at topics). Example finding: the nightly job received an empty export and marked 60% of the documents as deleted. Fix: restore the previous index version through the alias, and repeat the import with correct data. Prevention: stop if more than 10% of documents would be deleted, alert for chunk counts and for the "not found" rate, and run 20 reference questions after each index change. Communicate start, cause, effect and measures to HR and users.
+@explain
+"No deployment" does not mean "no change": data, permissions, providers and users change too. The interviewer looks for your order of work and the questions you ask.
+@criteria
+- Data and permission changes considered
+- Comparison of traces before and after
+- Quick mitigation named
+- Specific prevention
+
+=== design | i | 1 | Your personal preparation plan
+@problem
+You have an interview loop in four weeks: coding, ML and LLM theory, system design, project discussion, behavioural. You work full-time. Design a plan based on a gap analysis, with measurable checkpoints and a rule for what you leave out.
+@expect
+A plan with priorities, weekly goals, mock interviews, and evidence for progress.
+@solution
+Day 1: rate yourself in the five areas with one real question each, recorded. Choose the two weakest for 60% of the time. Week 1: repair gaps in the weakest area with the question banks and write project evidence. Week 2: daily 30 minutes of coding aloud, two system design scenarios, first mock interview. Week 3: theory in one-minute answers, three behavioural stories, second mock interview with a stranger. Week 4: repeat failures only, polish projects, sleep. Checkpoints: coding tasks solved in 25 minutes with tests in at least 4 of 5 cases, design score of 21 of 28, 80% of the question bank rated confident, both project scripts within time. Leave out rare algorithms, tools that are not in the job description, and new projects. If two checkpoints are missed, reduce the scope instead of the sleep.
+@explain
+The plan is an optimisation problem: spend time where the expected gain is highest and measure progress by performance instead of hours.
+@criteria
+- Based on a recorded self-test
+- Measurable checkpoints
+- At least two mock interviews
+- Explicit list of things to leave out

@@ -1,0 +1,59 @@
+Q i 5 | Explain self-attention step by step.
+S Each token creates a query, key and value. Queries are compared with all keys, scores are scaled and normalised, and the output is a weighted sum of values.
+D With X of shape (n, d), compute Q = XW_q, K = XW_k, V = XW_v. Scores QKᵀ/√d_k have shape (n, n). After optional masking, softmax over the last axis makes each row sum to one, and multiplying by V gives (n, d_v). Every output position is a mixture of all visible positions, with weights that depend on content.
+F Why divide by √d_k? | What changes in cross-attention? | What is the memory cost for n = 100,000?
+R A model appears to ignore an instruction in the middle of a long prompt. How does attention relate to this, and what would you test?
+
+Q i 5 | Why multiple heads instead of one large head?
+S Several smaller heads can attend to different relationships at once at the same total cost.
+D Each head has its own projections of size d/h, so one may follow syntax while another follows coreference or recent tokens. A single softmax gives a single pattern per token, which averages competing relationships. Outputs are concatenated and projected. Many heads turn out to be redundant, which is why grouped-query attention shares keys and values across heads to reduce cache memory.
+F What are the shapes after splitting? | What is grouped-query attention? | Can heads be pruned?
+R You must reduce serving memory of a decoder model at long context. Which attention design choices matter?
+
+Q b 6 | Compare encoder-only, decoder-only and encoder-decoder models.
+S Encoders read the full input at once and suit understanding. Decoders generate left to right. Encoder-decoders map one sequence to another.
+D Encoders such as BERT are efficient for classification, tagging, reranking and embeddings. Decoder-only models are general because any task can be phrased as text continuation, and they scale well. Encoder-decoders remain strong for translation and speech. In production, a small encoder often handles classification and reranking beside a large decoder that writes the answer.
+F Why have decoder-only models become dominant? | Can a decoder produce embeddings? | Where does Whisper fit?
+R A team uses a large LLM for intent detection with 15 labels at 400 requests per second. What do you propose?
+
+Q i 2 | How does byte-pair encoding work and which problems does it cause?
+S Start from bytes or characters and repeatedly merge the most frequent adjacent pair until the vocabulary is full.
+D Frequent words become single tokens and rare ones are split, so nothing is out of vocabulary. Problems: token counts vary strongly between languages and formats, digits are split inconsistently, spelling tasks are hard, and a trailing space can change the tokens. All of this affects cost, chunk sizes and context limits, so always measure in tokens with the correct tokeniser.
+F Why byte-level? | What are special tokens? | Why can user text containing special-token strings be dangerous?
+R Costs for Tamil and Arabic users are three times higher than for English users at equal message length. Explain and propose options.
+
+Q i 4 | Why did transformers replace RNNs?
+S They process all positions in parallel in training and connect distant tokens directly.
+D An RNN needs n sequential steps, and information between distant tokens passes through every intermediate state. Attention links any two tokens in one step, and computation maps well to GPUs. The price is quadratic cost in length and the need for positional information. State-space models and linear attention try to recover linear scaling, sometimes as hybrids with attention.
+F What do RNNs still do well? | What is the inference cost per token for each? | Why did scaling favour transformers?
+R You need to process an endless sensor stream on a small device. Would you use a transformer?
+
+Q a 5 | What is the KV cache, and how do you estimate its size?
+S It stores keys and values of previous tokens for every layer. Size = 2 × layers × KV heads × head dimension × tokens × batch × bytes.
+D For 32 layers, 8 KV heads of dimension 128, 8,000 tokens and 2 bytes, one sequence needs about 2 × 32 × 8 × 128 × 8,000 × 2 ≈ 1.05 GB. Concurrency is therefore often limited by cache and not by weights. Techniques include grouped-query attention, quantised cache, paged allocation, prefix sharing and shorter prompts.
+F How does prefix caching relate? | Why does the cache make the first token slower than later ones? | What happens when memory is full?
+R A server handles 30 concurrent chats at 2,000 tokens but fails at 16,000 tokens. Show the reasoning.
+
+Q b 3 | What is the difference between static and contextual embeddings, and which do you use for search?
+S Static gives one vector per word; contextual depends on the sentence. For search, use a sentence-embedding model trained for retrieval.
+D Averaging token vectors from a raw BERT model gives weak sentence similarity. Sentence-embedding models are trained with contrastive objectives so that related texts are close. Use the pooling, the instruction prefixes and the normalisation the model card prescribes, and evaluate on your own queries.
+F What is contrastive training? | Why can a mismatch in query prefix hurt? | How long may the input be?
+R Search quality dropped after "upgrading" the embedding library while keeping the same index. What happened?
+
+Q b 1 | When is TF-IDF with logistic regression the right answer?
+S For topic-like classification with clear vocabulary, limited data or compute, and a need for speed and explanation.
+D It trains in seconds, runs in microseconds on a CPU and shows which terms drive each class. It fails when word order, negation, paraphrase or multilingual equivalence matters. It is also the honest baseline: if a transformer is not clearly better, keep the simple model.
+F How do you add n-grams without exploding the size? | How do you handle new vocabulary? | How would you combine it with embeddings?
+R Legal requires an explanation for every automated email routing decision. How does this influence your choice?
+
+Q a 7 | Describe your process for adopting an open model from a hub.
+S Check licence, intended use and training data notes, test on your own evaluation set, review security, pin the revision and measure serving cost.
+D Read the model card for limits and languages. Prefer safetensors and avoid executing repository code; if it is unavoidable, review it and run it in isolation. Mirror the files internally with hashes. Compare quality on your data, not only public leaderboards, because benchmarks may be contaminated. Load-test with realistic lengths and concurrency.
+F What is remote code risk? | How do you compare two models fairly? | Who approves the licence?
+R A developer proposes a model with an unusual licence that forbids some commercial uses. What do you do?
+
+Q a 6 | Walk through one token's journey through a decoder-only transformer at inference.
+S Id → embedding with position information → repeated blocks of masked attention and feed-forward with residuals and normalisation → final norm → output head → logits → sampling.
+D With caching, only the newest token passes through the layers, reading cached keys and values. The final hidden state is multiplied by the output matrix, often tied with the embedding table, giving one logit per vocabulary entry. Sampling settings then turn logits into the next id, which is appended, and the loop repeats until a stop token or the length limit.
+F Where is most time spent for the first token and for later ones? | What does weight tying save? | Where do LoRA adapters apply?
+R Time to first token is 3 s and each later token takes 15 ms. Which part do you optimise, and how?

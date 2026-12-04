@@ -1,0 +1,468 @@
+=== code | i | 3 | Word and character error rate with alignment
+@problem
+Write `align(reference, hypothesis)` for two sequences. It returns a tuple `(substitutions, deletions, insertions)` of a minimum edit alignment. Write `wer(reference, hypothesis)` for texts (lower-case, remove punctuation, split by spaces) and `cer(reference, hypothesis)` for raw characters. Both return the error rate rounded to 4 decimals. If the reference is empty, return 0.0 for an empty hypothesis and 1.0 otherwise.
+@input
+Two strings (or two lists for `align`).
+@constraints
+- Dynamic programming, O(n × m)
+- On equal cost prefer match or substitution, then deletion, then insertion
+@starter
+import re
+
+
+def align(reference, hypothesis):
+    raise NotImplementedError
+
+
+def wer(reference, hypothesis):
+    raise NotImplementedError
+
+
+def cer(reference, hypothesis):
+    raise NotImplementedError
+@solution
+import re
+
+
+def align(reference, hypothesis):
+    rows, cols = len(reference) + 1, len(hypothesis) + 1
+    cost = [[0] * cols for _ in range(rows)]
+    for i in range(rows):
+        cost[i][0] = i
+    for j in range(cols):
+        cost[0][j] = j
+    for i in range(1, rows):
+        for j in range(1, cols):
+            different = reference[i - 1] != hypothesis[j - 1]
+            cost[i][j] = min(cost[i - 1][j - 1] + different, cost[i - 1][j] + 1, cost[i][j - 1] + 1)
+    i, j, subs, dels, ins = rows - 1, cols - 1, 0, 0, 0
+    while i or j:
+        different = bool(i and j) and reference[i - 1] != hypothesis[j - 1]
+        if i and j and cost[i][j] == cost[i - 1][j - 1] + different:
+            subs += different
+            i, j = i - 1, j - 1
+        elif i and cost[i][j] == cost[i - 1][j] + 1:
+            dels += 1
+            i -= 1
+        else:
+            ins += 1
+            j -= 1
+    return subs, dels, ins
+
+
+def _rate(reference, hypothesis):
+    if not reference:
+        return float(bool(hypothesis))
+    return round(sum(align(reference, hypothesis)) / len(reference), 4)
+
+
+def wer(reference, hypothesis):
+    words = lambda text: re.sub(r"[^\w\s]", "", text.lower()).split()
+    return _rate(words(reference), words(hypothesis))
+
+
+def cer(reference, hypothesis):
+    return _rate(reference, hypothesis)
+@tests
+from exercise import align, cer, wer
+
+
+def test_worked_examples():
+    assert wer("book a table for two", "book table for too") == 0.4
+    assert cer("invoice", "1nvoice") == 0.1429
+
+
+def test_operation_counts():
+    assert align("book a table for two".split(), "book table for too".split()) == (1, 1, 0)
+    assert align([], ["a", "b"]) == (0, 0, 2)
+    assert align(["a", "b"], []) == (0, 2, 0)
+
+
+def test_case_and_punctuation_do_not_count_as_word_errors():
+    assert wer("Hello, World!", "hello world") == 0.0
+
+
+def test_rate_can_exceed_one():
+    assert wer("yes", "yes I think so") == 3.0
+
+
+def test_empty_reference():
+    assert wer("", "") == 0.0 and wer("", "noise") == 1.0
+@demo
+pairs = [
+    ("please transfer 250 to account 4417", "please transfer 215 to account 4417"),
+    ("the meeting is on Tuesday", "um the meeting is on on Tuesday"),
+]
+for reference, hypothesis in pairs:
+    s, d, i = align(reference.lower().split(), hypothesis.lower().split())
+    print(f"WER {wer(reference, hypothesis):.2f}  substitutions={s} deletions={d} insertions={i}")
+@edge
+- Empty reference
+- More insertions than reference words
+- Differences only in punctuation
+@explain
+The second sentence has the higher error rate and no harm; the first has one substitution and transfers the wrong amount. Report errors on critical entities in addition to the overall rate.
+@criteria
+- All tests pass
+- You can explain why the rate may exceed 100%
+
+=== code | a | 1 | Invoice validation and routing
+@problem
+Write `validate(invoice, known_suppliers, seen, today)`, returning a list of issue strings, and `route(invoice, issues)`. An invoice has `supplier`, `iban`, `number`, `date` (ISO string), `lines` (list of `qty`, `price`), `tax_rate`, `net`, `tax`, `total`. `known_suppliers` maps a name to an IBAN; `seen` is a set of `(supplier, number)`. Issues in order: `"unknown supplier"`, `"iban changed"`, `"duplicate"`, `"date in future"`, `"net mismatch"`, `"tax mismatch"`, `"total mismatch"`. Use `Decimal` with a tolerance of 0.02. `route` returns `"block"` for changed IBAN or duplicate, `"review"` for any other issue or a total above 10,000, otherwise `"auto"`.
+@input
+Money values are strings such as `"1200.50"`.
+@constraints
+- No floating-point arithmetic for money
+- A supplier that is unknown cannot have a changed IBAN
+- Compare IBANs without spaces and case
+@starter
+from decimal import Decimal
+
+
+def validate(invoice, known_suppliers, seen, today):
+    raise NotImplementedError
+
+
+def route(invoice, issues):
+    raise NotImplementedError
+@solution
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
+
+TOLERANCE = Decimal("0.02")
+
+
+def validate(invoice, known_suppliers, seen, today):
+    issues = []
+    money = lambda key: Decimal(invoice[key])
+    clean = lambda iban: iban.replace(" ", "").upper()
+    supplier = invoice["supplier"]
+    if supplier not in known_suppliers:
+        issues.append("unknown supplier")
+    elif clean(known_suppliers[supplier]) != clean(invoice["iban"]):
+        issues.append("iban changed")
+    if (supplier, invoice["number"]) in seen:
+        issues.append("duplicate")
+    if date.fromisoformat(invoice["date"]) > date.fromisoformat(today):
+        issues.append("date in future")
+    net = sum((Decimal(l["qty"]) * Decimal(l["price"]) for l in invoice["lines"]), Decimal(0))
+    tax = (money("net") * Decimal(invoice["tax_rate"])).quantize(Decimal("0.01"), ROUND_HALF_UP)
+    if abs(net - money("net")) > TOLERANCE:
+        issues.append("net mismatch")
+    if abs(tax - money("tax")) > TOLERANCE:
+        issues.append("tax mismatch")
+    if abs(money("net") + money("tax") - money("total")) > TOLERANCE:
+        issues.append("total mismatch")
+    return issues
+
+
+def route(invoice, issues):
+    if {"iban changed", "duplicate"} & set(issues):
+        return "block"
+    if issues or Decimal(invoice["total"]) > 10_000:
+        return "review"
+    return "auto"
+@tests
+from exercise import route, validate
+
+SUPPLIERS = {"Acme": "DE00 1111 2222"}
+BASE = {"supplier": "Acme", "iban": "de0011112222", "number": "7", "date": "2027-03-01",
+        "lines": [{"qty": "3", "price": "33.33"}, {"qty": "1", "price": "0.01"}],
+        "tax_rate": "0.19", "net": "100.00", "tax": "19.00", "total": "119.00"}
+
+
+def run(seen=(), **change):
+    invoice = {**BASE, **change}
+    issues = validate(invoice, SUPPLIERS, set(seen), "2027-03-10")
+    return issues, route(invoice, issues)
+
+
+def test_clean_invoice():
+    assert run() == ([], "auto")
+
+
+def test_bank_change_and_duplicates_are_blocked():
+    assert run(iban="DE99") == (["iban changed"], "block")
+    assert run(seen=[("Acme", "7")]) == (["duplicate"], "block")
+
+
+def test_review_cases():
+    assert run(supplier="New", iban="X")[0] == ["unknown supplier"]
+    assert run(date="2027-04-01") == (["date in future"], "review")
+    assert run(net="101.00", tax="19.19", total="120.19") == (["net mismatch"], "review")
+    assert run(tax="20.00", total="120.00") == (["tax mismatch"], "review")
+    assert run(total="191.00") == (["total mismatch"], "review")
+
+
+def test_large_amounts_need_review_even_if_clean():
+    assert run(lines=[{"qty": "1", "price": "10000"}], net="10000.00", tax="1900.00", total="11900.00") == ([], "review")
+
+
+def test_rounding_tolerance():
+    assert run(tax="19.01", total="119.01") == ([], "auto")
+@demo
+suppliers = {"Northwind Paper": "GB33BUKB20201555555555"}
+invoice = {"supplier": "Northwind Paper", "iban": "GB94BARC10201530093459", "number": "A-310", "date": "2027-02-11",
+           "lines": [{"qty": "40", "price": "4.25"}], "tax_rate": "0.20", "net": "170.00", "tax": "34.00", "total": "240.00"}
+issues = validate(invoice, suppliers, set(), "2027-02-20")
+print(issues, "->", route(invoice, issues))
+@edge
+- Rounding difference of one cent
+- IBAN in different notation
+- Unknown supplier
+@explain
+Arithmetic and master-data checks find errors of OCR, of the model and of the sender, without asking a model for its confidence. A changed bank account is the typical sign of invoice fraud, so it is blocked even if everything else is perfect.
+@criteria
+- All tests pass
+- You can add one check from your own business knowledge
+
+=== code | a | 4 | Multi-hop questions on a knowledge graph
+@problem
+Write a class `Graph()` with `add(subject, relation, object, source)`, `alias(name, canonical)` and `paths(start, relations)`. `paths` follows a list of relations, where `"~owns"` means following `owns` backward. It returns a list of `{"path": [entities], "sources": [...]}` sorted by path. Names are resolved case-insensitively through aliases.
+@input
+Strings.
+@constraints
+- A path must not visit an entity twice
+- If the same fact was added from several sources, keep all sources, sorted, joined with `"+"`
+- Unknown start gives an empty list
+@starter
+class Graph:
+    def __init__(self):
+        raise NotImplementedError
+
+    def alias(self, name, canonical):
+        raise NotImplementedError
+
+    def add(self, subject, relation, object, source):
+        raise NotImplementedError
+
+    def paths(self, start, relations):
+        raise NotImplementedError
+@solution
+class Graph:
+    def __init__(self):
+        self.names, self.edges = {}, {}
+
+    def alias(self, name, canonical):
+        self.names[name.lower()] = canonical
+
+    def _resolve(self, name):
+        return self.names.setdefault(name.lower(), name)
+
+    def add(self, subject, relation, object, source):
+        s, o = self._resolve(subject), self._resolve(object)
+        for a, r, b in ((s, relation, o), (o, "~" + relation, s)):
+            self.edges.setdefault((a, r), {}).setdefault(b, set()).add(source)
+
+    def paths(self, start, relations):
+        if start.lower() not in self.names:
+            return []
+        frontier = [([self._resolve(start)], [])]
+        for relation in relations:
+            frontier = [
+                (path + [target], used + ["+".join(sorted(sources))])
+                for path, used in frontier
+                for target, sources in self.edges.get((path[-1], relation), {}).items()
+                if target not in path
+            ]
+        return [{"path": p, "sources": s} for p, s in sorted(frontier)]
+@tests
+from exercise import Graph
+
+
+def build():
+    g = Graph()
+    g.alias("I.B.M.", "IBM")
+    g.add("Alpha", "supplies", "Us", "d1")
+    g.add("Holding", "owns", "Alpha", "d2")
+    g.add("Holding", "owns", "Rival", "d3")
+    g.add("Holding", "owns", "Rival", "d4")
+    g.add("IBM", "supplies", "Us", "d5")
+    return g
+
+
+def test_one_hop_backward():
+    assert [p["path"] for p in build().paths("us", ["~supplies"])] == [["Us", "Alpha"], ["Us", "IBM"]]
+
+
+def test_multi_hop_with_sources():
+    assert build().paths("Us", ["~supplies", "~owns", "owns"]) == [
+        {"path": ["Us", "Alpha", "Holding", "Rival"], "sources": ["d1", "d2", "d3+d4"]}]
+
+
+def test_aliases_are_merged():
+    g = build()
+    g.add("i.b.m.", "supplies", "Beta", "d6")
+    assert [p["path"][-1] for p in g.paths("IBM", ["supplies"])] == ["Beta", "Us"]
+
+
+def test_no_cycles_and_unknown_start():
+    g = build()
+    assert g.paths("Alpha", ["supplies", "~supplies"]) == [{"path": ["Alpha", "Us", "IBM"], "sources": ["d1", "d5"]}]
+    assert g.paths("Nobody", ["owns"]) == []
+@demo
+graph = Graph()
+graph.alias("Orion Holding Ltd", "Orion")
+graph.add("Delta Parts", "supplies", "Our Plant", "contract-12")
+graph.add("Orion Holding Ltd", "owns", "Delta Parts", "register-3")
+graph.add("Orion", "owns", "Competitor X", "news-8")
+graph.add("Blue Steel", "supplies", "Our Plant", "contract-19")
+print("Which suppliers share an owner with another company?")
+for result in graph.paths("Our Plant", ["~supplies", "~owns", "owns"]):
+    print(" -> ".join(result["path"]), "| evidence:", result["sources"])
+@edge
+- Aliases
+- Same fact from several documents
+- Cycles
+@explain
+The question needs three relations, and no single document contains the answer, which is the situation where a graph beats text search. Sources on each edge keep the answer verifiable. Alias handling is the small version of entity resolution, usually the hardest part in practice.
+@criteria
+- All tests pass
+- You can name three questions from your work that need this, or conclude that you do not need it
+
+=== predict | a | 5 | Speculative decoding arithmetic
+@problem
+Estimate for which acceptance rates drafting is worthwhile.
+@code
+def accepted(p, k):
+    return sum(p**i for i in range(1, k + 1))
+
+
+def speedup(p, k, draft_cost):
+    tokens_per_round = accepted(p, k) + 1
+    cost_per_round = 1 + k * draft_cost
+    return tokens_per_round / cost_per_round
+
+
+print("4 drafts at 70%:", round(accepted(0.7, 4), 2), "accepted on average")
+for p in (0.3, 0.6, 0.9):
+    print(f"acceptance {p:.0%}:", [round(speedup(p, k, 0.1), 2) for k in (2, 4, 8)])
+print("expensive draft model:", round(speedup(0.6, 4, 0.4), 2))
+@explain
+A draft is useful only if all earlier drafts were accepted, so the expected number of accepted tokens is a geometric sum. With low acceptance, longer drafts waste work. The draft model must be much cheaper than the large model: at 40% of its cost, there is no gain. Real values depend on hardware and batching, so measure them.
+@criteria
+- You can explain why more drafts are not always better
+- You can name the two quantities to measure first
+
+=== debug | i | 2 | The image pipeline that loses the details
+@needs numpy
+@problem
+The label on a photo is always misread. Images are represented as arrays of (height, width). The pipeline scales the whole image down to 100 pixels and swaps coordinates. Fix it so that the region keeps its full resolution.
+@code
+import numpy as np
+
+
+def downscale(image, max_side):
+    step = max(1, int(np.ceil(max(image.shape) / max_side)))
+    return image[::step, ::step]
+
+
+def prepare(image, box, max_side=100):
+    """box = (x, y, width, height) in pixels of the original image."""
+    small = downscale(image, max_side)
+    x, y, w, h = box
+    return small[x:x + w, y:y + h]
+@solution
+import numpy as np
+
+
+def downscale(image, max_side):
+    step = max(1, int(np.ceil(max(image.shape) / max_side)))
+    return image[::step, ::step]
+
+
+def prepare(image, box, max_side=100, margin=0.1):
+    """Crop first in original pixels (rows are y), then scale only if necessary."""
+    x, y, w, h = box
+    mx, my = int(w * margin), int(h * margin)
+    top, left = max(0, y - my), max(0, x - mx)
+    crop = image[top:min(image.shape[0], y + h + my), left:min(image.shape[1], x + w + mx)]
+    if crop.size == 0:
+        raise ValueError("box lies outside the image")
+    return downscale(crop, max_side)
+
+
+if __name__ == "__main__":
+    photo = np.zeros((3000, 4000), dtype=int)
+    photo[500:540, 2000:2080] = np.arange(40 * 80).reshape(40, 80) + 1
+    crop = prepare(photo, (2000, 500, 80, 40))
+    print("crop shape:", crop.shape, "| label pixels kept:", int((crop > 0).sum()), "of", 40 * 80)
+@tests
+import numpy as np
+import pytest
+from exercise import prepare
+
+
+def image():
+    photo = np.zeros((3000, 4000), dtype=int)
+    photo[500:540, 2000:2080] = 1
+    return photo
+
+
+def test_all_label_pixels_are_kept():
+    assert prepare(image(), (2000, 500, 80, 40)).sum() == 40 * 80
+
+
+def test_box_at_the_border():
+    photo = image()
+    photo[0:20, 0:20] = 5
+    assert (prepare(photo, (0, 0, 20, 20)) == 5).sum() == 400
+
+
+def test_large_regions_are_limited():
+    assert max(prepare(image(), (0, 0, 4000, 3000)).shape) <= 100
+
+
+def test_outside():
+    with pytest.raises(ValueError):
+        prepare(image(), (9000, 9000, 10, 10))
+@explain
+1. The image is scaled down before cropping, so the label loses almost all pixels. 2. The box is given in original pixels but applied to the small image. 3. Arrays are indexed by row (y) first, and the code uses x first. Cropping first with a small margin keeps the detail. The same "find, then crop, then read" pattern helps with vision-language models.
+@criteria
+- All tests pass
+- You can explain the axis order without looking it up
+
+=== implement | i | 1 | Field extraction benchmark
+@problem
+Collect 20 documents of one type (create or anonymise them). Label 6 fields each. Compare OCR or text extraction plus a text model with a vision-language model directly. Report accuracy per field, cost per document and time.
+@expect
+A table per field and method, at least five analysed errors, and a routing rule that combines both methods.
+@solution
+Include easy digital files, scans, photos and at least three complex tables. Define normalisation rules for dates and money before comparing. Run each method twice to see variation. Typical results: text extraction wins on clean digital files with lower cost and exact characters; the vision model wins on complicated layouts and photos, and sometimes invents values that look plausible. A good rule: use embedded text if available and the checks pass, otherwise the vision model, and send the document to a person if the two disagree on a critical field. Agreement between two independent methods is a better confidence signal than a model's own statement.
+@explain
+The result is a routing decision with numbers instead of a belief about the "best" model.
+@criteria
+- Per-field metrics
+- Error analysis with examples
+- Cost and time included
+- Routing rule derived from results
+
+=== scenario | a | 3 | Voice agent for appointment booking
+@problem
+A clinic chain tests a phone voice agent. Results: 91% word accuracy, but 14% of appointments have a wrong date or name; callers interrupt the long greeting; average response gap 2.8 s; 6% of calls contain an emergency. Improve the system.
+@expect
+Measures for critical entities, conversation design, latency and safety, with metrics.
+@solution
+Safety first: detect signs of emergency from the first sentence with a low threshold, connect immediately to a person or the emergency instruction, and test this path daily. Critical values: confirm date, time and name in a structured way ("Tuesday the 14th of April at 9:30, is that right?"), offer two concrete slots instead of open questions, verify names through the phone number or date of birth and spelling, and write to the calendar only after confirmation. Vocabulary hints for names of doctors and places improve recognition. Conversation: a greeting under three seconds, interruption allowed, short sentences. Latency: streaming recognition, a small fast model for dialogue steps, speech from the first sentence, and a short spoken signal while the calendar is queried; target below 1.2 s. Metrics: correct appointments instead of word accuracy, success without a person, interruptions, gap p95, and recall for emergencies. Review a sample of calls with consent and publish a simple way to reach a person.
+@explain
+The average word accuracy hid the fact that errors were concentrated where they matter most.
+@criteria
+- Emergency path first
+- Confirmation of critical values
+- Latency measures with a target
+- Outcome metrics instead of only word accuracy
+
+=== design | a | 5 | Offline assistant for field technicians
+@problem
+Technicians repair pumps in areas without a network. They need answers from 900 pages of manuals with diagrams, on rugged tablets with 8 GB of memory. Manuals change quarterly. Design the solution.
+@expect
+A split between device and cloud, model and index choice, update process, evaluation and fallbacks.
+@solution
+On the device: an index of the relevant manuals (text chunks, table data, diagram descriptions and page images), a small embedding model, keyword search for part numbers, and a 2–4B language model quantised to 4 bits that uses about 2–3 GB. Answers are short and always show the original page and diagram, because the technician must be able to verify. If the evidence is weak, the app shows the best pages without a generated answer. The index is built in the cloud, where strong vision models create diagram descriptions once, under review. Updates: signed packages per manual with version and checksum, downloaded over Wi-Fi at the base; the app shows the date of the manuals and blocks use of withdrawn safety sections. Evaluation: 150 real questions, of which a third concern diagrams, run on the real tablet, measuring retrieval recall, correct answers, time and battery for a shift. Fallback: a cloud model when a network exists, with the same interface. Feedback is stored locally and synchronised later.
+@explain
+Expensive processing happens once in the cloud, and the device only retrieves and formulates. Showing the original page compensates for the limits of the small model.
+@criteria
+- Memory calculation included
+- Original page always shown
+- Signed, versioned updates
+- Evaluation on the real device

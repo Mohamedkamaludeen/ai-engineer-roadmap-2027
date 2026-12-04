@@ -1,0 +1,132 @@
+? b 1 | Which part of an LLM application should still be tested with exact equality?
++ The function that assembles the prompt from given inputs :: It is deterministic code.
+- The summary that the model generates at temperature 0 for a fixed document :: Even then several texts can be correct, and small changes occur.
+- The tone of an answer :: It needs a rubric.
+- The creativity of slogans :: It has no exact expected value.
+= Move as much as possible into deterministic code, then evaluate the remaining model behaviour with rates.
+
+? i 1 | What is the best first step when building an evaluation for an existing assistant?
++ Read a sample of real outputs and classify the failures :: It shows which metrics matter.
+- Install an evaluation framework and switch on all metrics :: You get numbers without knowing what they mean.
+- Ask the model to rate itself :: It is an uncalibrated judge.
+- Run a public benchmark :: It does not represent your task.
+= Metrics should be derived from failures that matter to users.
+
+? b 2 | What is a golden dataset?
++ A curated, versioned set of inputs with trusted expected results or criteria :: It is the reference for comparisons.
+- The largest available collection of production logs with all inputs and outputs :: Raw logs have no trusted labels.
+- The data used to train the model :: This would be contamination.
+- A list of the model's best answers :: It shows strengths and not expected behaviour.
+= Maintain it like code, with review, history and an owner.
+
+? i 2 | Two annotators agree on 90% of labels, but 88% of all cases are "good". What does kappa tell you that raw agreement does not?
++ How much agreement exceeds what chance would give :: With such skewed labels, high raw agreement can be mostly chance.
+- Which of the two annotators is more often right :: It is symmetric and needs no truth.
+- The accuracy of the model :: It concerns the annotators only.
+- The number of annotators needed :: This is a different calculation.
+= Low kappa usually means an unclear guideline, so fix it before labelling more.
+
+? a 2 | Your evaluation set consists of 200 cases from launch month. A year later scores are stable, but complaints rise. What is the most likely reason?
++ Real usage has changed and the set no longer represents it :: New topics, languages or products are missing.
+- The judge model has been updated and is now more generous than in the launch month :: It is worth checking, but then the old cases would rise, not stay stable.
+- The model has forgotten the cases :: A fixed model does not forget.
+- 200 cases are always too many :: The number is not the problem.
+= Add sampled production cases regularly and keep the old ones as a regression set with its own score.
+
+? b 3 | An extraction feature returns "€1,200.00" and the expected value is 1200. Which metric is appropriate?
++ Numeric comparison after normalisation, with a tolerance :: It measures the value and not the notation.
+- Exact string match, because the format of amounts must always be identical :: It marks a correct value as wrong; test the format separately if it matters.
+- BLEU :: It is designed for translation texts.
+- Length comparison :: It says nothing about the value.
+= Normalise only what is irrelevant to the product. If the format matters, test it separately.
+
+? i 3 | Context recall is low, and faithfulness is high. What should you improve?
++ Retrieval, because needed evidence is missing from the context :: The answer uses what it gets correctly.
+- The instruction to use only the sources, because the model adds its own knowledge :: High faithfulness shows that it is followed.
+- The temperature :: It does not bring missing evidence.
+- The user interface :: It does not change the context.
+= Read metrics in combinations. Each combination points to a stage.
+
+? i 3 | What does faithfulness measure in a RAG system?
++ The share of claims in the answer that the provided context supports :: It compares the answer with the context.
+- Whether the statements in the answer are true according to experts in the field :: The context itself may be wrong.
+- Whether the user was satisfied :: This needs other signals.
+- How fast the answer was generated :: It is latency.
+= Correctness needs a reference answer; faithfulness needs only the context.
+
+? a 3 | An answer "I could not find this in the documents" is given for an answerable question. Which metric reveals this problem while faithfulness is perfect?
++ Abstention accuracy or answer correctness on answerable questions :: The answer makes no unsupported claim, yet it fails the user.
+- Context precision, because it measures if the retrieved passages were relevant to the question :: It looks at the retrieved passages and not at the refusal.
+- Toxicity :: It is unrelated.
+- Token count :: A short answer may be right or wrong.
+= Report both sides: wrong abstention and missing abstention.
+
+? b 4 | What is position bias in an LLM judge?
++ A tendency to prefer an answer because of its place in the comparison :: The first or second answer is favoured.
+- A preference for answers about geography :: The term has nothing to do with places.
+- A preference for answers that mention their most important point first :: That would be a style preference, not the effect of order.
+- The position of the judge in the organisation :: It is a model.
+= Evaluate both orders and accept only consistent verdicts.
+
+? i 4 | A judge agrees with people in 92% of cases. 90% of the outputs are good. The judge finds only 30% of the bad outputs. What follows?
++ The judge is unsuitable for detecting failures despite high agreement :: Overall agreement is dominated by good cases.
+- The judge is good enough, because two people also rarely agree in more than 92% of cases :: 92% hides the weakness on the few bad cases.
+- The people should adapt to the judge :: The human labels are the reference.
+- The sample contained too many bad outputs :: There were few.
+= Report the rate separately for good and bad outputs, as you would for any classifier.
+
+? a 4 | Model X is judged by model X and wins against model Y. Before trusting the result you should:
++ Check for self-preference by using another judge and a human-labelled sample :: Judges can favour text similar to their own.
+- Publish the result, because the model knows itself best :: This is the risk.
+- Repeat the comparison with more cases, because a larger sample removes the bias of the judge :: More cases reduce noise and not bias.
+- Remove Y's best answers :: This falsifies the comparison.
+= Judge identity, order, length and style are confounders that you control like in any experiment.
+
+? b 5 | Why should release thresholds be defined before the evaluation run?
++ To prevent adjusting the criterion to the result :: Afterwards, every result can be justified.
+- Because evaluation tools need the value as an input before they can start the run :: It is a question of method.
+- To make the run faster :: Speed is unaffected.
+- To reduce the number of cases :: It does not depend on them.
+= Write down exceptions and who may approve them.
+
+? i 5 | A test case passes in 7 of 10 runs. What should the CI do with it?
++ Run it several times, compare the rate with a threshold and investigate the instability :: The instability is information about the product.
+- Delete it as flaky :: You would hide a 30% failure rate.
+- Repeat it until it passes, and store the number of attempts in the log for later analysis :: It guarantees a green result and means nothing.
+- Count it as passed :: Users experience the failures.
+= In AI testing, "flaky" often means that the feature itself is unreliable.
+
+? a 5 | A new prompt improves the average from 81% to 84% on 300 cases. In the slice "refund disputes" (n = 25) it falls from 92% to 72%. What do you do?
++ Investigate this slice before release, because the risk is high even though the sample is small :: 5 more failures of 25 in a sensitive area deserve a closer look.
+- Release, because the average counts :: Averages hide harm for a group.
+- Ignore it, because 25 cases are too few for any statement, and the overall improvement is based on 300 :: The evidence is weak, but the cost of an error is high.
+- Remove the slice from the set :: It removes the warning.
+= Collect more cases for the slice, read the failures and decide by risk.
+
+? i 5 | Why is a high score on a well-known public benchmark weak evidence for your product?
++ The tasks may differ from yours and may have been in the training data :: Relevance and contamination are both in question.
+- Public benchmarks are always wrong :: They are useful for orientation.
+- Benchmarks measure only speed :: Most measure task performance.
+- Scores of different models on the same benchmark cannot be compared with each other :: They can, with care.
+= Use public results for a shortlist and your own set for the decision.
+
+? b 6 | What is the purpose of sampling production traffic for evaluation?
++ To see how the system performs on real, current inputs :: Offline sets age and are incomplete.
+- To replace the offline evaluation as soon as enough traffic is available :: Both are needed.
+- To train the model automatically without review :: This would be risky.
+- To increase the number of requests :: Sampling does not create traffic.
+= Follow privacy rules, choose samples deliberately, and turn failures into test cases.
+
+? i 6 | A feedback button shows 96% thumbs up from 1.5% of users. What can you conclude?
++ Very little about overall quality, because the voters are few and self-selected :: Silent users may have failed or left.
+- About 96% of all answers are correct, with a small uncertainty because of the sample size :: Approval is not correctness, and the sample is not random.
+- The feature needs no more evaluation :: It is the weakest reason to stop.
+- The remaining 98.5% were unhappy :: Their opinion is unknown.
+= Combine it with behaviour such as repeated questions, edits, escalations and reviewed samples.
+
+? a 6 | Nightly evaluation costs 400 per run because a large judge scores 5,000 outputs. Which change reduces the cost with the least loss of information?
++ Cache unchanged outputs, use code checks first, and judge a stratified sample :: Only uncertain or changed cases need the expensive judge.
+- Switch off the evaluation :: You lose all information.
+- Judge only the cases that passed yesterday :: It misses new failures.
+- Replace the judge with the smallest available model, because the trend over time is all that matters :: Without calibration the judgement may become useless.
+= Design the evaluation as a funnel: cheap and exact checks first, people last.

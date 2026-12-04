@@ -1,0 +1,91 @@
+@id 20
+@slug portfolio-capstone
+@title Portfolio and Capstone
+@short Portfolio & Capstone
+@stage production-ai-engineer
+@badge portfolio-builder
+@summary Turn fifteen progressively harder projects into public proof of ability: clean repositories, honest evaluations, architecture documents and a final production-style system you can defend line by line.
+@milestone Your portfolio contains at least three substantial projects and a deployed capstone, each with evaluation results and decisions you can explain.
+@objectives
+- Plan projects that show different skills instead of repeating one application
+- Apply engineering standards to each project: structure, tests, documentation and reproducibility
+- Publish evaluation results including failures and limits
+- Design, build, deploy and operate the capstone with security, monitoring and cost control
+- Present each project to a user, an engineer and an interviewer
+@prereq
+- Each project lists its own prerequisites; work on them alongside the modules, not at the end
+- For the capstone: Modules 08, 09, 11, 13, 14, 15, 16 and 18
+@reuse
+- Product thinking, code review, CI/CD, documentation and operations are your advantage over many applicants
+- Reuse your own components between projects, as you would in a professional team
+@extend
+- A demo shows that something can work; an evaluation shows how often it works
+- Document data sources, licences and risks in the same way as the API
+@exercises
+- Choose your three flagship projects and write the one-sentence claim that each should prove
+- Create a repository template with tests, CI, evaluation folder and README structure
+- Publish one evaluation report that contains at least three failures
+- Hold a 20-minute demo of the capstone for one engineer and one non-engineer
+- Build Project 15 (Complete AI Engineer Capstone)
+
+## Portfolio strategy
+> Three excellent projects with evidence beat fifteen demos.
+### Selecting and scoping projects | C
+Claim-driven project choice; Covering different skills; Real users or realistic problems; Minimum valuable version; Scope limits; Data with clear rights; Time boxes instead of deadlines; Flagship vs small projects; When to stop; Avoiding tutorial copies
+v explain | What is a portfolio claim? :: One sentence that the project should prove, for example "I can build a permission-aware RAG system and measure where it fails". It decides scope and content of the README.
+v do | Write claims for three flagship projects and check that they prove different abilities. :: The claims cover, for example, classical ML in production, trustworthy RAG, and a safe agent or an operated cloud system.
+### Professional repositories | C
+Repository structure; README with problem, result and quick start; Reproducible environment; Tests and CI; Sample data and licences; Configuration without secrets; Architecture diagram; Decision records; Evaluation folder; Change log; Issues as visible planning; Demo video or screenshots; Accessibility of the demo
+v explain | What should a reader understand in the first 30 seconds of your README? :: What problem it solves, for whom, the main result with a number, and how to try it.
+v do | Let another person clone your repository and run it without help. :: They succeed in under 10 minutes, and each question they ask becomes an improvement.
+
+## Foundation projects
+> These establish engineering quality on problems with exact answers.
+### Python and data projects | C
+Python automation application (Project 01); Data analysis application (Project 02); Exact expected outputs; Data validation; Unit tests; Command-line design; Reproducible analysis; Communicating findings
+v explain | Why start the portfolio with a deterministic project? :: It shows clean Python, tests and data handling without hiding weaknesses behind a model.
+v do | Compare the output of Project 01 with the provided expected files. :: The files are identical, and your own additional edge case is tested.
+### Classical ML and deep learning projects | C
+Classical ML prediction service (Project 03); Customer churn with business decision (Project 04); Deep learning application (Project 05); Baselines; Leakage checks; Model card; API with validation; Error analysis; Experiment log
+v explain | What turns a churn model into a decision system? :: A cost-based threshold, limited contact capacity, an action for the selected customers, and a test that measures the effect of the action.
+v do | Show that your model beats the baseline on a time-based test set with an interval. :: The report contains both values, the interval and the segment with the worst performance.
+
+## Language projects
+> From classical text models to grounded generation.
+### NLP and transformer projects | C
+NLP application (Project 06); Transformer-based application (Project 07); Baseline comparison; Latency measurement; LLM-powered application as a component; Structured output; Content safety; Cost record
+v explain | Which comparison makes a transformer project credible? :: The same data split for a simple baseline, the fine-tuned model and, if useful, a prompted LLM, with quality, latency and cost.
+v do | Publish the table of your comparison with a recommendation. :: The recommendation may be the simple model if the numbers support it.
+### RAG and evaluation projects | C
+Document-based RAG application (Project 08); Evaluation framework (Project 09); Labelled questions; Retrieval and answer metrics; Verified citations; Abstention; Failure taxonomy; Regression gate
+v explain | Why is the evaluation system its own project? :: It is reusable for all later systems and demonstrates the rarest skill among applicants: proving quality.
+v do | Improve your RAG system by one measured step and document it. :: Before and after values on the same set, with one example that became better and one that became worse.
+
+## Agent and model projects
+> Show control, not only capability.
+### Agents and multi-agent workflow | C
+AI agent application (Project 10); Multi-agent workflow (Project 11); Typed tools; Limits and approvals; Attack tests; Trajectory evaluation; Comparison with a simpler design; Replay of runs
+v explain | Which evidence convinces an engineer that your agent is safe enough? :: Permission checks in code, a list of attacks with results, limits that were triggered in tests, and complete audit logs.
+v do | Show a run in which the agent was stopped by a limit or an approval. :: The trace shows reason, state and possible next step.
+### Fine-tuning experiment | I
+Fine-tuning experiment (Project 12); Hypothesis and criteria; Dataset card; Baselines; Results with intervals; Regression and safety checks; Cost; Decision including a negative result
+v explain | Why is a negative fine-tuning result valuable in a portfolio? :: It shows scientific honesty and decision skill, if the baseline, data and evaluation were sound.
+v do | Write the conclusion of your experiment in five sentences. :: It contains the hypothesis, result, uncertainty, decision and condition for repeating it.
+
+## Production projects
+> This is where senior software experience becomes visible.
+### Production API and cloud application | C
+Production AI API (Project 13); Cloud-deployed AI application (Project 14); Authentication and rate limits; Streaming and queues; Observability; Load test; Infrastructure as code; Identity without keys; Budget alerts; Recovery test
+v explain | Which three numbers belong in the README of a production project? :: For example p95 latency at a stated load, cost per request, and quality on the evaluation set.
+v do | Perform a load test and publish the limit and the bottleneck. :: The report names the load at which p95 rises and the component that causes it.
+
+## The capstone
+> One system that brings everything together and that you operate for at least four weeks.
+### Building the capstone | C
+Final end-to-end AI Engineer capstone (Project 15); Requirements and non-goals; Architecture document; Data processing; Embeddings, RAG and vector database; Agent or tool use within limits; API and database integration; Authentication and authorisation; Security tests; Docker and CI/CD; Cloud deployment; Monitoring and logging; Cost and latency awareness; Acceptance tests; Milestones
+v explain | Why should the capstone have written non-goals? :: They protect time and quality, and they show in an interview that you can decide what not to build.
+v do | Pass all acceptance tests from the project folder in the deployed environment. :: A table shows test, date, result and link to evidence.
+### Operating and presenting | C
+Running the system for real users; Weekly quality review; Incident log; Changing a model or index safely; Final evaluation report; Architecture defence; Demo script with backup; Public article or video; Reflection on the whole journey; Maintenance or shutdown plan
+v explain | What do you learn from four weeks of operation that a demo cannot show? :: Real questions, changing data, costs, provider problems, user behaviour and whether your monitoring notices problems before people do.
+v do | Defend your architecture for 30 minutes against an experienced engineer. :: You answer at least eight critical questions and write down the points that you would change.

@@ -1,0 +1,65 @@
+Q b 2 | Explain Python's variable model. Is Python pass-by-value or pass-by-reference?
+S Names are bound to objects. Arguments are passed by object reference: the callee gets a new name for the same object.
+D Assignment never copies an object; it binds a name. When you call a function, each parameter becomes a local name for the object the caller passed. Mutating that object is visible to the caller, while rebinding the parameter is not. This is often called "call by sharing", and it behaves like passing object references in Java.
+F What changes for immutable arguments? | How do you protect a caller's list from modification? | What does `x += 1` do to the caller's variable?
+R A preprocessing function appends a padding token to a token list, and the training set is found to grow on every epoch. Explain the bug and two ways to fix it.
+
+Q b 4 | When would you choose a tuple over a list, and a set over a list?
+S Tuple for fixed-shape records and hashable keys. Set for uniqueness and fast membership tests.
+D A tuple communicates "this structure does not change" and can be a dictionary key when its elements are hashable. A set gives average O(1) membership against O(n) for a list, and expresses union, intersection and difference directly. The costs are no ordering and the need for hashable elements.
+F How is average O(1) membership achieved? | What happens if an element's hash changes after insertion? | What would you use if you need uniqueness and order?
+R A script filters 5 million rows with `if row_id in blocked_ids`, where blocked_ids is a list of 200,000 values. It has been running for hours. What do you change?
+
+Q i 6 | What is a closure, and where do AI codebases use them?
+S A function that keeps access to variables from the scope where it was defined.
+D The inner function holds references to the enclosing variables, not copies of their values. Closures implement decorators, configured callbacks, learning-rate schedules and tool functions bound to a user's context. Late binding in loops is the classic trap: closures created in a loop all see the final value unless it is bound as a default argument or through functools.partial.
+F How does `nonlocal` change the behaviour? | When would you use a class instead? | How does functools.partial compare?
+R You register five tools in a loop and every tool calls the last API endpoint. Diagnose the problem.
+
+Q i 6 | Walk me through writing a decorator that measures latency and supports both sync and async functions.
+S Return a wrapper chosen by checking whether the target is a coroutine function, use functools.wraps, and record time in a finally block.
+D A decorator receives a function and returns a replacement. For async targets the wrapper itself must be `async def` and must await the call; otherwise you measure only the creation of the coroutine, which takes microseconds. Recording in `finally` captures failed calls as well. Use `time.perf_counter()` because it is monotonic and high resolution.
+F How would you add a parameter such as the metric name? | Why is `time.time()` a poor choice? | What breaks if you leave out functools.wraps in FastAPI?
+R A dashboard shows model calls completing in 0.02 ms while users wait 4 seconds. What is wrong with the timing decorator?
+
+Q i 8 | Explain generators and when you would not use one.
+S Functions that yield values lazily and suspend their state. Avoid them when you need random access, length or several passes.
+D A generator produces items on demand, so memory stays constant whatever the dataset size, and stages compose into a pipeline. Avoid one when the data is small and reused, when you need to shuffle or index, or when deferred errors would be confusing: a bug inside a generator surfaces where it is consumed, not where it was created.
+F How does `yield from` help? | How would you batch a generator? | How do you shuffle data that does not fit in memory?
+R You must clean a 60 GB JSON Lines file on a laptop with 16 GB of memory. Describe the pipeline and how you would report progress and rejected rows.
+
+Q i 11 | Explain the GIL and its practical effect on AI workloads.
+S In standard CPython one thread executes bytecode at a time, so threads do not speed up pure-Python CPU work.
+D Threads still help with I/O because the lock is released while waiting, and native libraries such as NumPy and PyTorch release it during heavy kernels. CPU-bound Python, such as custom tokenisation or parsing, needs processes or vectorised code. That is why data loaders use worker processes. Free-threaded builds remove the lock, with some single-thread cost and dependence on extension support, so check the libraries you need before relying on them.
+F Why do data loader workers use processes? | What is the cost of moving data between processes? | How would you prove that the GIL is your bottleneck?
+R GPU utilisation is at 30% while one CPU core is at 100%. What do you suspect, and what do you try first?
+
+Q i 11 | How does asyncio concurrency differ from a thread pool in a Java service?
+S One thread runs many coroutines that switch only at await points, so it is cooperative rather than pre-emptive.
+D Because switching happens only at `await`, shared state is easier to reason about and thousands of idle connections are cheap. The cost is that any blocking call freezes everything. Java's platform threads are pre-emptive, so one blocked thread does not stop the others. Java virtual threads resemble coroutines in cost while keeping blocking-style code.
+F How do you limit concurrency? | What happens to other tasks when one fails inside gather, compared with TaskGroup? | How do you cancel a call when the client disconnects?
+R An async gateway in front of a model provider has rising p99 latency at low CPU. List the checks you would make, in order.
+
+Q i 10 | How do you test code that calls an external model API?
+S Separate pure logic from I/O, inject the client, use a fake in unit tests and keep a small set of live contract tests.
+D Most behaviour, such as prompt building, parsing, retries and fallback, can be tested deterministically with a fake client returning scripted responses, including malformed output, timeouts and rate limits. A few live tests, run on a schedule, detect provider changes. Quality of the generated text is a separate concern handled with evaluation datasets, not unit assertions.
+F Where would you patch if the client is imported by name? | What would you record from live calls? | How do you test streaming?
+R The provider starts wrapping JSON in Markdown code fences and production breaks. Which test should have caught it, and which test do you add now?
+
+Q a 7 | Compare dataclasses, Pydantic models, TypedDict and plain dictionaries for passing structured data.
+S Dataclass for trusted internal data, Pydantic at trust boundaries, TypedDict for typing existing dicts, plain dict for short-lived dynamic data.
+D Dataclasses are standard library, light, and do not validate. Pydantic validates and coerces, serialises and produces JSON Schema, which makes it natural for API bodies and structured LLM output, at some runtime cost. TypedDict only informs the type checker. Validating once at the edge and passing typed objects inward keeps the core simple and fast.
+F When is Pydantic's coercion dangerous? | How do frozen dataclasses help caching? | How would you version these schemas?
+R An LLM returns {"amount": "1,200"} for a float field. Where should this be handled, and what should happen if it cannot be parsed?
+
+Q a 12 | A Python service's memory grows until it is killed. How do you investigate?
+S Confirm the growth pattern, compare tracemalloc snapshots, look for unbounded caches, globals and references held by closures or tasks.
+D First separate a leak from fragmentation or a legitimately large cache by plotting resident memory against traffic. Then compare tracemalloc snapshots by allocation site. Typical causes are module-level dictionaries used as caches, lru_cache on methods (which keeps instances alive), background tasks that are never finished, logging handlers holding records, and native memory such as tensors still referenced. Reference cycles are collected eventually, so they rarely explain steady growth on their own.
+F Why can memory stay high after objects are freed? | How does lru_cache on an instance method leak? | What if tracemalloc shows nothing?
+R Memory grows by 2 MB per request only on an endpoint that uploads PDFs. Outline your first hour.
+
+Q a 13 | Design the Python project structure for a small AI service you expect to maintain for years.
+S A src-layout package with domain logic separate from adapters, typed settings, tests by layer, locked dependencies and automated checks.
+D Keep pure functions (prompt assembly, chunking, scoring) free of framework imports. Put providers, storage and HTTP in adapters behind small protocols, so a model or database can be swapped and faked. Load configuration once into a typed settings object. Use pyproject.toml with a lock file, a formatter, a linter, a type checker and pytest in CI. Version prompts and evaluation datasets beside the code because they change behaviour as much as code does.
+F Where would notebooks live? | How do you stop circular imports? | What would you deliberately not abstract yet?
+R You inherit a 2,000-line notebook in production. Describe the first three refactoring steps and how you keep behaviour unchanged.

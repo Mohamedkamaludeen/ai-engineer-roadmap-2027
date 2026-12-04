@@ -1,0 +1,15 @@
+EXPENSE REPORT
+Valid records:       3
+Invalid records:     1
+Total:               1320.00
+Average transaction: 440.00
+Highest category:    software
+
+Monthly spending
+  2027-04       20.01
+  2027-05     1299.99
+
+Category breakdown
+  software           1299.99   98.5%
+  dining               10.01    0.8%
+  transport            10.01    0.8%

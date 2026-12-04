@@ -1,0 +1,125 @@
+? b 1 | Which training stage mainly teaches a model to follow requests instead of merely continuing text?
++ Instruction tuning :: The model learns from pairs of instructions and good responses.
+- Pretraining :: It teaches language and knowledge by predicting the next token.
+- Quantisation :: It compresses a trained model.
+- Tokenisation :: It converts text to ids and teaches no behaviour.
+= Preference training then refines which of several possible answers people prefer.
+
+? i 1 | Why are output tokens usually slower and more expensive than input tokens?
++ Output is generated one token at a time, while the prompt is processed in parallel :: Each output token needs its own forward pass.
+- Output tokens pass through additional safety layers that input tokens do not need to go through :: Moderation may exist but is not the reason for the sequential cost.
+- Input tokens are not processed by the model :: All are processed in prefill.
+- Output requires retraining the model :: No weights change in inference.
+= Limiting output length is often the strongest latency lever.
+
+? a 1 | What does a reasoning model's hidden thinking usually mean for your application?
++ Extra tokens that add latency and cost and count towards output limits :: The model spends tokens before the visible answer.
+- Free computation that does not affect billing :: Providers normally bill these tokens.
+- A guarantee that the final answer is correct :: It improves many tasks and guarantees none.
+- A complete and faithful record of why the answer was produced, which can be used as an audit log :: Visible reasoning may not reflect the true cause.
+= Use reasoning where the task needs multiple steps, control its budget and test whether it actually helps.
+
+? b 2 | What does raising the temperature do?
++ Flattens the token distribution so that less likely tokens are chosen more often :: Logits are divided by the temperature before softmax.
+- Makes the model generate faster :: Speed is unchanged.
+- Increases the context window :: The window is an architectural limit.
+- Makes the model use more of its knowledge, so that answers are longer and contain more correct details :: Randomness adds variety, not knowledge.
+= It changes variety, not knowledge. For factual or structured tasks keep it low.
+
+? i 2 | Token probabilities are 0.6, 0.25, 0.1 and 0.05. Which tokens can be sampled with top_p = 0.9?
++ The first three :: 0.6 + 0.25 = 0.85 is below 0.9, so the third is added to reach 0.95.
+- Only the first :: Its probability of 0.6 does not reach 0.9.
+- The first two :: They sum to 0.85, which is less than 0.9.
+- All four :: The smallest sufficient set has three tokens.
+= Nucleus sampling adapts to the shape: few candidates when the model is sure and many when it is not.
+
+? a 2 | A team sets temperature to 0 and writes tests that compare the complete output text. The tests fail occasionally. Why?
++ Determinism is not guaranteed, because batching, floating-point order and model updates change results :: Small numerical differences can change one token and everything after it.
+- Temperature 0 chooses random tokens :: It chooses the most likely token.
+- The tokeniser splits the same text differently between requests, so the model receives different inputs :: It is fixed for a model version.
+- Temperature 0 is the same as 1 in all APIs :: It is not.
+= Assert on properties: schema, required facts, forbidden content and rubric scores. Use exact equality only for values that your own code computes.
+
+? i 2 | A chat application fails with context-length errors after long conversations. Which approach is best?
++ Reserve output space, keep recent turns, and summarise older ones into a compact state :: It bounds tokens and keeps important facts.
+- Always send the whole history, and switch to a model with a larger window as soon as an error occurs :: It postpones the problem and raises cost with every turn.
+- Remove the system prompt to make room :: This removes rules and identity.
+- Delete random messages until it fits :: It breaks references and tool-call pairs.
+= Store the full history in a database and construct a context for each request. They are different things.
+
+? b 3 | You switch to a better embedding model but keep the stored vectors. What happens?
++ Search results become meaningless until all documents are re-embedded :: The two models define unrelated vector spaces.
+- Results improve at once for new queries, and old documents adapt the next time they are read :: Queries and documents must share one space; stored vectors never adapt.
+- Only documents longer than 512 tokens are affected :: All are affected.
+- The database converts the vectors automatically :: No such conversion exists.
+= Version the embedding model with the index and plan a re-embedding job with a switch-over.
+
+? i 3 | Semantic search for error code "E-4412" returns articles about other codes. Why?
++ Embeddings capture general meaning and often fail to separate similar-looking identifiers :: An exact keyword index handles these queries.
+- The vectors were stored with too many dimensions :: Fewer dimensions would not help.
+- Cosine similarity cannot be used for text :: It is the usual measure.
+- The similarity threshold is too low, so the index returns articles that share only the letter "E" :: A higher threshold would return nothing useful, since the vectors cannot separate the codes.
+= This is a main reason for hybrid search in Module 09.
+
+? b 4 | What is the best description of a hallucination?
++ Fluent content that is not supported by facts or by the provided source :: The form is convincing and the content is wrong.
+- A response that is too long :: Length is not the issue.
+- A refusal to answer a question although the model has the necessary knowledge :: A refusal may be right or wrong, but it states nothing false.
+- A network error from the API :: This is an infrastructure fault.
+= Distinguish contradicting the given source from adding unsupported claims, because the mitigations differ.
+
+? i 4 | Which measures reduce the harm of hallucinations in a support assistant? (Select all that apply)
++ Provide relevant source text and require citations that code verifies :: It ties claims to evidence that can be checked.
++ Allow and test the answer "I could not find this" :: Without this option the model is pushed to guess.
+- Ask the model to be very confident :: Tone does not improve truth.
+- Increase max output tokens :: A longer answer offers more room for unsupported claims.
+= No single measure removes the problem. Combine grounding, abstention, verification and a path to a human.
+
+? a 4 | A user writes "I think the limit is 50 MB, right?" and the model agrees, although the document says 20 MB. Which weakness is this?
++ Sycophancy: the tendency to agree with the user's claim :: Preference training can reward agreeable answers.
+- A tokenisation error :: The number was read correctly.
+- Context overflow: the document was no longer visible to the model :: The exchange is short, and the document was provided.
+- Quantisation loss :: It does not explain agreement with the user.
+= Add evaluation cases in which the user is confidently wrong, and instruct the model to correct with reference to the source.
+
+? b 5 | Which question should come first when choosing a model?
++ What quality, latency, cost and data constraints does the task have? :: Requirements make the comparison meaningful.
+- Which model is trending this week? :: Popularity says nothing about your task.
+- Which model has the most parameters? :: Size does not guarantee suitability.
+- Which model has the longest context window and the best result on public leaderboards? :: This matters only if the task needs it.
+= Write requirements, build a small evaluation set, then compare two or three candidates.
+
+? i 5 | Roughly how much memory do the weights of a 70-billion-parameter model need at 4 bits per parameter?
++ 35 GB :: 70 billion × 0.5 bytes.
+- 70 GB :: This is the 8-bit size.
+- 140 GB :: This is the 16-bit size.
+- 17.5 GB :: This would need 2 bits per parameter.
+= Add the KV cache, runtime overhead and some headroom before choosing the hardware.
+
+? a 5 | When does self-hosting an open model usually make financial sense?
++ With high, steady volume that keeps GPUs busy, plus a team that can operate them :: Idle GPUs cost as much as busy ones.
+- Whenever open weights reach the quality of commercial models, because then only electricity costs remain :: Hardware and people are the main costs.
+- For a prototype with ten users :: An API is far cheaper at low volume.
+- Only when the model is larger than 100 billion parameters :: Small models are often the best candidates.
+= Privacy, latency control or customisation can justify it even without savings. Calculate utilisation honestly.
+
+? i 5 | Average latency is 1.2 s and p95 is 9 s. Which investigation is the most promising?
++ Compare slow and normal requests by input length, output length, retries and queue time :: The tail usually has a distinct cause.
+- Report the average to stakeholders, since it meets the target, and watch whether the p95 value improves by itself :: One user in twenty waits 9 seconds.
+- Increase the temperature :: It does not influence latency.
+- Switch the programming language :: The time is spent in the model call.
+= Trace each phase separately: queue, prefill, decode, tools and retries.
+
+? a 5 | Model A costs 0.002 per call with 60% task success, and model B costs 0.003 with 95%. Failures are retried once, and after that a person handles the task for 1.00. Which is cheaper per task?
++ B :: A: 0.002 × 1.4 + 0.16 × 1.00 ≈ 0.163. B: 0.003 × 1.05 + 0.0025 ≈ 0.0057.
+- A, because each call is cheaper :: The cost of human handling dominates.
+- They are equal :: The results differ by more than a factor of twenty.
+- It cannot be computed :: All necessary values are given.
+= Include the cost of failure. For most business tasks it is larger than the price of tokens.
+
+? i 5 | What does "open weights" guarantee?
++ That you can obtain and run the parameters under the licence's conditions :: The licence may still limit use.
+- That the training data is public :: It frequently is not.
+- That you may use, change and sell the model in any commercial product without conditions :: Some licences restrict it.
+- That the model is free of bias :: Openness does not ensure this.
+= Let someone responsible read the licence before a model reaches production.

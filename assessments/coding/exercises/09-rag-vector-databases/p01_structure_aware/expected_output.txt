@@ -1,0 +1,4 @@
+0-0 Refunds | Physical goods can be returned within 30 days of delivery.
+1-0 Refunds > Digital goods | Downloads are refundable only if the file is defective.
+1-1 Refunds > Digital goods | Contact support with the order number and a screenshot.
+2-0 Shipping | Orders ship within two working days.

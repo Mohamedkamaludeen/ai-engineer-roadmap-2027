@@ -1,0 +1,125 @@
+? b 1 | Which set of three flagship projects demonstrates the widest ability?
++ A churn decision service, a permission-aware RAG system with evaluation, and a deployed agent with approvals :: They show ML, retrieval quality and safe automation.
+- Three chatbots with different colours :: They repeat one skill.
+- Three analyses of the same dataset: a notebook, a dashboard and a report with more and more detailed charts :: They repeat one skill and show no system.
+- Three copied tutorials :: They show no decisions of your own.
+= Each project should prove a different claim.
+
+? i 1 | You have built a working demo in two days. What should you add first to make it portfolio quality?
++ An evaluation on defined cases with results and failures :: It proves how well it works.
+- Support for more file types and languages, so that more people can use it :: It increases unproven behaviour.
+- A longer list of technologies :: It is not evidence.
+- An animated logo :: It is decoration.
+= After that, add a quick start, tests and a decision record.
+
+? b 1 | What is the best beginning of a project README?
++ The problem, the user, the main result with a number and how to try it :: Readers decide quickly whether to continue.
+- The installation of Python in detail :: It belongs further down.
+- A complete list of the technologies, so that recruiters find the right keywords at once :: It does not explain the purpose.
+- The author's life story :: It is not about the project.
+= Put the architecture diagram close to the top as well.
+
+? i 1 | A dataset that you want to use has no licence information. What do you do?
++ Use another dataset or clarify the rights before publishing :: Missing information is not permission.
+- Use it and name the website as the source, because citation is enough for a private project :: Attribution does not replace permission.
+- Rename the files :: It does not change the rights.
+- Publish only the model :: It is derived from the data and may be affected too.
+= State source, licence and changes in the data card.
+
+? b 2 | Project 01 provides exact expected outputs. Your total differs by 0.01. What is a likely cause?
++ Rounding or floating-point arithmetic with money :: Use Decimal and round at the defined point.
+- The test files are certainly wrong :: Check your arithmetic first.
+- Python cannot add :: Binary floating point needs care.
+- The CSV file was read with the wrong encoding :: Encoding affects text and not the second decimal of a sum.
+= Define where rounding happens, per line or at the end, and test it.
+
+? i 2 | Your exploratory analysis contains 35 charts. How do you improve it?
++ Select the few that support the main findings and move the rest to an appendix :: Readers need conclusions.
+- Group them into chapters and add a table of contents, so that readers find each chart :: It organises the overload without a message.
+- Remove all text :: Charts need interpretation.
+- Use 3D charts :: They make reading harder.
+= Write the findings first, and then choose the chart that proves each one.
+
+? a 2 | In the churn project, 500 customers can be called each month. Which metric fits best?
++ Share of real churners among the 500 highest-ranked customers and the value retained by calls :: It matches the capacity and the goal.
+- Accuracy on all customers, because it shows how reliable the model is across the whole customer base :: It is dominated by non-churners.
+- Training loss :: It says nothing about the decision.
+- Number of features :: It is not a result.
+= Add a control group that is not called, because only it shows the effect of calling.
+
+? i 2 | The image classifier reaches 99% on validation, and a friend's photos give 60%. What should the report say?
++ Both values, the differences in the data, and the next step to test under realistic conditions :: It is honest and useful.
+- The 99%, because validation data was selected carefully and private photos do not follow the same rules :: It hides the failure in use.
+- That the friend's photos are wrong :: They are the real use.
+- Nothing about data :: Data explains the gap.
+= Distribution shift found by yourself is a strong interview story.
+
+? b 3 | Your fine-tuned transformer is 0.5 points better than TF-IDF and 200 times slower. What is a good recommendation?
++ Use the simple model unless the 0.5 points have proven value :: It weighs benefit and cost.
+- Use the transformer, because hardware becomes cheaper and the gap in quality will grow with more data :: It is speculation and ignores the measured result.
+- Delete the baseline from the report :: It removes the most important information.
+- Use both for every request :: It combines the cost without a reason.
+= Interviewers remember candidates who recommend the simpler solution with evidence.
+
+? i 3 | For the RAG project, you create test questions only with an LLM from your own chunks. Which weakness should you state?
++ The questions are probably easier and worded more similarly than real ones :: The measured quality is optimistic.
+- LLM questions cannot have answers :: They can.
+- The set contains too many languages :: It is not implied.
+- Automatic questions cannot be used for recall, because the right passage is unknown :: It is known, since each question was made from a chunk.
+= Add at least 20 to 30 questions from real people and report both sets.
+
+? a 3 | Your evaluation shows 88% correct answers. In the 12% wrong ones, the system sounds confident. What should be your next project step?
++ Work on abstention and citation checks so that wrong answers become visible or are withheld :: The harm comes from undetected errors.
+- Use a larger model, because confident language usually shows that the model has reached its limits :: It may reduce errors but leaves the remaining ones undetected.
+- Remove the wrong cases from the set :: It falsifies the result.
+- Publish 88% and stop :: The main risk remains.
+= Report three numbers: correct, wrong and abstained.
+
+? b 4 | What makes an agent project more convincing than a video of one successful run?
++ Success rate over repeated runs, limits, and tests with attacks :: They show reliability and control.
+- A longer video :: It is still one run.
+- More agents with different roles that discuss the solution before acting :: It adds complexity and no evidence.
+- A larger system prompt :: It is not a result.
+= Include one trace of a failure and explain it.
+
+? i 4 | Your multi-agent system is as good as a single agent and costs four times more. What do you do with the project?
++ Publish the comparison and recommend the single agent for this task :: The finding is valuable.
+- Hide the single-agent result :: It is dishonest.
+- Add a fifth agent :: It has no basis.
+- Improve the prompts of the four agents until the multi-agent version is clearly better :: Tuning only one side makes the comparison unfair.
+= Describe for which task the multi-agent design might pay off, and test it if you can.
+
+? a 4 | Which statement about a fine-tuning experiment is scientifically acceptable?
++ "On 100 unseen cases the adapter reached 93% (87–97%), the best prompt 90% (83–95%); the difference is not conclusive" :: It states uncertainty.
+- "Fine-tuning increased accuracy from 90% to 93%, which proves that adapters are better than prompts for extraction tasks" :: One experiment with 100 cases cannot prove this.
+- "The model is now perfect" :: It is unsupported.
+- "The loss fell, so it was successful" :: Loss is not the task result.
+= Then give a decision that also considers cost and maintenance.
+
+? b 5 | Which of these belongs in a public repository?
++ A sample configuration with placeholder values :: It explains what must be set.
+- The production API key :: It will be abused within minutes.
+- A few real customer conversations, with the surnames removed, as test data :: They can still identify people.
+- The cloud administrator's password :: It is a security incident.
+= If a secret was ever committed, revoke it. Deleting the file is not enough, because the history remains.
+
+? i 5 | A load test shows p95 of 1.8 s at 20 requests per second and 14 s at 30. What do you write in the README?
++ The tested load, the limit, the bottleneck and the next step to raise it :: It shows understanding of capacity.
+- "The system scales horizontally, so the number of requests per second is only a question of cost" :: It is a claim without meaning or evidence.
+- Only the average at 5 requests per second :: It hides the limit.
+- Nothing, because limits look bad :: Limits show professionalism.
+= State the test environment too, because numbers without conditions cannot be compared.
+
+? a 6 | The capstone's answers become worse after a model update by the provider. Which parts of your system should make this visible first?
++ Scheduled reference questions and sampled online evaluation with version information :: They detect quality changes without a deployment.
+- The alerts for latency and error rates, because a new model version usually has a different speed at first :: Quality can fall while both remain normal.
+- The build pipeline :: No build took place.
+- The README :: It is not monitoring.
+= This is a typical question in the architecture defence.
+
+? i 6 | During the architecture defence, someone shows a better solution for a part of your capstone. What is the best reaction?
++ Compare it with your constraints, admit the advantage and note the change :: It shows openness and judgement.
+- Explain why your solution is better, because a defence shows how strongly you believe in it :: It shows insecurity if the argument is weak.
+- Agree with everything immediately :: It shows no own judgement.
+- End the meeting :: You lose valuable feedback.
+= Add the point to the decision record. A visible development of your thinking is a strength.

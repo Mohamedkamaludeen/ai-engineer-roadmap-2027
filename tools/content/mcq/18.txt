@@ -1,0 +1,132 @@
+? b 1 | Which requirement for an AI assistant is measurable?
++ "At least 90% of 200 reference questions answered correctly, judged by two experts" :: It names target, set and method.
+- "The assistant should be smart" :: It cannot be tested.
+- "Answers must be good enough" :: There is no threshold.
+- "The answers should be of the same quality as those of our best employees in the support team" :: It sounds concrete but names no test, number or judge.
+= Without a measurable target, you cannot choose a model, stop optimising or accept the result.
+
+? i 1 | A stakeholder demands 100% correct answers from an LLM feature. What is the most useful response?
++ Discuss the cost of errors and design where exactness comes from code, checks or people :: Some parts can be exact, and others need controlled risk.
+- Agree, and reach the goal with a larger model, a second checking model and a longer development time :: It is not possible to guarantee.
+- Cancel the project :: A suitable design may still create value.
+- Set the temperature to 0 :: It does not ensure correctness.
+= Often the generated text can be flexible while amounts, dates and actions are deterministic.
+
+? i 1 | Which fact should influence the architecture most at the beginning?
++ Wrong answers may cause medical harm :: It decides about human review, evidence, scope and release.
+- Two teams prefer different agent frameworks :: It is a secondary decision.
+- The logo is blue :: It is irrelevant.
+- The competitor uses agents :: It says nothing about your need.
+= The cost of errors determines autonomy, evaluation effort and fallback.
+
+? b 2 | 2 million questions per month use 3,000 input and 400 output tokens at 0.50 and 2.00 per million. What is the monthly token cost?
++ 4,600 :: Input 6,000 M × 0.50 = 3,000; output 800 M × 2.00 = 1,600.
+- 460 :: It is wrong by a factor of ten.
+- 7,000 :: It does not match the calculation.
+- 1,600 :: It contains only the output.
+= Practise this until you can do it in a discussion without a calculator.
+
+? i 2 | 30 requests per second arrive, and each takes 4 seconds on a server that handles 20 sequences at once. How many servers do you need at 75% target utilisation, without spares?
++ 8 :: Concurrency 120; 20 × 0.75 = 15 per server; 120 / 15 = 8.
+- 6 :: It plans for 100% utilisation.
+- 30 :: It ignores concurrency.
+- 2 :: It is far too small.
+= Add capacity for failures and consider the start time of new servers.
+
+? a 2 | Your design calls 10 independent services in parallel, each with p99 = 1 s and a typical 100 ms. What fraction of requests will wait for at least one slow call?
++ About 10% :: 1 − 0.99¹⁰ ≈ 9.6%.
+- 1% :: This is the value for one service.
+- 0.1% :: Fan-out increases the probability.
+- 50% :: It is far too high.
+= Reduce fan-out, set timeouts with partial results, or send hedged requests for idempotent reads.
+
+? i 2 | Which measure usually reduces time to first token most in a RAG system with a 12,000-token prompt?
++ Fewer context tokens and caching of the stable prefix :: Prompt processing dominates the time to the first token.
+- A lower maximum output length, so that the model finishes its answer earlier :: It changes the end, not the beginning.
+- More replicas at low load :: A single request does not become faster.
+- A longer client timeout :: It only hides the delay.
+= Separate the phases in your traces before you optimise.
+
+? b 3 | Why should ingestion and question answering be separate paths?
++ They have different load, latency and failure behaviour :: A slow import must not block answers.
+- They need different programming languages :: They do not.
+- Databases allow only one path :: They do not limit it.
+- Two paths make it possible to ignore permissions during ingestion and check them only for answers :: Permissions must be captured during ingestion too.
+= The online path reads only complete, published versions.
+
+? a 3 | An employee loses access to a project at 10:00. At 14:00 the assistant still quotes its documents. Which design decision is responsible?
++ Permissions are copied into the index and synchronised only once a day :: The copy is outdated.
+- The embedding dimension is too high :: It does not affect permissions.
+- The model has a long memory :: It knows only what it receives.
+- The model still remembers the documents from the questions that were asked before 10:00 :: It knows only what it receives in the request.
+= Define a maximum delay for revocation, and check critical sources against the live system before use.
+
+? i 3 | What is the main reason for a durable workflow instead of one long HTTP request for an agent that runs 20 minutes?
++ State survives failures, deployments and waiting for people :: A connection cannot provide this.
+- HTTP cannot transmit JSON :: It can.
+- Agents are forbidden in web servers :: They are not.
+- Durable workflows use fewer tokens, because finished steps are removed from the prompt :: Token use depends on the context design and not on the runtime.
+= The client receives a task id and follows progress through events or polling.
+
+? i 3 | Why should a tool gateway check an agent's action even though the prompt contains the rules?
++ Prompts influence probability, while code enforces limits :: Only the second one is reliable.
+- The gateway makes the model more creative :: It does not.
+- Prompts are not stored :: They are, but they are not enforcement.
+- The gateway makes it possible to remove authentication from the internal tools :: Tools still need authentication.
+= In the review, ask for each rule: where is the line of code that enforces it?
+
+? b 4 | Four required services each have 99.9% availability. What is the approximate availability of the whole chain?
++ 99.6% :: 0.999 to the power 4.
+- 99.9% :: It applies to a single service.
+- 99.99% :: A chain is not better than its parts.
+- 96% :: It is too pessimistic.
+= Make parts optional: if the reranker fails, continue with the original order.
+
+? i 4 | A semantic cache is shared by all tenants to save cost. What is the most serious design problem?
++ Answers with one tenant's data can be returned to another :: The cache ignores the trust boundary.
+- The cache uses memory :: This is normal.
+- It makes answers slower :: A hit is faster.
+- The hit rate falls, because tenants use different words for the same question, and the cache must grow :: It is an efficiency issue and not the serious problem.
+= Include tenant and permission scope in the key, or cache only public content.
+
+? a 4 | 2,000 small tenants and 3 banks use the same product. Which isolation strategy is the most reasonable?
++ Shared infrastructure with enforced tenant filters for the small ones and dedicated stores and keys for the banks :: It matches isolation to risk and contract.
+- A separate cluster for each tenant, because it is the only way to fulfil the banks' requirements with one code base :: Cost and operation would explode; isolation levels can differ.
+- One shared index without filters :: It leaks data.
+- Only the banks may use AI :: It ignores the business.
+= Keep one code base with a configurable isolation level.
+
+? i 4 | One tenant's batch job uses the entire model quota and others get errors. Which mechanism is missing?
++ Quotas and fair scheduling per tenant :: They limit the effect of one customer.
+- A larger total quota for the whole platform :: The same tenant could use that up as well.
+- A second logo :: It is irrelevant.
+- More chunks per answer :: It increases the use.
+= Separate interactive and batch traffic with priorities as well.
+
+? b 5 | When should evaluation appear in the architecture?
++ In the first version, with dataset, runner and decision rule :: It determines whether the system can be released.
+- After the pilot, when real users have shown which quality they expect :: Without it, nobody can decide whether the pilot may start or was successful.
+- Only if there is money left at the end :: Then it is never built.
+- Never, because users give feedback :: Feedback is incomplete and late.
+= A diagram without an evaluation path is incomplete.
+
+? a 5 | Two designs meet the quality target. A costs 9,000 per month and can be built in 3 weeks; B costs 4,000 and needs 4 months and GPU operation. Which argument is the most convincing for A?
++ A delivers value 3 months earlier and keeps the option to move to B when volume justifies it :: It considers time, risk and reversibility.
+- A uses a more famous model :: Fame is not a criterion.
+- B is impossible :: It is possible and has a cost.
+- B saves 5,000 per month, so it will always be the better decision after a sufficiently long time :: It ignores the effort, the delay and the uncertainty about volume.
+= Show the break-even: 5,000 saved per month must repay the building and operating effort.
+
+? i 6 | What should you do first in an AI system design interview?
++ Clarify goal, users, constraints and cost of errors :: The right design depends on them.
+- Draw the main components, so that the interviewer sees that you know the usual architecture :: The right components depend on the answers.
+- Name your favourite model :: It is premature.
+- Write code :: The interview is about the design.
+= Say your assumptions aloud, and confirm the most important ones.
+
+? a 6 | The interviewer says: "Now traffic is 100 times higher." What shows senior judgement?
++ Identify which component breaks first, with numbers, and change only what is necessary :: It is targeted and proportionate.
+- Present a second architecture for very large systems that uses a service mesh, several regions and your own GPUs :: It adds risk without analysis.
+- Say that the cloud scales automatically :: GPUs, quotas and databases have limits.
+- Refuse, because requirements may not change :: Change is part of the exercise.
+= Typical first limits are model quota or GPU capacity, then database connections and cost per request.

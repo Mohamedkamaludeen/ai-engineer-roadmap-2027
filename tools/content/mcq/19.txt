@@ -1,0 +1,125 @@
+? b 1 | A job description for an "AI Engineer" mentions RAG, agents, evaluation, TypeScript and Python, but no model training. What should you emphasise?
++ Projects that show reliable applications with existing models :: They match the described work.
+- Training a neural network from scratch :: It is useful background and not the focus.
+- Your knowledge of CUDA kernels :: It is too far from the tasks.
+- All technologies from your career in a complete list, so that the company can choose what it needs :: It hides the relevant part.
+= Use the description's problems as the order of your examples.
+
+? i 1 | A company's rules for a take-home task do not mention AI assistants. What is the best approach?
++ Ask, or state openly how you used them, and be able to explain every line :: It is honest and shows responsible working.
+- Use them as you like, because everything that is not forbidden in the task description is allowed :: Trust suffers if it becomes known later and you cannot explain the code.
+- Refuse the task :: It ends the process without need.
+- Submit the first generated answer :: You cannot defend it.
+= In the follow-up conversation, you will be asked about decisions and not about typing.
+
+? b 2 | What should you do first when you receive a coding problem?
++ Restate it, ask about input, size and edge cases, and give an example :: It prevents solving the wrong problem.
+- Write the first version quickly, so that there is enough time left for improvements :: You may solve the wrong problem.
+- Ask for the solution :: It shows no skill.
+- Optimise for the largest possible input :: You do not know the requirements yet.
+= Two minutes of clarification often decide the quality of the next twenty.
+
+? i 2 | You need the 50 most similar of 10 million scores that arrive as a stream. Which approach is the best?
++ A min-heap of size 50 :: O(n log 50) time and constant memory.
+- Store all and sort :: It needs 10 million entries in memory.
+- A nested loop :: It is quadratic.
+- A dictionary of all scores :: It does not give the order.
+= Mention the practical alternative too: a vector index or `heapq.nlargest`.
+
+? i 2 | Tasks of a data pipeline depend on each other. Which algorithm gives a valid order and finds circular dependencies?
++ Topological sorting :: It orders a directed acyclic graph and detects cycles.
+- Breadth-first search from the first task :: It visits reachable tasks but guarantees neither a valid order nor cycle detection.
+- Sliding window :: It is for sequences.
+- Edit distance :: It compares strings.
+= Connect algorithms with AI work: workflow graphs, pipelines and agent plans.
+
+? a 2 | Which query returns, for each user, the event before the current one, so that you can calculate gaps between events?
++ LAG(event_time) OVER (PARTITION BY user_id ORDER BY event_time) :: It reads the preceding row of the same user.
+- MAX(event_time) OVER (PARTITION BY user_id), and subtract it from the current event time :: It returns the latest event of the user, not the previous one.
+- SELECT DISTINCT event_time :: It loses the relation to the user.
+- ORDER BY event_time LIMIT 1 :: It returns one row for all.
+= Sessions are then formed by marking gaps over a limit and building a running sum.
+
+? i 2 | A LEFT JOIN is followed by WHERE orders.status = 'paid'. Why do users without orders disappear?
++ The condition is false for NULL, so the join behaves like an inner join :: Put the condition into the ON clause.
+- LEFT JOIN never returns NULL :: It does for missing partners.
+- A LEFT JOIN removes rows without a partner before the WHERE clause is executed :: It keeps them and fills in NULL.
+- The database has a bug :: This is standard behaviour.
+= This question is popular because the mistake is common in real reports.
+
+? b 3 | An interviewer asks: "What is overfitting?" Which answer is best structured?
++ One-sentence definition, how you notice it, and two remedies with an example from your work :: It is short, complete and shows experience.
+- A complete explanation of statistical learning theory, including the formulas for bias and variance and their history :: It does not answer the question in time.
+- "It is when the model is bad" :: It is imprecise.
+- "I always use dropout" :: It names one remedy without understanding.
+= Give the short version and offer depth.
+
+? i 3 | You are asked for the number of parameters of a linear layer from 768 to 3072 with bias. Which answer is correct?
++ About 2.36 million :: 768 × 3072 + 3072 = 2,362,368.
+- About 3,840 :: It adds the sizes.
+- About 23 million :: It is too high by a factor of ten.
+- 768 :: It is only the number of inputs.
+= Say the formula aloud before you calculate, so that a small arithmetic error does not matter.
+
+? a 3 | An A/B test with 200 users per group shows 10% against 13% conversion. What is the best statement?
++ The result is compatible with chance, because the standard error of the difference is about 3 points :: More data is needed.
+- The new version is 30% better, and the larger number of conversions confirms the trend clearly :: The evidence is too weak.
+- The test is useless because 13 is an odd number :: It is irrelevant.
+- The old version is better :: The data does not show this.
+= Then explain how you would determine the sample size before the next test.
+
+? a 4 | "Your RAG system answers incorrectly. What do you do?" Which answer shows the most experience?
++ Check a traced example stage by stage, classify failures, and fix the most frequent cause with a measurement :: It is systematic.
+- Test three stronger models, and choose the one that answers the reported questions correctly :: It may not address the cause and overfits a few examples.
+- Increase top-k to 100 :: It is a guess with side effects.
+- Rewrite the prompt until it works :: It has no diagnosis.
+= Add a real example with numbers from your project.
+
+? i 4 | The interviewer asks why you used an agent in your project, although the steps were always the same. What is the best reaction?
++ Admit that a workflow would be simpler today and explain what you learned :: It shows judgement.
+- Explain that agents are the future of software and that the project will need one sooner or later :: It avoids the question and shows no reflection.
+- Say that the framework required it :: It gives responsibility away.
+- Change the subject :: It leaves the doubt.
+= Review your own projects critically before the interview does it.
+
+? i 4 | What do you answer if you do not know a specific tool that is mentioned?
++ Say so, explain the problem it probably solves, and compare it with something you know :: It is honest and shows transfer.
+- Pretend to know it :: The next question reveals it.
+- Say "no" and wait :: It wastes the chance.
+- Say that you could learn it within a week, because all of these tools are very similar :: It may be true, but it shows no understanding of the problem.
+= Interviewers test reasoning more often than vocabulary.
+
+? b 5 | What is the first action in an incident where the assistant shows wrong prices to customers?
++ Limit the damage, for example switch off the price answers :: Finding the cause comes after protection.
+- Write the final report :: It is too early.
+- Find the exact cause, so that the fix is right the first time :: More customers are affected while you search.
+- Wait for more evidence for a day :: More customers are affected.
+= Then inform, collect evidence and look for the last change.
+
+? a 5 | In a design interview, you have 45 minutes and have spent 25 on the vector database. What happened?
++ Poor time management: evaluation, failure behaviour and the rest are missing :: The depth came at the cost of completeness.
+- It is a good strategy, because deep knowledge in one area is the best signal for seniority in a design interview :: Interviewers assess the whole.
+- The interviewer should have stopped you :: Managing time is your task.
+- Vector databases must never be discussed :: They can be, proportionately.
+= Announce your plan at the beginning, and check the clock at each transition.
+
+? b 6 | Which resume statement is the strongest?
++ "Cut p95 latency of a RAG API from 6.1 s to 2.4 s by prefix caching and parallel retrieval" :: It has action, result and method.
+- "Experienced AI expert with deep knowledge of RAG, agents, LLMs, vector databases and MLOps" :: It contains no evidence.
+- "Worked with many AI tools" :: It is vague.
+- "Responsible for AI" :: It describes no achievement.
+= Use only numbers that you measured and can explain.
+
+? i 6 | You built a project with a tutorial and changed little. How should you present it?
++ As an exercise, or extend it with your own data, evaluation and decisions first :: Originality is in your decisions.
+- As a commercial product with customers :: It is false.
+- As your own project, because the code in the repository was typed by you and runs correctly :: The decisions were not yours, and questions will show it.
+- With the tutorial's text as your explanation :: You cannot answer follow-up questions.
+= One project with real evaluation is worth more than ten copied demos.
+
+? a 6 | "Tell me about a conflict." Which answer shows seniority?
++ You explain both views, how you found a decision with data or a test, and what you changed in your behaviour :: It shows respect, method and learning.
+- "The other person was incompetent" :: It shows blame.
+- "I never have conflicts" :: It is not credible.
+- You explain that you informed your manager early, who then made a good decision that everyone accepted :: It shows little ownership.
+= End with the result and the state of the working relationship.

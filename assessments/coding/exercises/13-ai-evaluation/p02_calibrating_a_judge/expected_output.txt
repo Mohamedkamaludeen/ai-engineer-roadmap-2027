@@ -1,0 +1,2 @@
+{'agreement': 0.87, 'kappa': 0.463, 'tpr': 1.0, 'tnr': 0.35}
+observed pass rate: 0.93 | corrected: 0.8

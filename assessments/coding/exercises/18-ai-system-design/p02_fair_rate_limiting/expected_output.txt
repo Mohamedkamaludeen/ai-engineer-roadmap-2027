@@ -1,0 +1,4 @@
+startup 3500: True
+startup 3500 again: (False, 30)
+bank is unaffected: True
+after settling with 1200 real tokens: True

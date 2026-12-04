@@ -1,0 +1,2 @@
+{'percent': 78.8, 'passed': True, 'reasons': []}
+{'percent': 85.0, 'passed': False, 'reasons': ['security below minimum (1 < 2)']}

@@ -1,0 +1,424 @@
+=== code | b | 4 | Tuple records and summaries
+@problem
+Sensor readings arrive as tuples `(sensor_id, temperature, humidity)`. Write `summarise(readings)` returning a dictionary that maps each sensor id to a tuple `(count, average_temperature, max_humidity)`. Round the average to 2 decimals. Use tuple unpacking, not index access.
+@input
+A list of 3-tuples `(str, float, float)`. It may be empty.
+@constraints
+- Do not use external libraries
+- Keep sensors in first-seen order
+- Do not modify the input
+@starter
+def summarise(readings):
+    """Map sensor_id -> (count, average_temperature, max_humidity)."""
+    raise NotImplementedError
+@solution
+def summarise(readings):
+    """Map sensor_id -> (count, average_temperature, max_humidity)."""
+    grouped: dict[str, list[tuple[float, float]]] = {}
+    for sensor_id, temperature, humidity in readings:
+        grouped.setdefault(sensor_id, []).append((temperature, humidity))
+    summary = {}
+    for sensor_id, rows in grouped.items():
+        temperatures, humidities = zip(*rows)
+        summary[sensor_id] = (
+            len(rows),
+            round(sum(temperatures) / len(rows), 2),
+            max(humidities),
+        )
+    return summary
+@tests
+from exercise import summarise
+
+
+def test_groups_and_averages():
+    data = [("a", 20.0, 40.0), ("b", 18.5, 55.0), ("a", 23.0, 38.0)]
+    assert summarise(data) == {"a": (2, 21.5, 40.0), "b": (1, 18.5, 55.0)}
+
+
+def test_preserves_first_seen_order():
+    assert list(summarise([("z", 1.0, 1.0), ("a", 1.0, 1.0)])) == ["z", "a"]
+
+
+def test_empty_input():
+    assert summarise([]) == {}
+
+
+def test_negative_temperatures_and_rounding():
+    assert summarise([("x", -1.0, 0.0), ("x", 0.0, 0.0), ("x", 0.0, 0.0)]) == {"x": (3, -0.33, 0.0)}
+
+
+def test_values_are_tuples():
+    assert isinstance(summarise([("x", 1.0, 2.0)])["x"], tuple)
+@demo
+readings = [("s1", 21.0, 45.0), ("s2", 19.5, 60.0), ("s1", 22.5, 41.0), ("s2", 18.0, 63.5)]
+for sensor, stats in summarise(readings).items():
+    print(sensor, stats)
+@edge
+- Empty input returns an empty dictionary
+- A sensor with one reading
+- Negative temperatures
+@explain
+`setdefault` groups rows in one pass. `zip(*rows)` transposes a list of pairs into two tuples, which is the idiomatic way to separate columns. Returning a tuple signals that the summary is a fixed-shape record.
+@criteria
+- All tests pass
+- Unpacking is used in the loop header
+- You can explain what `zip(*rows)` does
+
+=== code | i | 8 | Streaming batches with a generator
+@problem
+Embedding APIs accept a limited number of texts and a limited number of characters per request. Write a generator `batched_by_size(texts, max_items, max_chars)` that yields lists of texts. Each batch has at most `max_items` texts and at most `max_chars` total characters. A single text longer than `max_chars` raises `ValueError`.
+@input
+Any iterable of strings (including a generator), and two positive integers.
+@constraints
+- Must work on a generator without turning it into a list first
+- Must preserve order
+- Must never yield an empty list
+@starter
+from collections.abc import Iterable, Iterator
+
+
+def batched_by_size(texts: Iterable[str], max_items: int, max_chars: int) -> Iterator[list[str]]:
+    raise NotImplementedError
+    yield []
+@solution
+from collections.abc import Iterable, Iterator
+
+
+def batched_by_size(texts: Iterable[str], max_items: int, max_chars: int) -> Iterator[list[str]]:
+    batch: list[str] = []
+    used = 0
+    for text in texts:
+        size = len(text)
+        if size > max_chars:
+            raise ValueError(f"text of {size} characters exceeds max_chars={max_chars}")
+        if batch and (len(batch) == max_items or used + size > max_chars):
+            yield batch
+            batch, used = [], 0
+        batch.append(text)
+        used += size
+    if batch:
+        yield batch
+@tests
+import itertools
+
+import pytest
+from exercise import batched_by_size
+
+
+def test_respects_item_limit():
+    assert list(batched_by_size(["a"] * 5, 2, 100)) == [["a", "a"], ["a", "a"], ["a"]]
+
+
+def test_respects_character_limit():
+    assert list(batched_by_size(["aaa", "bbb", "c"], 10, 4)) == [["aaa"], ["bbb", "c"]]
+
+
+def test_exact_fit_is_allowed():
+    assert list(batched_by_size(["aa", "bb"], 10, 4)) == [["aa", "bb"]]
+
+
+def test_empty_input_yields_nothing():
+    assert list(batched_by_size([], 3, 10)) == []
+
+
+def test_is_lazy_on_infinite_input():
+    endless = ("x" for _ in itertools.count())
+    assert next(batched_by_size(endless, 3, 10)) == ["x", "x", "x"]
+
+
+def test_oversized_text_raises():
+    with pytest.raises(ValueError):
+        list(batched_by_size(["toolong"], 5, 3))
+@demo
+docs = ["alpha", "beta", "gamma", "delta", "epsilon"]
+for number, batch in enumerate(batched_by_size(docs, max_items=3, max_chars=12), start=1):
+    print(number, batch, sum(map(len, batch)))
+@edge
+- Empty iterable
+- A batch that fits exactly
+- An infinite generator
+- An oversized single text
+@explain
+The limit check happens before adding the new text, so a batch never overflows. The final `if batch` yields the remainder and prevents an empty list. Because it is a generator, the function holds only one batch in memory.
+@criteria
+- All tests pass, including the infinite-input test
+- No call to `list(texts)` or `len(texts)`
+- You can explain why the error is raised during iteration rather than when the function is called
+
+=== code | a | 11 | Concurrency-limited async calls with retry
+@problem
+Write `gather_limited(funcs, limit, retries)` where `funcs` is a list of zero-argument async functions. Run them with at most `limit` in flight. Retry a call up to `retries` extra times when it raises `TransientError`. Return results in input order. If a call still fails, place the exception object in the result list instead of raising.
+@input
+A list of async callables, a positive `limit`, and a non-negative `retries`.
+@constraints
+- Use only the standard library
+- Never exceed `limit` concurrent calls
+- Other exception types are not retried
+@starter
+import asyncio
+
+
+class TransientError(Exception):
+    pass
+
+
+async def gather_limited(funcs, limit, retries=2):
+    raise NotImplementedError
+@solution
+import asyncio
+
+
+class TransientError(Exception):
+    pass
+
+
+async def gather_limited(funcs, limit, retries=2):
+    gate = asyncio.Semaphore(limit)
+
+    async def run(func):
+        for attempt in range(retries + 1):
+            async with gate:
+                try:
+                    return await func()
+                except TransientError as exc:
+                    if attempt == retries:
+                        return exc
+                except Exception as exc:
+                    return exc
+            await asyncio.sleep(0.001 * 2**attempt)
+
+    return await asyncio.gather(*(run(f) for f in funcs))
+@tests
+import asyncio
+
+from exercise import TransientError, gather_limited
+
+
+def test_order_is_preserved():
+    async def make(value, delay):
+        await asyncio.sleep(delay)
+        return value
+
+    funcs = [lambda v=v: make(v, 0.02 - v * 0.005) for v in range(4)]
+    assert asyncio.run(gather_limited(funcs, 4)) == [0, 1, 2, 3]
+
+
+def test_limit_is_never_exceeded():
+    active = peak = 0
+
+    async def work():
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        await asyncio.sleep(0.005)
+        active -= 1
+
+    asyncio.run(gather_limited([work] * 12, 3))
+    assert peak == 3
+
+
+def test_transient_errors_are_retried():
+    calls = 0
+
+    async def flaky():
+        nonlocal calls
+        calls += 1
+        if calls < 3:
+            raise TransientError("busy")
+        return "ok"
+
+    assert asyncio.run(gather_limited([flaky], 1, retries=2)) == ["ok"]
+    assert calls == 3
+
+
+def test_exhausted_retries_return_the_exception():
+    async def bad():
+        raise TransientError("down")
+
+    result = asyncio.run(gather_limited([bad], 1, retries=1))
+    assert isinstance(result[0], TransientError)
+
+
+def test_other_errors_are_not_retried():
+    calls = 0
+
+    async def broken():
+        nonlocal calls
+        calls += 1
+        raise ValueError("bad input")
+
+    result = asyncio.run(gather_limited([broken], 1, retries=5))
+    assert isinstance(result[0], ValueError) and calls == 1
+
+
+def test_empty_list():
+    assert asyncio.run(gather_limited([], 2)) == []
+@demo
+attempts = {"b": 0}
+
+async def a():
+    return "A done"
+
+async def b():
+    attempts["b"] += 1
+    if attempts["b"] < 2:
+        raise TransientError("rate limited")
+    return f"B done after {attempts['b']} attempts"
+
+async def c():
+    raise ValueError("bad request")
+
+for item in asyncio.run(gather_limited([a, b, c], limit=2)):
+    print(repr(item))
+@edge
+- Empty list of functions
+- A call that always fails
+- A non-transient error, which must not be retried
+@explain
+The semaphore is released before the backoff sleep, so a waiting call does not hold a slot. Returning exceptions instead of raising lets one failure leave the rest of the batch intact. This is the core of every bulk embedding or evaluation runner you will write later.
+@criteria
+- All tests pass
+- The backoff sleep happens outside the semaphore
+- You can explain how `asyncio.TaskGroup` would behave differently on failure
+
+=== predict | i | 6 | Closures, defaults and identity
+@problem
+Write down the exact output before running the program. Then run it and explain every line you got wrong.
+@code
+def log(message, history=[]):
+    history.append(message)
+    return len(history)
+
+
+print(log("a"), log("b"), log("c", []))
+
+functions = [lambda x: x * n for n in (1, 2, 3)]
+print([f(10) for f in functions])
+
+grid = [[0] * 2] * 2
+grid[0][1] = 7
+print(grid)
+
+first = (1, [2, 3])
+second = (1, [2, 3])
+print(first == second, first is second, first[1] is second[1])
+
+numbers = iter([1, 2, 3, 4])
+print(list(zip(numbers, numbers)))
+@explain
+The default list persists between calls until a list is passed explicitly. All lambdas read `n` when they are called, after the loop ended at 3. Repeating a list repeats references, so both rows change. The tuples are equal but are separate objects holding separate lists. Passing the same iterator twice to `zip` consumes it in pairs.
+@criteria
+- At least four of five lines predicted correctly
+- You can fix the first three behaviours
+
+=== debug | i | 9 | The shrinking dataset
+@problem
+This loader should keep every valid row and report rejects. It returns too few rows, reports zero rejects and crashes on the second call. Find and fix all four defects.
+@code
+import json
+
+
+def load(lines, rejects=[]):
+    rows = []
+    for line in lines:
+        try:
+            record = json.loads(line)
+            if record["score"]:
+                rows.append(record)
+        except:
+            rejects.append
+    return rows, len(rejects)
+
+
+if __name__ == "__main__":
+    data = ['{"id": 1, "score": 0}', '{"id": 2, "score": 5}', "not json", '{"id": 3}']
+    stream = (line for line in data)
+    print(load(stream))
+    print(load(stream))
+@solution
+import json
+
+
+def load(lines):
+    rows, rejects = [], []
+    for number, line in enumerate(lines, start=1):
+        try:
+            record = json.loads(line)
+            score = record["score"]
+        except (json.JSONDecodeError, KeyError) as exc:
+            rejects.append((number, type(exc).__name__))
+            continue
+        if score is not None:
+            rows.append(record)
+    return rows, rejects
+
+
+if __name__ == "__main__":
+    data = ['{"id": 1, "score": 0}', '{"id": 2, "score": 5}', "not json", '{"id": 3}']
+    print(load(data))
+    print(load(iter(data)))
+@tests
+from exercise import load
+
+DATA = ['{"id": 1, "score": 0}', '{"id": 2, "score": 5}', "not json", '{"id": 3}']
+
+
+def test_zero_scores_are_kept():
+    rows, _ = load(DATA)
+    assert [r["id"] for r in rows] == [1, 2]
+
+
+def test_rejects_are_reported_each_time():
+    for _ in range(2):
+        _, rejects = load(iter(DATA))
+        assert len(rejects) == 2
+@explain
+1. `if record["score"]` drops a legitimate score of 0 because 0 is falsy. 2. `rejects.append` without parentheses never runs. 3. The bare `except` hides which error occurred and would also swallow Ctrl+C. 4. The mutable default would accumulate rejects across calls. The caller's generator is also exhausted after the first call, so a second pass returns nothing; pass a list or recreate the generator.
+@criteria
+- Both tests pass
+- The fix catches only the expected exceptions
+- You can explain why the second call to the original returned an empty list
+
+=== implement | i | 12 | Package a command-line tool
+@problem
+Turn one of your coding solutions into an installable package called `sensorkit` with a console command `sensorkit summarise readings.csv`. Include type hints, tests, a formatter and a type checker.
+@expect
+A fresh virtual environment can run `pip install .` and then the command from any folder. `pytest` passes, the type checker reports no errors, and a missing file prints a clear message to stderr with exit code 2 rather than a traceback.
+@solution
+Use this layout: `pyproject.toml`, `src/sensorkit/__init__.py`, `src/sensorkit/core.py` (pure functions), `src/sensorkit/cli.py` (argparse, file handling, exit codes) and `tests/`. In `pyproject.toml` declare the build backend, the project metadata, `requires-python`, a `[project.scripts]` entry `sensorkit = "sensorkit.cli:main"` and a `dev` extra with pytest, a linter and a type checker. `main()` returns an integer so it can be tested without spawning a process, and catches `FileNotFoundError` to print the message and return 2.
+@explain
+Keeping `core.py` free of I/O means most tests need no files. The console entry point is generated by the installer, which is why the command works from anywhere once the environment is active.
+@criteria
+- Installs into a clean environment
+- The CLI returns non-zero on errors
+- Core logic has no file or print calls
+- Type checker passes with no ignored errors in your code
+
+=== scenario | a | 11 | The slow summarisation service
+@problem
+A FastAPI service summarises documents through an external model. It handles one request in 2 seconds, but 20 simultaneous requests take 40 seconds. CPU is at 5%. The route is `async def` and uses the synchronous version of the provider SDK. Explain the cause, propose two fixes and describe how you would prove the improvement.
+@expect
+You identify a blocked event loop from the evidence (latency grows linearly with concurrency at low CPU), give at least two valid fixes with their trade-offs, and describe a load test with numbers.
+@solution
+Cause: the synchronous SDK call blocks the single event loop thread, so requests run one after another (20 × 2 s = 40 s). Fix A: use the provider's async client and await it, with a shared client for connection pooling. Fix B: keep the sync SDK but declare the route with plain `def`, so FastAPI runs it in its thread pool, or wrap the call in `asyncio.to_thread`. This is simple but limited by thread pool size. Fix C: more worker processes, which only multiplies the same limit. Proof: run 20 concurrent requests before and after, and expect total time near 2–3 seconds unless the provider's rate limit applies. Add a semaphore so that you do not exceed that limit, a timeout, and an event-loop lag metric so it cannot regress unnoticed.
+@explain
+Low CPU with latency proportional to concurrency is the signature of serialised waiting. The fix is about where the wait happens, not about more hardware.
+@criteria
+- Root cause stated with the supporting arithmetic
+- At least two fixes with trade-offs
+- A measurable before/after test
+- Mentions provider rate limits or concurrency caps
+
+=== design | i | 7 | Dict, dataclass or Pydantic?
+@problem
+Your ingestion pipeline has four stages: receive JSON from a partner, normalise it, enrich it with model output, and write to a database. The team passes plain dictionaries everywhere and regularly hits KeyError in stage four. Decide which representation to use at each stage and justify it.
+@expect
+A stage-by-stage decision that validates at trust boundaries, uses light typed objects internally, and says what happens to invalid records.
+@solution
+Stage 1: a Pydantic model with strict types on amounts and identifiers, because this is an untrusted boundary; invalid records go to a reject store with the error list. Stage 2: convert to a frozen dataclass that represents the internal domain, so later stages cannot mutate shared data. Stage 3: parse the model output into its own Pydantic model, because model output is also untrusted input; on failure retry once with the error message, then mark the record for review. Stage 4: map explicitly from the dataclass to the database row so that a schema change shows up as a type error. Do not validate the same object at every stage: it costs time and hides where the trust boundary is.
+@explain
+The KeyErrors came from discovering missing fields far from where they entered. Validation at the edge moves the failure to the place where the cause is visible.
+@criteria
+- Identifies two trust boundaries: partner input and model output
+- States a policy for invalid records
+- Avoids validating everything everywhere

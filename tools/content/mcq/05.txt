@@ -1,0 +1,132 @@
+? b 1 | How many trainable parameters does nn.Linear(100, 50) have?
++ 5,050 :: 100 × 50 weights plus 50 biases.
+- 5,000 :: This forgets the bias of each output unit.
+- 150 :: It adds the sizes instead of multiplying them.
+- 5,100 :: It counts one bias per input rather than per output.
+= One bias belongs to each output neuron. Parameter counting is also how you estimate memory.
+
+? b 1 | Why does a neural network need non-linear activation functions?
++ Without them, any stack of layers equals a single linear layer :: The product of matrices is one matrix.
+- They normalise the outputs of each layer, so that the gradients always have the same size :: Activations do not normalise; that is the job of normalisation layers.
+- They keep all weights positive :: Activations act on outputs, not on weights.
+- They are needed only for image data :: The argument holds for every input type.
+= Depth becomes useful only when something non-linear sits between the linear maps.
+
+? i 1 | In PyTorch, a classifier ends with a softmax layer and is trained with nn.CrossEntropyLoss. What is the problem?
++ The loss applies log-softmax itself, so softmax is applied twice :: Gradients become small and training is slow.
+- CrossEntropyLoss only supports two classes :: It supports any number of classes.
+- Softmax outputs are not differentiable :: They are.
+- There is no problem, because the loss function expects probabilities that sum to one :: The loss expects raw logits.
+= Return logits from the model and apply softmax only when you need probabilities for display or decisions.
+
+? i 1 | A fresh 100-class classifier starts with a loss of 47. What does this suggest?
++ Initial logits are far too large, often from bad initialisation or unnormalised inputs :: A uniform prediction would give ln(100) ≈ 4.6.
+- Everything is normal for 100 classes :: The expected value is about 4.6.
+- The learning rate is too low, so the model has not yet moved away from its starting point :: The learning rate has not been used at the first step.
+- The batch is too small :: Batch size adds noise but not a tenfold increase.
+= Checking the first loss value against theory costs a minute and catches many bugs.
+
+? b 2 | What does backpropagation compute?
++ The gradient of the loss with respect to every parameter :: It applies the chain rule backward through the graph.
+- The new values of all weights after one step of the optimiser :: The optimiser does this using the gradients.
+- The predictions for the next batch :: This is the forward pass.
+- The optimal learning rate :: The learning rate is chosen by you or a schedule.
+= Keep the two roles apart: backward() fills gradients, and optimizer.step() changes weights.
+
+? i 2 | Training runs out of GPU memory at batch size 64. Which change keeps the same effective batch size?
++ Use batch size 16 and accumulate gradients over 4 steps :: The sum of four small backward passes approximates one large batch.
+- Use batch size 16 and quadruple the learning rate to compensate for it :: This changes the optimisation and not the effective batch.
+- Use batch size 64 with more epochs :: Memory per step is unchanged.
+- Move the optimiser state to a second file :: Activations, not files, are usually the problem.
+= Divide the loss by the number of accumulation steps. Layers such as batch norm still see the small batch.
+
+? a 2 | Gradient norms are normal near the output but about 1e-9 in the first layers of a deep network. Which remedy addresses the cause?
++ Residual connections with normalisation and suitable initialisation :: They give gradients a short path and keep activations in a healthy range.
+- A higher dropout rate :: Dropout regularises and does not restore gradient flow.
+- Gradient clipping with a maximum norm, applied to every layer before the optimiser step :: Clipping limits large gradients, which is the opposite problem.
+- A larger batch size :: It reduces noise but does not fix vanishing.
+= This is the vanishing gradient problem. It motivated ReLU, residual networks and, for sequences, gating and attention.
+
+? b 3 | A model gives different predictions for the same input each time it is called in production. What was most likely forgotten?
++ model.eval() :: Dropout stays active in training mode and randomises outputs.
+- optimizer.zero_grad() :: No gradients are used at inference.
+- A larger test set :: This cannot change a single prediction.
+- Shuffling the DataLoader :: Order does not affect a single input in eval mode.
+= Use eval() to change layer behaviour and no_grad() or inference_mode() to save memory. They are independent.
+
+? i 3 | What is the recommended first test of a new training pipeline?
++ Check that the model can overfit one small batch to near-zero loss :: If it cannot, there is a bug in data, model or loop.
+- Train for 100 epochs on the full dataset :: This hides bugs behind a long wait.
+- Run a short hyperparameter search to find a learning rate that clearly reduces the loss :: Tuning a broken pipeline wastes compute.
+- Evaluate on the test set :: The test set must not guide debugging.
+= A network with enough capacity must be able to memorise ten examples. It is the "hello world" of training.
+
+? a 3 | Why is layer normalisation preferred to batch normalisation in transformers?
++ It normalises within each example, so it does not depend on batch size or other sequences :: This suits variable lengths and one-token-at-a-time generation.
+- It has no learnable parameters :: It commonly has a scale and sometimes a bias.
+- It removes the need for residual connections, which makes very deep transformer stacks cheaper to train :: Both are used together.
+- It is the only normalisation that runs on a GPU :: Both run on GPUs.
+= Batch norm's behaviour depends on batch composition, which is awkward for padding, small batches and autoregressive inference.
+
+? i 4 | What does this print?
+```py
+import torch
+w = torch.tensor(2.0, requires_grad=True)
+for _ in range(2):
+    (w ** 2).backward()
+print(w.grad)
+```
++ tensor(8.) :: Each backward adds 2w = 4 to the gradient, giving 8.
+- tensor(4.) :: This would need the gradient to be cleared between calls.
+- tensor(2.) :: This is the value of w.
+- An error, because backward was called twice :: Each iteration builds a new graph, so it is allowed.
+= Accumulation is deliberate and useful, but in a normal loop you must call zero_grad().
+
+? i 4 | Images have shape (8, 224, 224, 3), and the model expects (8, 3, 224, 224). Which operation is correct?
++ x.permute(0, 3, 1, 2) :: It reorders the axes and keeps each pixel's channels together.
+- x.reshape(8, 3, 224, 224) :: The shape is right, but values are reassigned to wrong positions.
+- x.view(8, 3, 224, 224) :: Same scrambling as reshape.
+- x.T :: It reverses dimensions and gives the wrong order.
+= This bug trains without errors at mediocre accuracy. Plot a transformed image to catch it.
+
+? a 4 | Training loss is perfect, but a saved and reloaded model gives poor results. The code saved only model.state_dict() and the class builds layers in a Python list. What happened?
++ The layers in the list were never registered, so reloading gave them new random weights :: Only Module attributes and ModuleList entries are registered, saved and optimised.
+- state_dict does not store weights :: It stores all registered parameters and buffers.
+- The model must be saved on the GPU :: Device does not affect registration.
+- The optimiser state was not saved with the weights, and the model needs it to reproduce its predictions :: It affects resuming training, not inference.
+= The registered layers had learned to work around one fixed random initialisation, which the checkpoint never stored. Compare the parameter count with your hand calculation whenever you write a module.
+
+? i 5 | GPU utilisation drops to zero several times per second during training. Which change is most likely to help?
++ More DataLoader workers and pinned memory :: The GPU waits for batches prepared on the CPU.
+- A deeper model :: It increases GPU work without fixing the stalls.
+- A lower learning rate :: Optimisation settings do not affect utilisation.
+- Saving checkpoints less often and logging fewer metrics per epoch :: Those pauses occur rarely, not several times per second.
+= Measure the time waiting for data separately from the time in the forward and backward passes.
+
+? b 5 | Roughly how much memory do the weights of a 3-billion-parameter model need in 16-bit precision?
++ 6 GB :: 3 billion × 2 bytes.
+- 3 GB :: This is the 8-bit size.
+- 12 GB :: This is the 32-bit size.
+- 48 GB :: This treats 16 bits as 16 bytes.
+= Weights are only the start. Inference adds the KV cache and training adds gradients, optimiser state and activations.
+
+? i 6 | You have 600 photos in 4 classes. Which plan is the most sensible first step?
++ Use a pretrained backbone, train a new head, then consider unfreezing the top layers :: It reuses general features and limits overfitting.
+- Train a vision transformer from scratch with strong data augmentation to multiply the number of examples :: Augmentation does not replace the data volume needed to learn general features.
+- Train a fully connected network on raw pixels :: It ignores spatial structure and overfits.
+- Wait until you have a million images :: Transfer learning works well with hundreds.
+= Use the same normalisation and input size that the pretrained model expects, or accuracy will drop for no visible reason.
+
+? a 6 | When fine-tuning a pretrained network, why use a smaller learning rate for the backbone than for the new head?
++ The backbone already holds useful features that large steps would destroy :: The head starts random and needs larger updates.
+- The backbone has fewer parameters :: It usually has many more.
+- Optimisers such as AdamW need a separate rate for each group of layers to calculate their averages :: It is a choice, not a requirement.
+- It makes inference faster :: Learning rate has no effect on inference speed.
+= A common sequence is to train only the head first, then unfreeze with a 10 to 100 times smaller rate.
+
+? b 6 | What mainly distinguishes Keras from plain PyTorch?
++ Keras offers a high-level compile/fit interface, while PyTorch usually exposes the training loop :: Both can do the other with extra code.
+- Keras can only run on CPUs :: It supports GPUs and TPUs.
+- PyTorch cannot be deployed to production :: It is widely deployed.
+- Keras models have no weights :: They have the same kind of parameters.
+= Learn one deeply and read the other. Concepts map almost one to one.

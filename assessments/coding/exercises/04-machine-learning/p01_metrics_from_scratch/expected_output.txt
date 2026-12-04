@@ -1,0 +1,5 @@
+(3, 1, 1, 5)
+accuracy  0.8000
+precision 0.7500
+recall    0.7500
+f1        0.7500

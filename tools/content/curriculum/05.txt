@@ -1,0 +1,113 @@
+@id 05
+@slug deep-learning
+@title Deep Learning
+@short Deep Learning
+@stage deep-learning-engineer
+@badge deep-learning-explorer
+@summary Understand neural networks from a single neuron to a full PyTorch training loop, then train, debug, regularise, checkpoint and reuse models on CPU and GPU.
+@milestone You can build a network by hand, rebuild it in PyTorch, and diagnose a training run from its curves.
+@objectives
+- Explain forward propagation and backpropagation with shapes and numbers
+- Write a correct PyTorch training and evaluation loop without copying one
+- Choose activations, losses, optimisers, batch sizes and learning-rate schedules for a reason
+- Diagnose failed training systematically, starting with overfitting a single batch
+- Use GPUs efficiently and explain where time and memory go
+- Apply transfer learning and compare PyTorch with Keras at a practical level
+@prereq
+- Module 02: matrix multiplication, gradients, chain rule, softmax and cross-entropy
+- Module 04: train, validation and test splits, overfitting and regularisation
+@reuse
+- A model is a composable component tree, like a React tree with a forward pass instead of render
+- Checkpointing and resuming are the same problem as fault-tolerant batch jobs
+- Profiling skills transfer: first find whether the CPU, the data path or the GPU is the bottleneck
+@extend
+- Bugs rarely raise exceptions; they show up as a loss that is merely worse than it should be
+- Performance depends on memory bandwidth and transfer, not only on operations per second
+- Reproducibility is approximate, because some GPU kernels are non-deterministic
+@exercises
+- Train a two-layer network on XOR with hand-written gradients, then delete the gradient code and use autograd
+- Overfit ten images to 100% accuracy before training on the full dataset
+- Break a working training loop in five ways and record the symptom of each
+- Build Project 05 (Neural Network Image Classifier)
+
+## Neural network fundamentals
+> A network is repeated linear maps with non-linearities in between. Everything else is scale and engineering.
+### Neurons and layers | C
+Neural network fundamentals; Neurons; Layers; Weights; Biases; Input, hidden and output layers; Fully connected (linear) layers; Counting parameters; Depth vs width; Why a non-linearity is required; Universal approximation (awareness) ~A
+v explain | What happens if you stack ten linear layers without activation functions? :: The composition of linear maps is one linear map, so the network has no more expressive power than a single layer.
+v do | Count parameters for a network 784 → 128 → 10 with biases. :: 784×128 + 128 + 128×10 + 10 = 101,770.
+### Activation functions | C
+Activation functions; Sigmoid and saturation; Tanh; ReLU; Dead ReLU units; Leaky ReLU; GELU and SiLU in transformers; Gated units (SwiGLU) ~I; Softmax as an output function; Matching output activation to the task
+v explain | Why did ReLU replace sigmoid in hidden layers? :: Sigmoid saturates, so its gradient is at most 0.25 and near zero at the ends, which shrinks gradients through many layers. ReLU has gradient 1 for positive inputs and is cheap.
+v do | Name the output activation and loss for regression, binary classification, single-label and multi-label classification. :: None with MSE; sigmoid with binary cross-entropy; softmax with cross-entropy; independent sigmoids with binary cross-entropy per label.
+### Forward propagation and loss functions | C
+Forward propagation; Computation graph; Logits vs probabilities; Loss functions; Mean squared error; Cross-entropy loss; Binary cross-entropy with logits; Class weights; Label smoothing ~I; Reduction over a batch; Expected initial loss as a sanity check
+v explain | What should the initial cross-entropy loss be for a 10-class problem with a fresh network? :: About ln(10) ≈ 2.303, because predictions are roughly uniform. A very different value signals bad initialisation or a bug.
+v do | Compute a forward pass by hand for input [1, 2], weights [0.5, −1], bias 1 and ReLU. :: 0.5 − 2 + 1 = −0.5, and ReLU gives 0.
+
+## Learning: backpropagation and optimisation
+> This is the engine. Understand it once by hand and then trust autograd.
+### Backpropagation | C
+Backpropagation; Chain rule through a graph; Local gradients; Gradient accumulation at shared nodes; Vanishing gradients; Exploding gradients; Gradient clipping; Skip connections as a remedy; Gradient checking; Memory cost of storing activations
+v explain | Why does training need much more memory than inference for the same model? :: Intermediate activations must be kept for the backward pass, and gradients plus optimiser state are stored for every parameter.
+v do | Derive the gradient of softmax followed by cross-entropy with respect to the logits. :: It is simply predicted probabilities minus the one-hot label.
+### Optimizers and schedules | C
+Gradient descent in deep learning; Optimizers; SGD with momentum; Adam; AdamW and decoupled weight decay; Learning rate; Learning rate finder sweep; Warm-up; Cosine and step decay; Batch size; Relationship between batch size and learning rate; Epochs; Steps vs epochs; Gradient accumulation to simulate larger batches
+v explain | How does AdamW differ from Adam with L2 regularisation? :: AdamW applies weight decay directly to the weights instead of through the gradient, so the decay is not rescaled by Adam's adaptive step and behaves as intended.
+v do | 50,000 images, batch size 128, 10 epochs: how many optimiser steps? :: ceil(50,000 / 128) = 391 per epoch, so 3,910.
+
+## Making training work
+> These techniques decide whether a network trains at all, and whether it generalises.
+### Initialisation and normalisation | C
+Weight initialization; Breaking symmetry; Xavier and He initialisation; Batch normalization; Training vs inference behaviour of batch norm; Layer normalisation; RMSNorm ~I; Pre-norm vs post-norm ~A; Input normalisation
+v explain | Why can't all weights start at zero? :: Every neuron in a layer would compute the same output and receive the same gradient, so they would stay identical for ever.
+v do | Run a model containing dropout and batch norm in train mode and in eval mode on one sample. :: Outputs differ. Train mode drops units and uses batch statistics; eval mode is deterministic and uses running averages.
+### Regularisation and generalisation | C
+Dropout; Weight decay; Data augmentation; Early stopping; Label noise; Mixup (awareness) ~O; Model capacity vs dataset size; Validation curves; Ensembling ~O
+v explain | What does dropout do, and what must change at inference? :: It randomly zeroes activations in training so units cannot rely on each other. At inference it is disabled; scaling is handled during training (inverted dropout).
+v do | Train with and without augmentation on a small image set and compare the train-validation gap. :: Augmentation lowers training accuracy slightly and narrows the gap.
+### Debugging training runs | C
+Overfitting a single batch first; Checking the initial loss; Inspecting inputs after preprocessing; Reading loss curves; Detecting NaN and infinity; Monitoring gradient norms; Shape and broadcasting bugs; Forgetting zero_grad; Forgetting eval mode; Wrong label alignment; Changing one thing at a time
+v explain | The loss will not drop below 2.30 on 10 classes. What do you check first? :: The model is predicting uniformly. Try to overfit one batch. If that fails, check labels, learning rate, whether parameters are in the optimiser and whether gradients are non-zero.
+v apply | Validation loss is lower than training loss from the start. Is that a bug? :: Often not. Dropout and augmentation make training harder, and training loss is averaged during the epoch while validation is measured after it. Check also for an easier or leaking validation set.
+
+## PyTorch fundamentals
+> PyTorch is the working language of modern AI. Write the loop yourself before using any trainer abstraction.
+### Tensors | C
+PyTorch fundamentals; Tensors; Creating tensors and dtypes; Tensor operations; Reshape, view and permute; Contiguity; Broadcasting; Indexing and masking; Moving between NumPy and PyTorch; Device placement; In-place operations and their risk; `torch.no_grad` and `inference_mode`
+v explain | What is the difference between `view` and `reshape`? :: view requires compatible contiguous memory and never copies. reshape returns a view when possible and otherwise copies.
+v do | Convert a batch of images from (N, H, W, C) to (N, C, H, W). :: `x.permute(0, 3, 1, 2)`. Using reshape would keep the shape right but scramble the pixels.
+### Autograd and nn.Module | C
+Autograd; `requires_grad` and leaf tensors; `backward()` and `.grad`; Gradient accumulation by default; `detach()`; nn.Module; Parameters and buffers; `forward` and why you call the module; nn.Sequential; Registering submodules and ModuleList; `state_dict`; Hooks ~A; Custom autograd functions ~O
+v explain | Why must you call `optimizer.zero_grad()` in each step? :: `backward()` adds to existing gradients. Without clearing them, each step uses the sum of all previous gradients.
+v do | Store layers in a plain Python list inside a module and print `len(list(model.parameters()))`. :: Those layers are missing because only attributes that are modules are registered. Use `nn.ModuleList`.
+### Datasets, loops and checkpoints | C
+Datasets and DataLoaders; `__len__` and `__getitem__`; Batching and collate functions; Shuffling; Worker processes and pinned memory; Training loops; Optimizers step order; Training and inference modes; Evaluation loop; Saving and loading models; Model checkpoints; Resuming with optimiser and scheduler state; Seeding and determinism; Safe loading of weights from untrusted files; Experiment logging
+v explain | Why should you avoid loading a pickled checkpoint from an unknown source? :: Unpickling can run arbitrary code. Load weights only, or use the safetensors format, which stores raw tensors without executable content.
+v do | Write a training loop from memory with the five steps in the right order. :: Zero gradients, forward pass, loss, backward pass, optimiser step. The scheduler steps after the optimiser.
+
+## Hardware and efficiency
+> Compute is the main cost in AI. Engineers who know where it goes save real money.
+### GPU computing | C
+GPU and CPU; Why GPUs suit matrix work; CUDA fundamentals; Device memory vs system memory; Moving data and transfer cost; Out-of-memory errors and remedies; Utilisation vs memory use; CPU-bound data loading; Alternatives: Apple MPS, AMD ROCm, TPUs ~I; Estimating model memory from parameters and dtype
+v explain | nvidia-smi shows 95% memory used and 20% utilisation. What does it suggest? :: The model fits, but the GPU is often waiting, commonly for data loading or preprocessing. Profile the input pipeline.
+v do | Estimate memory to hold the weights of a 7-billion-parameter model in float32, float16 and 4-bit. :: 28 GB, 14 GB and about 3.5 GB, before overheads, activations and caches.
+### Faster and larger training | I
+Mixed precision with bfloat16 or float16; Loss scaling ~A; `torch.compile`; Gradient checkpointing ~A; Data parallel vs model parallel; Distributed data parallel basics ~A; Profiling a training step; Cost per experiment; Choosing a smaller model first
+v explain | What does mixed precision change, and what is the benefit? :: Most operations run in 16-bit while sensitive ones stay in 32-bit. It reduces memory and speeds up training on supported hardware with little or no quality loss.
+v do | Time an epoch with 0, 2 and 4 data-loading workers and explain the result. :: Time falls until loading is no longer the bottleneck, then stays flat or worsens.
+
+## Architectures and transfer
+> You will rarely design an architecture, but you must choose, adapt and reason about them.
+### Convolutional networks | I
+Convolution and locality; Kernels, stride and padding; Feature maps and channels; Pooling; Weight sharing; Residual networks; Output shape calculation; Vision transformers (awareness); When CNNs are still a good choice
+v explain | Why do convolutions need far fewer parameters than a fully connected layer on images? :: The same small kernel is applied at every position, so weights are shared and each output looks only at a local region.
+v do | Compute the output size for a 32×32 input with a 3×3 kernel, stride 2 and padding 1. :: floor((32 + 2 − 3) / 2) + 1 = 16, so 16×16.
+### Transfer learning | C
+Transfer learning; Pretrained backbones; Feature extraction vs fine-tuning; Freezing layers; Replacing the head; Discriminative learning rates ~I; Matching preprocessing to the pretrained model; How much data is enough; Licence of the pretrained weights
+v explain | You have 800 labelled images. Why start from a pretrained model? :: It already encodes general visual features, so only a small part must be learned from your data. Training from scratch would overfit.
+v do | Freeze a pretrained backbone, replace the head for 5 classes and confirm which parameters train. :: Only the new head's parameters have `requires_grad=True`.
+### TensorFlow and Keras awareness | O
+TensorFlow and Keras positioning; Keras Sequential and functional APIs; compile, fit and evaluate; Keras 3 multi-backend support; Mapping Keras concepts to PyTorch; JAX (awareness); Converting models with ONNX; When a job requires TensorFlow
+v explain | How does `model.fit` in Keras compare to a PyTorch loop? :: fit hides the loop and offers callbacks. PyTorch usually shows the loop explicitly, which costs more code and gives more control.
+v do | Write the same two-layer classifier in Keras and PyTorch and compare parameter counts. :: The counts match, which confirms that the architectures are equal.

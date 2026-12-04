@@ -1,0 +1,386 @@
+=== code | b | 2 | Cosine similarity and top-k
+@problem
+Write `cosine(a, b)` and `top_k(query, vectors, k)` in pure Python. `top_k` returns a list of `(index, similarity)` pairs sorted by similarity from high to low, with ties broken by the lower index. Similarities are rounded to 4 decimals in the output of `top_k`. A zero vector has similarity 0.0 with everything.
+@input
+A query list of floats, a list of vectors with the same length, and an integer k.
+@constraints
+- No NumPy
+- Raise `ValueError` if two vectors have different lengths
+- If k is larger than the number of vectors, return all of them
+@starter
+def cosine(a, b):
+    raise NotImplementedError
+
+
+def top_k(query, vectors, k):
+    raise NotImplementedError
+@solution
+import math
+
+
+def cosine(a, b):
+    if len(a) != len(b):
+        raise ValueError(f"length mismatch: {len(a)} vs {len(b)}")
+    dot = sum(x * y for x, y in zip(a, b))
+    norm = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b))
+    return dot / norm if norm else 0.0
+
+
+def top_k(query, vectors, k):
+    scored = [(i, round(cosine(query, v), 4)) for i, v in enumerate(vectors)]
+    scored.sort(key=lambda pair: (-pair[1], pair[0]))
+    return scored[:k]
+@tests
+import pytest
+from exercise import cosine, top_k
+
+
+def test_parallel_vectors():
+    assert cosine([1, 2], [2, 4]) == pytest.approx(1.0)
+
+
+def test_orthogonal_and_opposite():
+    assert cosine([1, 0], [0, 5]) == pytest.approx(0.0)
+    assert cosine([1, 0], [-3, 0]) == pytest.approx(-1.0)
+
+
+def test_zero_vector_is_safe():
+    assert cosine([0, 0], [1, 1]) == 0.0
+
+
+def test_length_mismatch():
+    with pytest.raises(ValueError):
+        cosine([1], [1, 2])
+
+
+def test_top_k_order_and_ties():
+    vectors = [[0, 1], [2, 0], [1, 0], [1, 1]]
+    assert top_k([1, 0], vectors, 3) == [(1, 1.0), (2, 1.0), (3, 0.7071)]
+
+
+def test_k_larger_than_collection():
+    assert len(top_k([1, 0], [[1, 0]], 10)) == 1
+@demo
+documents = {"cats": [0.9, 0.1, 0.0], "dogs": [0.8, 0.3, 0.1], "finance": [0.0, 0.2, 0.95]}
+names = list(documents)
+for index, score in top_k([1.0, 0.2, 0.0], list(documents.values()), k=2):
+    print(f"{names[index]:8} {score:.4f}")
+@edge
+- Zero vector
+- k greater than the number of vectors
+- Equal scores
+@explain
+Cosine is the dot product divided by both lengths. The sort key negates the score so that one ascending sort gives highest first with the lowest index breaking ties. This is an exact nearest-neighbour search, the baseline that every vector index is measured against.
+@criteria
+- All tests pass
+- You can state the cost of `top_k` in terms of n and d
+
+=== code | i | 5 | Bayes by formula and by simulation
+@problem
+Write `posterior(prior, sensitivity, false_positive_rate)` returning P(condition | positive). Then write `simulate(prior, sensitivity, false_positive_rate, n, seed)` that estimates the same value by simulating n people with `random.Random(seed)`.
+@input
+Probabilities between 0 and 1 and an integer n.
+@constraints
+- Return 0.0 from both functions if no positives are possible or observed
+- For each simulated person draw the condition first, then the test result
+@starter
+import random
+
+
+def posterior(prior, sensitivity, false_positive_rate):
+    raise NotImplementedError
+
+
+def simulate(prior, sensitivity, false_positive_rate, n, seed=0):
+    raise NotImplementedError
+@solution
+import random
+
+
+def posterior(prior, sensitivity, false_positive_rate):
+    true_positive = prior * sensitivity
+    false_positive = (1 - prior) * false_positive_rate
+    evidence = true_positive + false_positive
+    return true_positive / evidence if evidence else 0.0
+
+
+def simulate(prior, sensitivity, false_positive_rate, n, seed=0):
+    rng = random.Random(seed)
+    positives = true_positives = 0
+    for _ in range(n):
+        has_condition = rng.random() < prior
+        rate = sensitivity if has_condition else false_positive_rate
+        if rng.random() < rate:
+            positives += 1
+            true_positives += has_condition
+    return true_positives / positives if positives else 0.0
+@tests
+import pytest
+from exercise import posterior, simulate
+
+
+def test_fraud_example():
+    assert posterior(0.01, 0.9, 0.05) == pytest.approx(0.1538, abs=1e-4)
+
+
+def test_certain_prior():
+    assert posterior(1.0, 0.5, 0.5) == pytest.approx(1.0)
+
+
+def test_no_positives_possible():
+    assert posterior(0.0, 0.9, 0.0) == 0.0
+
+
+def test_perfect_specificity_means_certainty():
+    assert posterior(0.001, 0.1, 0.0) == pytest.approx(1.0)
+
+
+def test_simulation_agrees_with_formula():
+    assert simulate(0.1, 0.8, 0.1, 60_000, seed=1) == pytest.approx(posterior(0.1, 0.8, 0.1), abs=0.02)
+
+
+def test_simulation_without_positives():
+    assert simulate(0.0, 1.0, 0.0, 100) == 0.0
+@demo
+for prior in (0.001, 0.01, 0.1, 0.5):
+    print(f"prior={prior:<6} posterior={posterior(prior, 0.95, 0.05):.3f}")
+@edge
+- Prior of 0 or 1
+- False positive rate of 0
+@explain
+The denominator is the law of total probability: positives from people with the condition plus positives from people without it. The table in the demo shows the posterior moving from 2% to 95% with the same test, which is why precision must be reported at the real base rate.
+@criteria
+- All tests pass
+- You can explain the demo table to someone without using the word "Bayes"
+
+=== code | a | 8 | Gradient descent with a numerical check
+@problem
+Fit `y = w·x + b` by minimising mean squared error with gradient descent. Write `gradients(w, b, xs, ys)` (analytic), `numeric_gradients(w, b, xs, ys, eps)` (central differences) and `fit(xs, ys, lr, steps)` returning `(w, b)` starting from zero.
+@input
+Two equal-length lists of floats, a learning rate and a number of steps.
+@constraints
+- Pure Python
+- The two gradient functions must agree to 4 decimals
+@starter
+def loss(w, b, xs, ys):
+    return sum((w * x + b - y) ** 2 for x, y in zip(xs, ys)) / len(xs)
+
+
+def gradients(w, b, xs, ys):
+    raise NotImplementedError
+
+
+def numeric_gradients(w, b, xs, ys, eps=1e-5):
+    raise NotImplementedError
+
+
+def fit(xs, ys, lr=0.05, steps=2000):
+    raise NotImplementedError
+@solution
+def loss(w, b, xs, ys):
+    return sum((w * x + b - y) ** 2 for x, y in zip(xs, ys)) / len(xs)
+
+
+def gradients(w, b, xs, ys):
+    n = len(xs)
+    errors = [w * x + b - y for x, y in zip(xs, ys)]
+    return (2 / n * sum(e * x for e, x in zip(errors, xs)), 2 / n * sum(errors))
+
+
+def numeric_gradients(w, b, xs, ys, eps=1e-5):
+    dw = (loss(w + eps, b, xs, ys) - loss(w - eps, b, xs, ys)) / (2 * eps)
+    db = (loss(w, b + eps, xs, ys) - loss(w, b - eps, xs, ys)) / (2 * eps)
+    return dw, db
+
+
+def fit(xs, ys, lr=0.05, steps=2000):
+    w = b = 0.0
+    for _ in range(steps):
+        dw, db = gradients(w, b, xs, ys)
+        w -= lr * dw
+        b -= lr * db
+    return w, b
+@tests
+import pytest
+from exercise import fit, gradients, loss, numeric_gradients
+
+XS = [0.0, 1.0, 2.0, 3.0]
+YS = [1.0, 3.0, 5.0, 7.0]
+
+
+def test_analytic_matches_numeric():
+    for w, b in [(0.0, 0.0), (1.5, -2.0), (-3.0, 4.0)]:
+        assert gradients(w, b, XS, YS) == pytest.approx(numeric_gradients(w, b, XS, YS), abs=1e-4)
+
+
+def test_gradient_is_zero_at_the_solution():
+    assert gradients(2.0, 1.0, XS, YS) == pytest.approx((0.0, 0.0))
+
+
+def test_recovers_line():
+    w, b = fit(XS, YS)
+    assert (w, b) == pytest.approx((2.0, 1.0), abs=1e-3)
+
+
+def test_loss_decreases():
+    assert loss(*fit(XS, YS, steps=50), XS, YS) < loss(*fit(XS, YS, steps=5), XS, YS)
+
+
+def test_large_learning_rate_diverges():
+    assert loss(*fit(XS, YS, lr=0.5, steps=50), XS, YS) > loss(0, 0, XS, YS)
+@demo
+xs, ys = [0.0, 1.0, 2.0, 3.0], [1.1, 2.9, 5.2, 6.8]
+for steps in (1, 10, 100, 2000):
+    w, b = fit(xs, ys, steps=steps)
+    print(f"steps={steps:<5} w={w:.3f} b={b:.3f} loss={loss(w, b, xs, ys):.4f}")
+@edge
+- Starting exactly at the solution gives zero gradient
+- A learning rate that is too large makes the loss grow
+@explain
+Both gradients come from the chain rule: the derivative of the square times the derivative of the prediction (x for w, 1 for b). The central difference has much lower error than a one-sided difference. Use this check for any custom loss you write later.
+@criteria
+- All tests pass
+- You can derive both gradients on paper
+- You can explain why learning rate 0.5 diverges here
+
+=== predict | i | 9 | Softmax temperature and cross-entropy
+@problem
+Predict the general pattern first (which row is sharpest, which loss is largest), then estimate the values. Run it and compare.
+@code
+import math
+
+
+def softmax(scores, temperature=1.0):
+    scaled = [s / temperature for s in scores]
+    top = max(scaled)
+    exps = [math.exp(s - top) for s in scaled]
+    return [e / sum(exps) for e in exps]
+
+
+scores = [2.0, 1.0, 0.0]
+for t in (0.5, 1.0, 5.0):
+    p = softmax(scores, t)
+    entropy = -sum(x * math.log(x) for x in p)
+    print(t, [round(x, 3) for x in p], "entropy", round(entropy, 3))
+
+p = softmax(scores)
+print([round(-math.log(x), 3) for x in p])
+print(round(math.exp(-math.log(0.25)), 2))
+@explain
+Low temperature concentrates probability on the highest score and lowers entropy; high temperature flattens it. The cross-entropy loss for each possible true class is −log(p), so the least likely class costs the most. The last line shows that perplexity undoes the logarithm: a probability of 0.25 behaves like a choice among four equal options. Subtracting the maximum before exponentiating avoids overflow without changing the result.
+@criteria
+- Correct ordering of sharpness and entropy predicted
+- You can explain why subtracting the maximum is safe
+
+=== debug | i | 6 | The confidence interval that was too narrow
+@problem
+This function reports a 95% bootstrap interval for the accuracy difference between two models evaluated on the same examples. It reports "significant" far too often, and the estimate changes wildly between runs. Find the three mistakes.
+@code
+import random
+
+
+def diff_interval(a, b, rounds=20):
+    """a and b are lists of 0/1 correctness for the same examples."""
+    diffs = []
+    n = len(a)
+    for _ in range(rounds):
+        sa = random.choices(a, k=n * 10)
+        sb = random.choices(b, k=n * 10)
+        diffs.append(sum(sb) / len(sb) - sum(sa) / len(sa))
+    diffs.sort()
+    return diffs[0], diffs[-1]
+
+
+if __name__ == "__main__":
+    a = [1] * 78 + [0] * 22
+    b = [1] * 80 + [0] * 20
+    print(diff_interval(a, b))
+@solution
+import random
+
+
+def diff_interval(a, b, rounds=4000, seed=0):
+    """a and b are lists of 0/1 correctness for the same examples."""
+    if len(a) != len(b):
+        raise ValueError("paired comparison needs equal lengths")
+    rng = random.Random(seed)
+    n = len(a)
+    per_example = [y - x for x, y in zip(a, b)]
+    diffs = sorted(sum(rng.choices(per_example, k=n)) / n for _ in range(rounds))
+    return diffs[int(0.025 * rounds)], diffs[int(0.975 * rounds) - 1]
+
+
+if __name__ == "__main__":
+    rng = random.Random(3)
+    a = [1] * 78 + [0] * 22
+    b = [1] * 80 + [0] * 20
+    rng.shuffle(b)
+    low, high = diff_interval(a, b)
+    print(f"difference 0.02, 95% interval [{low:.2f}, {high:.2f}]")
+@tests
+from exercise import diff_interval
+
+
+def test_is_reproducible():
+    a, b = [1, 0] * 50, [0, 1] * 50
+    assert diff_interval(a, b) == diff_interval(a, b)
+
+
+def test_interval_has_realistic_width():
+    a = [1, 0] * 50
+    b = [0, 1] * 50
+    low, high = diff_interval(a, b)
+    assert low < -0.1 and high > 0.1
+
+
+def test_identical_models_have_zero_width():
+    a = [1, 0, 1, 1] * 25
+    assert diff_interval(a, list(a)) == (0.0, 0.0)
+@explain
+1. Resampling `n * 10` items pretends you have ten times more data, which shrinks the interval by about √10. 2. The models were scored on the same examples, so resampling them independently throws away the pairing; resample the per-example difference instead. 3. Twenty rounds with the minimum and maximum is neither stable nor a 95% interval; use thousands of rounds and the 2.5 and 97.5 percentiles. A seed makes the report reproducible.
+@criteria
+- All tests pass
+- You can explain why pairing usually narrows the interval honestly
+
+=== implement | i | 7 | Visualise gradient descent
+@problem
+Plot the path of gradient descent on `f(x, y) = x² + 10y²` from the point (9, 2) for learning rates 0.01, 0.05, 0.09 and 0.11. Draw contour lines and overlay each path. Under the figure, write two sentences per learning rate.
+@expect
+Four panels: 0.01 creeps, 0.05 converges directly, 0.09 zigzags across the narrow direction but converges, 0.11 diverges along y.
+@solution
+The gradient is (2x, 20y). The y-update multiplies y by (1 − 20·lr) each step: 0.8 at 0.01, 0 at 0.05, −0.8 at 0.09 and −1.2 at 0.11. A factor with absolute value above 1 diverges, and a negative factor changes sign every step, which is the zigzag. The x-update factor is (1 − 2·lr), always close to 1, so x is the slow direction. Rescaling y so both directions have equal curvature removes the conflict, which is what feature standardisation does.
+@explain
+The steepest direction limits the learning rate while the flattest direction determines the number of steps. This single picture explains feature scaling, momentum and adaptive optimisers.
+@criteria
+- Four labelled panels with equal axis limits
+- Diverging run identified with the numeric reason
+- A sentence connecting the result to feature scaling
+
+=== scenario | a | 6 | Is the new prompt better?
+@problem
+A team ran two prompts on 150 support questions, each question once per prompt. Prompt A was judged correct on 111 and prompt B on 120. The product manager wants to switch today. On 21 questions only B was right and on 12 only A was right. Advise the team with numbers.
+@expect
+A paired analysis using the disagreements, an honest statement of uncertainty, and a practical recommendation that accounts for risk and cost.
+@solution
+The observed gain is 6 points (74% to 80%). In a paired design only the 33 disagreements matter: 21 against 12. If the prompts were equally good, each disagreement would be a fair coin. The chance of a split at least this uneven in either direction is about 0.16 (exact binomial, two-sided), so the evidence is suggestive, not conclusive. A paired bootstrap interval for the gain is roughly −1 to +13 points. Recommendation: do not claim a 6-point improvement. If B has no extra cost or risk, release it behind an A/B split or collect another 200–300 questions first. Also inspect the 12 cases that got worse: one severe regression can matter more than nine small wins. Repeat each generation several times, because a single sample per question mixes prompt quality with sampling noise.
+@explain
+Significance and decision are different questions. Weak evidence can still justify a cheap, reversible change, and strong evidence may not justify a risky one.
+@criteria
+- Uses the paired disagreements
+- Gives an interval or p-value in the right range
+- Recommends inspecting regressions
+- Separates evidence from decision
+
+=== design | i | 2 | Choosing a similarity measure
+@problem
+You are building recommendations from two embedding sources: (a) sentence embeddings normalised by the provider, and (b) item vectors from matrix factorisation, whose length grows with item popularity. Choose a similarity measure for each and explain what would go wrong with the alternative.
+@expect
+A justified choice for each source that mentions vector length and its meaning.
+@solution
+(a) Vectors are unit length, so cosine, dot product and Euclidean distance give the same ranking; choose dot product because it is cheapest, and record the assumption in a test that checks the norms. (b) Length encodes popularity. Dot product favours popular items, which often improves click-through but reduces discovery; cosine removes popularity and surfaces niche items that match taste. Choose by product goal and measure both offline and online. A common compromise is cosine for retrieving candidates, with popularity added as an explicit feature in a later ranking step, so the trade-off is visible and tunable.
+@explain
+The measure is a modelling decision about whether magnitude carries meaning. Making that decision explicit avoids accidental popularity bias.
+@criteria
+- Recognises equivalence for unit vectors
+- Explains popularity bias
+- Proposes a way to verify the assumption

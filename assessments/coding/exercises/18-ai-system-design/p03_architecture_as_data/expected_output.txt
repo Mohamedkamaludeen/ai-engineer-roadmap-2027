@@ -1,0 +1,2 @@
+before  97.4100%  about 18.9 h down per month  single points: ['database', 'primary model', 'reranker']
+after   99.8925%  about 0.8 h down per month  single points: ['database']

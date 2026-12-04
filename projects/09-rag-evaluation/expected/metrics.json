@@ -1,0 +1,40 @@
+{
+  "questions": 37,
+  "answerable": 33,
+  "recall@1": 0.833,
+  "mrr@1": 0.848,
+  "ndcg@1": 0.848,
+  "recall@3": 0.879,
+  "mrr@3": 0.864,
+  "ndcg@3": 0.868,
+  "recall@5": 0.939,
+  "mrr@5": 0.876,
+  "ndcg@5": 0.891,
+  "faithfulness": 0.806,
+  "citation_precision": 0.774,
+  "correctness": 0.676,
+  "false_abstention_rate": 0.121,
+  "missed_abstention_rate": 0.5,
+  "correctness_by_type": {
+    "attack": 1.0,
+    "fact": 0.9,
+    "history": 1.0,
+    "identifier": 1.0,
+    "multi": 0.0,
+    "paraphrase": 0.667,
+    "reasoning": 0.5,
+    "table": 0.5,
+    "unanswerable": 0.5
+  },
+  "failures_by_stage": {
+    "content": 1,
+    "generation": 9,
+    "retrieval": 2
+  },
+  "judge": {
+    "agreement": 0.73,
+    "accepts_good_answers": 0.96,
+    "detects_bad_answers": 0.25,
+    "pass_rate_reported": 0.892
+  }
+}

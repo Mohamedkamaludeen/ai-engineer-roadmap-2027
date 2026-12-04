@@ -1,0 +1,106 @@
+@id 15
+@slug cloud-ai
+@title Cloud AI Engineering
+@short Cloud AI
+@stage production-ai-engineer
+@badge cloud-ai-architect
+@summary Deploy AI systems on AWS, Azure or Google Cloud using provider-neutral concepts: managed models, storage, search, identity, private networking, serverless and Kubernetes, infrastructure as code, cost control and recovery.
+@milestone You can design one AI system three times, once per cloud, and explain what stays the same, what changes, and what it costs.
+@objectives
+- Map AI building blocks to equivalent services on AWS, Azure and Google Cloud
+- Deploy managed models and custom containers with least-privilege identity and private connectivity
+- Choose storage, database and vector search services for an AI workload
+- Select between serverless, containers and Kubernetes for each component
+- Describe the whole environment in Terraform and deliver it through CI/CD
+- Control cost with quotas, budgets, tagging and the right pricing model
+- Plan security, monitoring and disaster recovery for models, indexes and prompts
+@prereq
+- Module 14: serving, release strategies and observability
+- Module 09: retrieval components
+- Practical experience with at least one cloud; learn the second and third by comparison
+@reuse
+- Your AWS and Azure experience covers most of this module; concentrate on AI-specific quotas, GPUs, data flows and pricing
+- Well-architected reviews apply with additional questions about models and data
+@extend
+- Model quota and region availability can decide the architecture
+- Data-processing terms and residency of prompts need explicit review
+- GPU capacity is not always available on demand
+@exercises
+- Draw one RAG architecture on all three clouds with service names, then mark the parts that are portable
+- Deploy a small API with managed identity and no stored keys
+- Write Terraform for storage, database, identity and one container service, then destroy and recreate the environment
+- Set a budget alert and trigger it deliberately in a sandbox account
+- Build Project 14 (Cloud-Deployed RAG Application)
+
+## Cloud AI architecture
+> Learn the roles of components first. Service names are then a lookup table.
+### Reference architecture | C
+Cloud AI architecture; Control plane vs data plane; Ingestion, index, model, application and observability parts; Mapping services across AWS, Azure and Google Cloud; Regions and model availability; Accounts, subscriptions and projects per environment; Landing zones (awareness) ~I; Shared responsibility for AI services; Portable and provider-specific parts; Avoiding accidental lock-in; Multi-cloud: good and bad reasons
+v explain | Why can the choice of region change an AI architecture? :: Models, GPU types, quotas and search features differ by region, and data may have to stay in a country. You may need another model, another region or cross-region inference with legal review.
+v do | Fill in a table for object storage, managed models, container platform, secrets, queue, relational database and vector search on three clouds. :: For example S3, Blob Storage, Cloud Storage; Bedrock, Azure AI Foundry, Vertex AI; ECS/EKS, Container Apps/AKS, Cloud Run/GKE; and so on.
+### Managed model APIs | C
+Managed model APIs; Amazon Bedrock; Azure AI Foundry and Azure OpenAI deployments; Vertex AI with Gemini and partner models; On-demand vs provisioned throughput; Token quotas and rate limits; Cross-region inference; Content filters; Data use and retention terms; Model lifecycle and retirement dates; Task services for speech, vision, translation and documents; Marketplace models ~I
+v explain | When is provisioned throughput worth it? :: With stable high load, when guaranteed capacity and predictable latency matter and average utilisation is high enough to beat pay-per-token. Calculate the break-even from real traffic.
+v do | Call the same prompt on two clouds' managed model services using identity-based authentication. :: No API key is stored in code or environment files; the role or identity grants access.
+
+## Compute
+> Match the platform to start-up time, duration, state and hardware needs.
+### Model deployment options | C
+Model deployment; Managed endpoints (SageMaker, Azure ML, Vertex AI endpoints); Serverless inference; Containers on managed platforms; GPU containers; Kubernetes with GPU nodes; Batch inference jobs; Instance families and accelerators; Scale to zero and cold starts; Choosing by traffic shape
+v explain | When would you choose a managed endpoint over your own Kubernetes deployment? :: When the team wants scaling, patching and rollout features without operating GPUs, and accepts higher unit cost and less control.
+v apply | Choose compute for: a small internal classifier used 50 times a day, an API with constant traffic, a nightly GPU job. :: Serverless function or container with scale to zero; always-on container service; batch job with interruptible GPU capacity.
+### Serverless and containers | C
+Serverless AI workloads; Function limits: duration, memory, package size and streaming; Event-driven ingestion; Containers; Image registries; Cloud Run, Container Apps, App Runner and ECS; Concurrency settings for I/O-heavy services; Connection pools in serverless; Kubernetes; When Kubernetes is justified; GPU scheduling on Kubernetes
+v explain | Why can an async container with concurrency 80 be cheaper than functions for an LLM gateway? :: The service mostly waits for the model. One container instance handles many waiting requests, while one function instance per request is paid for during the waiting time.
+v do | Deploy a container service and test streaming, the request timeout and concurrency with 50 parallel calls. :: You know the platform's limits for long responses before users find them.
+
+## Data services
+> The model is replaceable. The data layer is where your system lives.
+### Storage, databases and search | C
+Data storage; Object storage; Lifecycle rules and versioning; Event notifications; Managed databases; PostgreSQL with pgvector on each cloud; NoSQL for sessions and state; Vector search services: OpenSearch, Azure AI Search, Vertex AI Vector Search; Managed RAG services and their limits; Caches; Encryption at rest and customer-managed keys; Backups; Data residency; Transfer cost between zones and regions
+v explain | Which questions decide between a managed knowledge base and your own pipeline? :: Control over parsing, chunking and ranking; permission model; supported sources; evaluation access; cost at your scale; and how you would move out.
+v do | Build an event-driven flow: a file arrives in object storage, a queue receives an event, and a worker processes it once. :: Uploading the same file twice does not create duplicate chunks, and failures end in a dead-letter queue.
+
+## Identity, secrets and networking
+> Most serious cloud incidents are identity mistakes, not exotic attacks.
+### Identity and secrets | C
+Identity and access management; Roles for workloads instead of keys; Managed identities and workload identity federation; Least privilege for model access; Separating deploy and run permissions; Secrets management; Rotation; Short-lived credentials in CI; Per-user authorisation behind a service identity; Audit logs; Policy guardrails at organisation level ~I
+v explain | Why use workload identity federation for GitHub Actions? :: The pipeline exchanges a short-lived identity token for cloud credentials, so no long-lived key is stored in the repository and access can be limited to one branch or environment.
+v do | Write a minimal policy that lets a service call exactly one model and read one bucket prefix. :: Calling another model or reading another prefix is denied and visible in the audit log.
+### Networking | C
+Networking for AI services; Private endpoints; Virtual networks and subnets; Private access to model APIs; Egress control and allow-lists; DNS for private endpoints; Load balancers and streaming timeouts; Web application firewall; TLS everywhere; Cost of NAT and data transfer; Hybrid connections to on-premises data ~I
+v explain | What does a private endpoint change when calling a managed model? :: Traffic stays on the provider's private network and the service can refuse public access. It does not replace authorisation or change the terms for data use.
+v do | Explain with a diagram how a container without internet access reaches object storage, secrets and the model API. :: Each dependency has a private endpoint or gateway, and everything else is blocked.
+
+## Operations
+> A cloud AI system needs the same discipline as any service, plus token and GPU economics.
+### Monitoring and logging | C
+Monitoring; Logging; Cloud-native tools vs OpenTelemetry; Model invocation logs and sensitive content; Dashboards per environment; Quota usage alerts; GPU metrics; Synthetic checks; Retention and cost of logs; Central security logs
+v explain | Why do you need an alert on quota usage in addition to errors? :: Rate-limit errors appear when users are already affected. An alert at 70% leaves time to request more quota, shift load or change the model.
+v do | Create an alert for tokens per minute at 70% of the limit and test it with a load script. :: The alert fires before the first 429 response.
+### Cost optimization | C
+Cost optimization; Cost model of an AI system: tokens, GPU hours, search units, storage, transfer and logs; Tagging and cost allocation; Budgets and automated limits; On-demand, reserved and spot pricing; Idle resources; Environment schedules; Cheaper models and caching; Forecasting with unit costs; Reviewing cost in architecture decisions
+v explain | Which AI resources are typically expensive while nobody uses them? :: GPU endpoints, provisioned model throughput, vector search clusters with minimum units, NAT gateways and idle development environments.
+v do | Build a monthly cost estimate for a RAG system with 50,000 questions and 2 million chunks. :: The estimate lists model tokens, embeddings, search, database, containers, storage, transfer and logging with assumptions and a range.
+
+## Security and resilience
+> Design for misuse, for failure and for recovery before the first customer.
+### Cloud security for AI | C
+Security baseline; Threat model for a cloud AI system; Data classification; Encryption in transit and at rest; Key management; Public exposure checks; Container and dependency scanning; Protecting model artefacts; Rate limits against cost attacks; Incident response in the cloud; Compliance evidence ~I
+v explain | What is a cost attack on an LLM endpoint, and how do you limit it? :: Someone sends many or very long requests to create high bills. Use authentication, limits per user and tenant, maximum tokens, budgets with automatic action and anomaly alerts.
+v do | Review an architecture with ten security questions and list the three most serious gaps. :: Each gap has an attack scenario, an effect and a fix.
+### Disaster recovery | I
+Disaster recovery; Recovery time and recovery point objectives; What to back up: documents, database, prompts, evaluation sets, configuration; Rebuilding an index vs restoring it; Multi-zone and multi-region; Second model in another region; Failover tests; Runbooks; Cost of standby
+v explain | Why is a vector index often treated differently from a database in recovery plans? :: It can be derived again from source documents, but re-embedding millions of chunks may take hours and cost money. Compare rebuild time with the recovery objective before deciding to skip backups.
+v do | Delete a test environment and restore it from code and backups while measuring time. :: The measured time is compared with the objective, and missing manual steps are written into code.
+
+## Delivery
+> If it is not in code, it does not exist.
+### Infrastructure as Code | C
+Infrastructure as Code; Terraform: providers, resources, state and modules; Remote state and locking; Variables per environment; Plan review; Drift detection; Policy checks; Importing existing resources; Alternatives: Bicep, CloudFormation, CDK and Pulumi (awareness) ~O; Handling secrets in state; Destroying safely
+v explain | Why must Terraform state be protected like a secret? :: It can contain resource details and sensitive values in plain text, and whoever changes it can influence the infrastructure. Use encrypted remote storage, locking and restricted access.
+v do | Create two environments from one module with different sizes. :: The difference between the environments is only in variable files.
+### CI/CD for AI in the cloud | C
+CI/CD for AI; Build, scan, sign and push images; Plan and apply with approval; Deploying prompts and indexes; Evaluation as a deployment step; Canary support of the platform; Database and index migrations; Rollback across application, prompt and index; Ephemeral test environments ~I; Production architecture review checklist
+v explain | What must a rollback of a cloud RAG application consider besides the container image? :: The prompt and model configuration, index version, database schema and infrastructure changes must match the old image.
+v do | Extend a pipeline so that it creates a temporary environment, runs ten evaluation cases and removes it. :: The result appears in the pull request, and no resources remain afterwards.

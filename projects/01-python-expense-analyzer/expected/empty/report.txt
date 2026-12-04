@@ -1,0 +1,10 @@
+EXPENSE REPORT
+Valid records:       0
+Invalid records:     0
+Total:               0.00
+Average transaction: 0.00
+Highest category:    -
+
+Monthly spending
+
+Category breakdown

@@ -1,0 +1,5 @@
+id,date,description,category,amount
+S1,2027-04-01,"Tea, two cups",dining,10.005
+S2,2027-04-30,Tram,Transport,10.005
+S3,2027-05-01,Laptop,software,"1,299.99"
+S3,2027-05-02,Laptop again,software,"1,299.99"

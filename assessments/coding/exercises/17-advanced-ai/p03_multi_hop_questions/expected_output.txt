@@ -1,0 +1,2 @@
+Which suppliers share an owner with another company?
+Our Plant -> Delta Parts -> Orion -> Competitor X | evidence: ['contract-12', 'register-3', 'news-8']

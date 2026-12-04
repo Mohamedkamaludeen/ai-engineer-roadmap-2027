@@ -1,0 +1,3 @@
+epochs: 40
+loss fell by more than half: True
+accuracy improved to above 0.95: True

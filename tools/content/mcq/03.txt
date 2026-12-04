@@ -1,0 +1,141 @@
+? b 1 | An array a has shape (4, 3). Which array broadcasts with it?
++ An array of shape (3,) :: Aligned from the right, 3 matches 3 and the missing dimension counts as 1.
+- An array of shape (4,) :: Aligned from the right, 4 is compared with 3 and fails.
+- An array of shape (2, 3) :: 2 and 4 are unequal and neither is 1.
+- An array of shape (3, 4) :: Both axes mismatch.
+= Compare shapes from the last axis backward. To combine with a per-row vector of length 4, reshape it to (4, 1).
+
+? i 1 | What is printed?
+```py
+import numpy as np
+a = np.arange(5)
+b = a[1:4]
+b[0] = 99
+c = a[a > 3]
+c[0] = -1
+print(a)
+```
++ [ 0 99  2  3  4] :: Slicing returns a view, so b changes a. Boolean indexing returns a copy, so c does not.
+- [0 1 2 3 4] :: This would need the slice to be a copy.
+- [ 0 -1  2  3  4] :: The mask selection is a copy, so writing to c leaves a alone.
+- [ 0 99  2  3 -1] :: The last element would change only if c were a view.
+= When you need an independent slice, call .copy(). When you want to modify masked elements, assign through the mask: a[a > 3] = -1.
+
+? i 1 | Counts stored in an int8 array start showing negative totals. Why?
++ Fixed-width integers wrap around when they exceed 127 :: NumPy integers do not grow the way Python ints do.
+- NumPy integer arrays reserve negative values to mark missing entries after a sum :: Integer arrays have no missing-value marker.
+- int8 stores only odd numbers correctly :: All integers from −128 to 127 are representable.
+- The array was created from a generator :: The source does not affect the arithmetic.
+= Choose a dtype from the maximum value after aggregation, not from the individual values.
+
+? b 2 | Adding two Series with indexes ["a","b"] and ["b","c"] gives NaN for "a" and "c". Why?
++ pandas aligns by index label and those labels exist on one side only :: Alignment is automatic in arithmetic.
+- The two Series were created separately, so pandas cannot match their rows by position :: pandas does not match by position in arithmetic; it matches by label.
+- NaN marks rows that were modified :: NaN means a missing value.
+- pandas can only add Series of equal values :: No such rule exists.
+= Alignment protects you from adding the wrong rows, but it surprises people who expect positional behaviour. Use .add(other, fill_value=0) when absence means zero.
+
+? i 2 | orders has 10,000 rows. After orders.merge(customers, on="customer_id", how="left") there are 10,740 rows. What is the safest response?
++ Investigate duplicate customer_id values and add validate="many_to_one" :: Growth in a left join proves duplicate keys on the right side.
+- Drop duplicates from the result and continue :: This hides the cause and may remove legitimate identical orders.
+- Switch to an inner join :: An inner join also multiplies rows for duplicate keys.
+- Accept it, because a left join adds one row for every customer that has no orders :: A left join keeps the left rows; customers without orders are not added.
+= Row-count assertions around joins are the cheapest data tests with the highest value.
+
+? b 2 | You need each transaction's amount minus its customer's average amount, keeping one row per transaction. Which call fits?
++ df["amount"] - df.groupby("customer")["amount"].transform("mean") :: transform returns a value for every original row.
+- df.groupby("customer")["amount"].agg("mean") :: This returns one row per customer.
+- df["amount"].mean() - df["amount"] :: This uses the overall mean and the opposite sign.
+- df.pivot_table(index="customer", values="amount") :: This reshapes into one row per customer.
+= The choice between agg and transform is a question about the shape of the output.
+
+? a 2 | A 10-million-row DataFrame uses df.apply(f, axis=1) and takes 20 minutes. What should you try first?
++ Express f with vectorised column operations or np.select :: Column operations run in compiled code and avoid a Python call per row.
+- Run the same apply in several threads so that all CPU cores work on the rows :: The GIL keeps the Python function serial.
+- Convert the frame to strings before applying :: This increases memory and slows comparisons.
+- Split the frame into two halves and apply twice :: The total work is unchanged.
+= If the logic cannot be vectorised, consider grouping by distinct inputs, a columnar engine, or processes, in that order.
+
+? i 3 | Income is missing for 30% of loan applicants, mostly self-employed people. Which approach is most defensible?
++ Impute using training data only, add a "was missing" flag, and compare error by group :: The flag keeps the information that the value was absent, and the group check exposes bias.
+- Drop these rows so that the data is clean :: This removes a whole population from training.
+- Fill with zero :: Zero is a real income value and creates an artificial cluster.
+- Fill with the mean of the full dataset before splitting, so that every split receives exactly the same value :: It leaks test statistics into training and ignores why values are missing.
+= Missingness is information. Decide using the mechanism that produced it, not only the percentage.
+
+? b 4 | Which chart best shows whether a numeric feature is skewed?
++ A histogram :: It shows the shape of the distribution directly.
+- A pie chart :: It shows shares of a whole for a few categories.
+- A line chart of values by row number :: Row order is usually meaningless.
+- A single bar showing the mean :: It hides the shape completely.
+= Check several bin widths, since a poor choice can hide or invent structure. A log scale often reveals the form of skewed data.
+
+? i 4 | A bar chart shows accuracy of 91% and 92% with the axis starting at 90%. What is the problem?
++ Bar length encodes value, so the cut axis makes one bar look twice as tall :: A one-point difference appears as a doubling.
+- Accuracy must always be shown as a pie chart :: Pies make comparisons harder.
+- The chart needs three-dimensional bars :: 3D distorts lengths further.
+- There is no problem, because the axis is labelled and readers can calculate the real difference :: Readers perceive length before they read labels.
+= Start bars at zero, or use a dot plot with intervals when small differences matter.
+
+? i 5 | Which SQL returns the most recent order for every customer, including all its columns?
++ A CTE with ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC), filtered to 1 :: It ranks orders inside each customer and keeps the first.
+- SELECT customer_id, MAX(created_at), amount, status FROM orders GROUP BY customer_id ORDER BY MAX(created_at) DESC :: amount and status are not aggregated; most engines reject this or return arbitrary values.
+- SELECT DISTINCT customer_id FROM orders ORDER BY created_at DESC :: This returns only ids and cannot select one full row each.
+- SELECT * FROM orders ORDER BY created_at DESC LIMIT 1 :: This returns one row for the whole table.
+= The same pattern deduplicates any table. Add a tie-breaker column to the ordering so the result is deterministic.
+
+? a 5 | You predict churn as of the first day of each month. Which feature leaks?
++ Number of support tickets in the same calendar month as the prediction :: Those tickets occur after the first day, so they are unknown at prediction time.
+- Orders in the 90 days before the first of the month :: The window ends before the prediction moment.
+- Plan type valid on the last day of the previous month :: This is known at prediction time.
+- Months since signup :: It is computed from a past date.
+= For each feature ask "could I have computed this number at the moment of prediction?" The label window must start after the feature window ends.
+
+? b 6 | What distinguishes ELT from ETL?
++ ELT loads raw data into the warehouse first and transforms it there :: Transformation uses the warehouse engine and raw data stays available.
+- ELT extracts and loads data without transforming it, so analysts work only with raw tables :: It transforms after loading.
+- ETL can only process streaming data :: ETL is mostly associated with batch work.
+- ELT needs no storage for raw data :: Keeping raw data is one of its main points.
+= Keeping raw data makes it possible to rebuild derived tables when a transformation turns out to be wrong.
+
+? i 6 | A daily job appends to a table. The scheduler retries it after a timeout and the table now has duplicate rows. Which design prevents this?
++ Write to a partition for the run date and replace that partition atomically :: Rerunning gives the same final state.
+- Disable retries in the scheduler :: A transient failure then loses a day of data.
+- Run the job more often with smaller batches :: Duplicates still appear whenever a batch is retried.
+- Add SELECT DISTINCT to every downstream query so that duplicate rows never reach the dashboards :: This pushes the defect to all consumers and hides legitimate duplicates.
+= Idempotency is the property. Partition overwrite, merge by key and transactional writes are ways to get it.
+
+? a 6 | You have 40 GB of Parquet on one machine with 64 GB of memory and need daily aggregations. Which tool is the most proportionate?
++ A single-node columnar engine such as DuckDB or Polars :: It reads only the needed columns, uses all cores and needs no cluster.
+- A 20-node Spark cluster, because distributed engines are always faster on Parquet :: Cluster start-up, shuffles and operations cost more than the job needs.
+- Loading everything with pandas.read_csv :: The data is Parquet, and eager loading could exceed memory.
+- A vector database :: It is designed for similarity search, not aggregation.
+= Scale up before scaling out. Measure the largest intermediate result rather than the size on disk.
+
+? i 7 | All columns pass schema validation, yet the model degrades. Which check would most likely have caught the problem?
++ A distribution check comparing each column with a reference period :: Unit changes, new categories and default values pass type checks but shift distributions.
+- A check that column names are lower case :: This is style, not quality.
+- A check that the file extension is .parquet :: This says nothing about the values.
+- A stricter primary key constraint that rejects rows with repeated or missing identifiers :: Uniqueness was not the failure described.
+= Combine schema, volume, freshness and distribution checks. Each one detects a different class of failure.
+
+? b 7 | Which set must you use only once, at the end, to estimate generalisation?
++ The test set :: Repeated use for decisions turns it into a validation set.
+- The training set :: It is used to fit parameters.
+- The validation set :: It is used repeatedly to choose models and hyperparameters.
+- The raw dataset before cleaning :: It is the source of all splits, not an evaluation set.
+= Every decision made by looking at a score leaks information from that set into the model.
+
+? a 7 | A medical dataset has 12 images per patient. Random splitting gives 97% accuracy, but a new hospital gets 71%. What is the most likely data issue?
++ Images of the same patient were in both train and test :: The model could recognise patients instead of the condition.
+- The test set was too large :: Size does not explain the inflated estimate.
+- The images were stored as float32 :: Precision does not create a 26-point gap.
+- Stratifying on the label made the class balance in the test set differ from real hospitals :: Stratification keeps the dataset's own balance and does not create a 26-point gap by itself.
+= Split by the unit that will be new in production: patient, customer, device or document. Differences between hospitals may add to the gap, so evaluate across sites too.
+
+? i 7 | Which steps must be fitted on the training split only? (Select all that apply)
++ Computing the mean and standard deviation for scaling :: These statistics would otherwise contain test information.
++ Building a vocabulary or target encoding :: Both learn from data and leak if they see the test rows.
+- Converting a column name to lower case :: It does not learn anything from the data.
+- Parsing ISO date strings into datetimes :: It is a fixed rule applied to each row independently.
+= The rule: anything with a fit step belongs inside the training fold. Stateless row-wise transformations are safe anywhere.

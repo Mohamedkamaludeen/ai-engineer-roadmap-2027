@@ -1,0 +1,3 @@
+amount   ok
+age      ok
+items    alert

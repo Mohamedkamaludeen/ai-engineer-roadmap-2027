@@ -1,0 +1,1401 @@
+id,text,label
+A0000,urgent: the invoice for the keyboard shows the wrong amount order 22476,billing
+A0001,second message: the battery of the desk lamp lasts ten minutes,defect
+A0002,m yaccount was locked after the running shoes was ordered,account
+A0003,"hello, two fatcor codes are not accepted this is really annoying",account
+A0004,"good morinng, when will the smart scale be shipped",delivery
+A0005,a part of the desk lamp is broken I need an answer today,defect
+A0006,"good morning, can I change the delivery address for the tablet please help",delivery
+A0007,second message: is it possible to exchange the running shoes for another size,return
+A0008,"good morning, I was charged twice for the running shoes",billing
+A0009,can the smart scale be used outdoors I need an answer today. also my card was billed after I cancelled the smart scale,product question
+A0010,please send me the receipt for the keyboard,billing
+A0011,urgent: the desk lamp does not fit and should go back please help,return
+A0012,"hello, the discount code was not applied to the desk lamp",billing
+A0013,my account was locked after the backpack was ordered,account
+A0014,please delete my profile this is really annoying,account
+A0015,second message: the courier says the desk lamp was delivered but I have nothing this i sreally annoying,delivery
+A0016,"hi team, tracking for the smart scale has not moved for five days please help",delivery
+A0017,"hi team, the discount code was not applied to the coffee grinder thanks",billing
+A0018,the screen of the desk lamp is cracked out of the box,defect
+A0019,"good morning, the courier says the keyboard was delivered but I have nothing I need an answer today",delivery
+A0020,urgent: how long is the warranty of the coffee grinder,product question
+A0021,a part of the tablet is broken,defect
+A0022,urgent:I  was charged twice for the backpack order 47896. also how do I change my email address,billing
+A0023,"good morning, why did the price of the headphones go up this month order4 9210",billing
+A0024,"hi team, the courier says the smart scale wa sdelivered but I have nothing",delivery
+A0025,urgent: a part o fthe camera is broken,account
+A0026,"hello, my account was locked after the camera wsa ordered please help. also the screen of the camera is cracked out of the box",account
+A0027,the coffee grinder stopped working after two days I need an answer today. also my account was locked after the coffee grinder was ordered,defect
+A0028,the smart scale amkes a loud noise,defect
+A0029,a part of the headphones is broken. also I changed my mind about the headphones,defect
+A0030,"good morning, I was charged twice for the desk lamp thanks",return
+A0031,"hi team, does the backpack work with my phone thanks",product question
+A0032,second message: please send me the receipt for the jacket I nee dan answer today,billing
+A0033,when will the camera be shipped I need an answer today,delivery
+A0034,urgent: the battery of the smart scale lasts ten minutes please help,defect
+A0035,"hi team, the invoice for the tablet shows the wrong amount thanks",billing
+A0036,is it possible to exchange the jacket for another size I need an answer today,return
+A0037,second message: the camera has not arrived yet,delivery
+A0038,is the backpack waterproof this is really annoying. also two factor codes are not accepted,product question
+A0039,tracking for the tablet has not moved for five days,delivery
+A0040,second message: the courier says the smart scale was delivered but I have nothing,delivery
+A0041,the smart scale stopped working after two days thanks,defect
+A0042,urgent: can the smart scale be used outdoors please help. also I want to send the smart scale back,product question
+A0043,"hi team, the backpcak has not arrived yet I need an answer today",delivery
+A0044,"hello, the parcel with the smart scale was left at the wrong doo rorder 78015",delivery
+A0045,"good morning, why did the price of the jacket go up this month thanks",billing
+A0046,the tablet does not fit and should go back  Ineed an answer today,return
+A0047,second message: the invoice for the smart scale shows the wrong amount this is really annoying,billing
+A0048,"hi team, the keyboard stopped working aftre two days thanks",defect
+A0049,I cannot log in to my account I need an answer today,account
+A0050,"hi team, how do I return the desk lamp",return
+A0051,second message: tracking for the coffee grinder has not moved for five days thanks,delivery
+A0052,"good morning, the keyboard does not fit and should go back. also my card was billed after I cancelled the keyboard",return
+A0053,"good morning, a part of the jacket is broken order 50410",defect
+A0054,the discount code was not appiled to the headphones I need an answer today,delivery
+A0055,the invoice for the running shoes shows the wrong amount order 53594,billing
+A0056,"hi team, the parcel with the desk lamp was left at the rwong door order 38839",delivery
+A0057,two factor codes are not accepted. aslo is the jacket waterproof,account
+A0058,what is the difference between the headphones and the older model this is really annoying. also my card was billed after I cancelled the headphones,product question
+A0059,second message: the jacket does not fit and should go back,return
+A0060,"hi team, the screen of the backpack is cracked out of the box order 95569",defect
+A0061,"hi team, the screen of the coffee grinder is cracked out of the box",defect
+A0062,"good morning, when will the jacket be shipped this is really annoying",delivery
+A0063,urgent: my card was billed after  Icancelled the smart scale I need an answer today,billing
+A0064,"hello, which cable does the coffee grinder need I need an answer today",product question
+A0065,is it possible to exchange the camera for another size order 67917,return
+A0066,urgent: I cannot log in to my account I need an answer otday,account
+A0067,the backpack will not switch on,defect
+A0068,second message: please send me the receipt for the tablet,billing
+A0069,please send me the receipt for the smart scale,billing
+A0070,"hello, the parcel with the jacket was left at the wrong door",delivery
+A0071,"hello, I was charged twice for the running shoes",billing
+A0072,"hi team, when iwll the keyboard be shipped",delivery
+A0073,seocnd message: please send me the receipt for the coffee grinder thanks. also I changed my mind about the coffee grinder,billing
+A0074,second message: I cannot log in to my account I need an answer today,account
+A0075,"hi team, the jacket makes a loud noise this is really annoying",defect
+A0076,"hi team, the discount code was not applied to the running shoes order 60563",billing
+A0077,how long is the warranty of the desk lamp please help,product question
+A0078,urgent: I cannot log in to my account. also the discount code was not applied to the smart scale,return
+A0079,"hi team, I changed my mind abou tthe tablet I need an answer today",return
+A0080,tracking fro the camera has not moved for five days,delivery
+A0081,"hello, the headphones makes a loud noise",defect
+A0082,"good morning, my card was billed after I cancelled the jacket",billing
+A0083,how do I change my email address this is really annoying,account
+A0084,"hello, please send me the receipt for the headphones order 86847",billing
+A0085,"hi team, I changed my mind about the running shoes I need an answer today",return
+A0086,the keyboard does not fit and should go backp lease help,return
+A0087,urgent: the invoice for the backpack shows the wrong amount. also is the backpack waterproof,billing
+A0088,urgent: please delete my profile,account
+A0089,"good morning, is it possible to exchange the backpack for another size",return
+A0090,"hi team, can I change the delivery address for the desk lamp",delivery
+A0091,"hello, the headphones stopped working after two days",defect
+A0092,second message: please deletem y profile,account
+A0093,"hi team, when will the keyboard be shipped I nede an answer today",delivery
+A0094,two factor codes are not accepted thnaks,account
+A0095,I cannot log in ot my account,account
+A0096,urgent: the courier says the tablet was delivered but I have nothing,delivery
+A0097,my card was billed after I cancelled the headphones thanks,billing
+A0098,how long is the warranty of the jacket this is really annoying,product question
+A0099,urgent: the discount code was not applied to the smart scale,billing
+A0100,urgent: the jacket does not fit and should go back,return
+A0101,"good morning, when will the keyboard be shipped thanks",delivery
+A0102,"hi team, the jacket does not fit and should go back. also how do I change my email address",return
+A0103,the invoice for the desk lamp shosw the wrong amount,billing
+A0104,second message: I changed my mind about the coffee grinder,return
+A0105,second emssage: my account was locked after the tablet was ordered please help,account
+A0106,"hello, teh camera stopped working after two days thanks",defect
+A0107,second message: my account was locked after the backpack was ordered thanks,account
+A0108,urgent: the return label for the backpack does not print I need an answer today. also the backpack stopped working after two days,return
+A0109,please send me the receipt for the smart scale I need an answer today,delivery
+A0110,"good morning, a part of the camear is broken order 31906",defect
+A0111,I was charged twice for the keyboard I need an answer today,billing
+A0112,"hi team, the courier says the jacket was delivered but I have nothing. also can the jacket be used outdoors",delivery
+A0113,urgent: tracking for the smart scale has not moved for five days please help. also two factor codes are not accepted,delivery
+A0114,the screen of the running shoes is cracked out of the box,defect
+A0115,the parcel with the tablet was left at the wrong door this is really annoying,delivery
+A0116,the jacket has not arrived yet,delivery
+A0117,the parcel with the desk lamp was left at the wrong door I need an answer today,delivery
+A0118,when will the keyboard be shipped,delivery
+A0119,how do I return the coffee grinder,return
+A0120,second message: the running shoes makes a loud noise this is really annoying,defect
+A0121,"hi team, the jacket has not arrived yet",delivery
+A0122,I cannot log in to my account please help,account
+A0123,"hello, how do I change my email address this is really annoying",account
+A0124,"hi team, is it possible to exchange the smart scale for another size",return
+A0125,"good morning, how do I change my email address",account
+A0126,my card was billed after I cancelled the coffee grinder,billing
+A0127,the invoice for the backpack shows the wrong amount please help. also when will the backpack be shipped,delivery
+A0128,"hi team, the parcel with the running shoes was left at the wrong door",delivery
+A0129,urgent: my card was billed after I cancelled the desk lamp thanks,billing
+A0130,how do I return the smart scale this is really annoying,return
+A0131,the tablet will not switch on. also the parcel with the tablet was left at the wrong door,defect
+A0132,I was charged twice for the jacket please help,billing
+A0133,second message: my card was billed after I cancelled the headphones,billing
+A0134,"hi team, please delete my profile",account
+A0135,the parcel with the headphones was left at the wrong door order 75811,delivery
+A0136,"good morning, why did the price of the keyboard g oup this month I need an answer today",billing
+A0137,urgent: the scree nof the jacket is cracked out of the box,defect
+A0138,urgent: the keyboard will not switch on I need an answert oday,defect
+A0139,can I change the delivery address for the camera order 33378,delivery
+A0140,the battery of the backpack lasts ten minutes I need an answer today,defect
+A0141,urgent: can I change the delivery address for the tablet I nee dan answer today,delivery
+A0142,"good morning, the courier says the coffee grinder was delivered but I have nothing I need an answer today",delivery
+A0143,ugrent: can I change the delivery address for the tablet,delivery
+A0144,urgent: a part of teh smart scale is broken thanks,defect
+A0145,urgent: the discount code was ont applied to the smart scale,billing
+A0146,my account was locked after the smart scale was ordered. also my card was billed after I cancelled the smart scale,account
+A0147,"hi team, please send me the receipt for the tablet thanks",billing
+A0148,"hi team, when will the coffee grinder be shipped thanks. also the invoice for the coffee grinder shows the wrong amount",delivery
+A0149,"hello, can I change the edlivery address for the running shoes thanks. also my card was billed after I cancelled the running shoes",delivery
+A0150,my account was locked after the tablet was ordered,account
+A0151,second message: the discount code was not applied to the jacket this is really annoying,billing
+A0152,second message: the parcel with the desk lamp was left at the wrong door this is really annoying,delivery
+A0153,"hello, I changed my mind about the headphones",return
+A0154,"hi team, I changed my mind about the cmaera",return
+A0155,the discount code was not applied to the desk lamp order 77328,billing
+A0156,the parcel with the headphones was left at the wrong door thanks. also how do I return the headphones,delivery
+A0157,"hello, the jacket will not switch on please help",defect
+A0158,when will the tablet be shipped,delivery
+A0159,urgent: I was charged twice for the desk lamp,billing
+A0160,"hello, when will the running shoes be shipped order 95981",delivery
+A0161,"hi team, the invoice for the desk lamp shows the wrong amount",billing
+A0162,second message: the camera wlil not switch on,defect
+A0163,"hi team, why did the price of the camera go up this month",billing
+A0164,"hello, my card was billed after I cancelled the headphones I need an answer today",billing
+A0165,"good morning, how long is the warranty of the desk lamp please help",product question
+A0166,I cannot log in to my account,account
+A0167,the camera will not switch on. also is it possible to exchange the camera for another size,product question
+A0168,the jacket does not fit and should go bakc please help,return
+A0169,"hi team, can the smart scale be used outdoors thanks",product question
+A0170,the desk lamp makes a loud noise,defect
+A0171,"good morning, the battery of the headphones lasts ten minutes. also the parcel with the headphones was left at the wrong door",defect
+A0172,second message: please send me the receipt for the backpack order 95310,billing
+A0173,urgent: two factor codes are not accepted odrer 43663,account
+A0174,urgent: two factor codes are not accepted thanks,account
+A0175,"hi team, please send me the receipt for the desk lam porder 73488",billing
+A0176,my card was billed after I cancelled the jacket,billing
+A0177,can I change the delivery address for th esmart scale thanks,delivery
+A0178,"hello, my account was lockde after the smart scale was ordered this is really annoying",account
+A0179,"good morning, hte discount code was not applied to the headphones",billing
+A0180,the smart scale stopped working after two days order 59540,defect
+A0181,second message: please send me the receipt for the keyboard please help,billing
+A0182,tracking for the keyboard has not moved for five days thanks,delivery
+A0183,the discount code was not applied to the desk lamp order 73539,billing
+A0184,the discount code was not applied to the headphones,billing
+A0185,"good morning, the tablet makes a loud noise",defect
+A0186,second message: the courier says the backpack was delivered but I have nothing this is really annoying,delivery
+A0187,second message: please send me the receipt for the backpack this is really annoying,billing
+A0188,can the tablet be used otudoors,product question
+A0189,"hello, please delete my profile I need an answer today",account
+A0190,"hi team, my card was billed after I cancelled the backpack",billing
+A0191,"hello, my account was locked after the jacket was ordered",account
+A0192,urgent: the invoice for the desk lamp shows the wrong amount I need an answer today,billing
+A0193,urgent: the battery of the headphones lasts ten minutes thanks,defect
+A0194,"hi team, the password reset mail never comes please help",account
+A0195,I want to send the desk lamp back order 70515,return
+A0196,"goo dmorning, I was charged twice for the keyboard",billing
+A0197,second message: the parcel with the running shoes was left at the wrong door tihs is really annoying,delivery
+A0198,urgent: how do I return the ehadphones order 42090,return
+A0199,"hello, the password reset mail never comes",account
+A0200,"hi team, the courier says the camera was delivered but I have nothing order 33834. also two factor codes are not accepted",delivery
+A0201,"hello, how long is the warranty of the tablet please help. also the parcel with the tablet was left at the wrong door",product question
+A0202,"hello, the battery of the running shoes lasts ten minutes",defect
+A0203,urgent: the invoice for the keyboard shows the wrong amount,billing
+A0204,the smart scale has not arrived yet,delivery
+A0205,"hello, the camera will not switch on",defect
+A0206,"hello, is it possible to exchange the keyboard for another size I need an answer today",return
+A0207,why did the price of the headphones go up this month order 57653,billing
+A0208,"hi team, canI  change the delivery address for the backpack please help",delivery
+A0209,a part of the camera is broken please help,defect
+A0210,urgent: tracking for the coffee grinder has not moved for five days I need an answer today,delivery
+A0211,the password reset mail never comes this is really annoying,account
+A0212,"hello, the camera odes not fit and should go back this is really annoying",return
+A0213,"hello, the smart scale has not arrivde yet I need an answer today",delivery
+A0214,urgent: the parcel with the jacket was left ta the wrong door thanks,delivery
+A0215,"hello, the battery of the coffee grinder lasts ten minutes this is really annoying",delivery
+A0216,the headphones makes a loud noise,defect
+A0217,the coffee grinder has not arrived yet. also wh ydid the price of the coffee grinder go up this month,delivery
+A0218,urgent: please send me the receipt for the tablet pleas ehelp,billing
+A0219,I want to send the camera back order 98783,return
+A0220,"hi team, when will the tablet be shipped",delivery
+A0221,please delete my profile please help,account
+A0222,"hello, I was charged twice for the backpack. also I want to sedn the backpack back",billing
+A0223,"hello, does the coffee grinder work with my phone this is really annoying",product question
+A0224,urgent: please send me the receipt for the keyboard thanks,billing
+A0225,the tablet has not arrived yet this is really annoying,delivery
+A0226,"hello, tracking for the running shoes has not moved for five days",delivery
+A0227,"hello, the parcel with the jacket was left at the wrong door thanks. also how long is the warranty of the jacket",delivery
+A0228,"good morning, the parcel with the camera was left at the wrong door",delivery
+A0229,"good morning, I was charged twice for the jacket this is really nanoying",billing
+A0230,"hello, the parcel with the coffee grinder was left at the wrong door this is really annoying",delivery
+A0231,"hi team, the battery of the backpack lasts ten minutes",defect
+A0232,"hello, please send me the receipt for the running shoes this is really annoying",billing
+A0233,urgent: is it possible to exchange the headphones for another size,return
+A0234,"good morning, a part of the smart scale is broken please help",defect
+A0235,second message: the discount ocde was not applied to the running shoes thanks,billing
+A0236,urgent: is it possible to exchange the tablet for another size order 91635,return
+A0237,the courier says the keyboard was delivered but I have nothing,delivery
+A0238,second message: the battery of the headphones lasts ten minutes please help,defect
+A0239,I was charged twice for the desk lamp I need an answer today. also the password reset mail never comes,billing
+A0240,urgent: can I change the delivery address for the smart scale this is really annoying,delivery
+A0241,"good morning, the return label for the backpack does not print",return
+A0242,urgent: can I change the delivery address for the desk lamp this is really annoying,delivery
+A0243,"good morning, I was charged twice for the jacket thnaks. also two factor codes are not accepted",billing
+A0244,how do I return the jacket,return
+A0245,"good morning, why did the price of the coffee grinder go up this month",billing
+A0246,second message: a part of the headphones is broken please help,defect
+A0247,can I change the delivery address for the camera order 77132,return
+A0248,urgetn: I cannot log in to my account,account
+A0249,second message: I was charged twice for the coffee grinder thanks,product question
+A0250,can I change the delivery address ofr the jacket order 80949,delivery
+A0251,why did the price of the coffee grinder go up this month this is really annoying,billing
+A0252,"good morning, can I change the delivery address fro the camera thanks",delivery
+A0253,second message: the desk lamp has not arrived yet this is really annoying,delivery
+A0254,"hello, when will the jacket be shipped odrer 46700",delivery
+A0255,"good morning, why did the price of the camera go up this month",billing
+A0256,"hello, the parcel with the camera was left at the wrong door",delivery
+A0257,"good morning, the courier says the running shoes was delivered but I have nothing",delivery
+A0258,my account was locked after the keyboard was ordered,account
+A0259,"hi team, is it possible to exchange the jacket for another size thanks. also the battery of the jacket lasts ten minutes",return
+A0260,my account was locked after the running shoes was ordered order 70610. also the return label fro the running shoes does not print,account
+A0261,second message: which cable does the backpack need,product question
+A0262,"hello, I hcanged my mind about the jacket",return
+A0263,"hello, the courier says the coffee grinder was delivered but I have nothing I need an answer today",delivery
+A0264,the keyboard stopped working after two days,defect
+A0265,why did the price of the keyboard go up this month order 70493,billing
+A0266,"good morning, the return label for the coffee grinder does not print thanks",return
+A0267,is hte jacket waterproof,product question
+A0268,the courier says the desk lamp was delivered but I haev nothing,delivery
+A0269,"hello, the tablet has not arrived yet",delivery
+A0270,the backpack has not arrived yet I need an answer today,delivery
+A0271,tracking for the smart scale has not moved for five days,delivery
+A0272,"hello, I cannot log in to my account. also the battery of the tablet alsts ten minutes",account
+A0273,urgent: the discount code was not applied to the jacket,billing
+A0274,I was charged twice for the smart scale thanks,defect
+A0275,"hi team, the courier says the headphones was delivered but I have nothing this is really annoying",delivery
+A0276,"hi team, the password reset mailn ever comes",account
+A0277,the smart scale will not switch on. also I want to send the smart scale back,defect
+A0278,urgent: the headphones makes a loud noies order 87515,defect
+A0279,please send me ther eceipt for the coffee grinder,billing
+A0280,"hi team, my card was billed after I cancelled the backpack this is really annoying",billing
+A0281,urgent: the discount code was not applied to the headphones,billing
+A0282,second message: a part of the coffee grinder is broken this is really annoying,defect
+A0283,how do I change my email address,account
+A0284,how do I change my email address order 92568,account
+A0285,urgent: the keyboard has not arrived yet thanks. also the return label for the keyboard does not print,delivery
+A0286,"hello, the tablet will not switch on this is really annyoing",defect
+A0287,tracking for the tablet has not moved for five days please help,delivery
+A0288,the passwrod reset mail never comes order 40612,account
+A0289,the courier says the jacket was delivered but I have nothing,delivery
+A0290,can I change the delivery address for the coffee grinder,delivery
+A0291,the discount code was not applied to the camera thanks,billing
+A0292,"hello, the smart scale has not arrived yet",delivery
+A0293,what is the difference between the running shoes and the older model thanks. also the return label for the running shoes does not print,return
+A0294,tracking for the coffee grinder has not moved for five days. also I changed my mind about the coffee grinder,delivery
+A0295,"hi team, the keyboard has not arrived yet please help",delivery
+A0296,urgent: the discount code was not applied to the coffee grinder,billing
+A0297,the invoice for the tablet shows the wrong amoutn thanks,billing
+A0298,"hello, the running sohes has not arrived yet please help",delivery
+A0299,"hi team, can I change the delivery address for the desk lamp this is really annoying",delivery
+A0300,why di dthe price of the backpack go up this month I need an answer today,billing
+A0301,"hi team, how do I change my email addrses order 90119",account
+A0302,"hi team, I cannot log in to my account",defect
+A0303,"hello, please send me the receipt for the tablet thanks",billing
+A0304,second message: the password reset mail neverc omes this is really annoying,account
+A0305,what is the difference between the camera and the older model,product question
+A0306,tracking for the desk lamp has not moved for five days thanks,return
+A0307,uregnt: the tablet has not arrived yet,delivery
+A0308,urgent: whenw ill the coffee grinder be shipped thanks,delivery
+A0309,second message: my card was billed after I cancelled the tablet,billing
+A0310,secon dmessage: the invoice for the backpack shows the wrong amount please help,billing
+A0311,"hi team, the running shoes makes a loud noise thanks",defect
+A0312,"hello, can I change the delivery address for the headphones ordre 60091",delivery
+A0313,second message: the parcel with the tablet was left at the wrong door. also the tablet does not fit and should go back,delivery
+A0314,urgent: the camera makes a loud noise,defect
+A0315,please send me the receipt for the headphones,billing
+A0316,"good morning, the batteyr of the tablet lasts ten minutes",defect
+A0317,how do I return the tablet. also the screen of the tablet is cracked out of the box,return
+A0318,urgent: what is the difference between the smart scale and the older model please help,product question
+A0319,second message: the tablet stopepd working after two days this is really annoying. also is it possible to exchange the tablet for another size,defect
+A0320,"hlelo, the discount code was not applied to the camera",billing
+A0321,"hello, I was charged twice for the keyboard please help",billing
+A0322,is the headphones waterproof this is really annoying,product question
+A0323,urgent: the parcel with the keyboard was left at the wrong door I need an answer today,delivery
+A0324,"hi team, the courier says the smart scale was delivered but I have nothing thanks",delivery
+A0325,can I change the delivery address for the camera. also how lnog is the warranty of the camera,delivery
+A0326,"hi team, how do I return the keyboard",product question
+A0327,my card was billed after I cancelled the smart scale please help,billing
+A0328,second message: the return lable for the keyboard does not print order 50198. also how do I change my email address,billing
+A0329,"hello, the camera stopped working after two days",defect
+A0330,please send me the receipt for the smart sacle I need an answer today,billing
+A0331,second message: the parcel with the camera was left at the wrong door please help,delivery
+A0332,"good morning, the desk lamp has not arrived yet",delivery
+A0333,"good morning, the camera makes a loud noise thanks. also does the camera work with my phone",defect
+A0334,"hi team, how do I change my email address",account
+A0335,is the headphones waterproof please hel.p also my account was locked after the headphones was ordered,product question
+A0336,the discount code was not applied to the tablet,billing
+A0337,the invoice for the backpack shows the wrong amount this is really annoying,billing
+A0338,the camera will not switch on,defect
+A0339,"hello, I changed my mind about the headphones I nede an answer today",return
+A0340,urgent: the return label for the smart scale does not print this is really annoying. also is the smart scale waterproof,return
+A0341,"hello, can I change the delivery address for the headphones",delivery
+A0342,"hi team, my card was billed after  Icancelled the jacket",billing
+A0343,"good morinng, I changed my mind about the desk lamp this is really annoying",return
+A0344,two factor codes are not accepted please help,account
+A0345,which cable does the coffee gridner need,product question
+A0346,second message: the desk lamp stopped working after two days thanks,defect
+A0347,can the coffee grindre be used outdoors I need an answer today. also the coffee grinder stopped working after two days,product question
+A0348,"hello, the battery of the backpack lasts ten minutes please help",defect
+A0349,"hello, the return label for the tablet does not print thanks",return
+A0350,second message: the discount code was not applied to the desk lamp thanks. also I want to send hte desk lamp back,billing
+A0351,the courier says the keyboard was delivered but I have nothing I need an answer today. also which cable does the keyboard need,delivery
+A0352,"good morning, a part of the desk lamp is broken order 41097",defect
+A0353,"good morning, the tablet has not arrived yet",delivery
+A0354,"hello, tracking for the backpack has not moved for five days order 89064",delivery
+A0355,"hi team, tracking for the headphones has not moved for five days",billing
+A0356,urgent: when will the desk lamp be shipped order 12177,delivery
+A0357,urgent: a part oft he backpack is broken this is really annoying,defect
+A0358,is the keyboard waterproof,product question
+A0359,"hi team, the courier says the smart scale was delivered but I have nothing order 56905",product question
+A0360,second message: why did the price of the jacket go up this month,billing
+A0361,the smart scale will not siwtch on thanks,defect
+A0362,"hello, how do I change my email address please help. also can the backpack be used outdoors",account
+A0363,"good morning, can I change the delivery address for the jacket this is really annoying",delivery
+A0364,I was charged twice for hte backpack,billing
+A0365,"hi team, tracking for the desk lamp has not moved for five days",delivery
+A0366,urgent: the password reset mail never comes,account
+A0367,I want to send the desk lamp back I need an answer today,return
+A0368,second message: why did the price of the coffee grinder go up this month please help. also does the coffee grinder work with my phone,billing
+A0369,second message: does the jacket work with my phone please help. also the jacket does not fit and should go back,product question
+A0370,how do I return the backpack,return
+A0371,"hello, the courier says the desk lamp was delivered but I have nothing I need an answer today",delivery
+A0372,the password reset mail never comes thanks. also can the headphones be used outdoors,account
+A0373,I changed my mind about the jacket this is really annoying. also can I change the delivery address for the jacket,return
+A0374,"hi team, the battery of the smart scale lasts ten minutes I need an answer toady",defect
+A0375,second message: I was charged twice for the runnin gshoes order 63359,delivery
+A0376,a part of the coffee grinder is broken,defect
+A0377,"good morning, when will the coffee grinder be shipped order 41273",delivery
+A0378,the discount code was not applied to the tablet thanks,billing
+A0379,myc ard was billed after I cancelled the smart scale,billing
+A0380,how do I change my email address thanks,account
+A0381,second message: the password reset mail never comes I need an answer today,account
+A0382,I was charged twice for the backpack,billing
+A0383,"hi team, please send me the receipt for the desk lamp this is really annoying",billing
+A0384,"hello, the keyboard has not arrived yet",delivery
+A0385,"hi team, is the coffee grinder waterproof order 94269",product question
+A0386,"hello, please send me the receipt for the tablet please help. also the tablet makes a loud noise",billing
+A0387,hwo do I return the jacket,return
+A0388,second message: the headphones has not arrived yet I need an answer today,delivery
+A0389,"hello, the courier says the headphones was delivered but I have nothing order 62218",delivery
+A0390,second message: the inovice for the camera shows the wrong amount,billing
+A0391,"hello, the screen of the backpack is cracked out of the box order 88377",defect
+A0392,second message: please delete my profile,account
+A0393,"good morning, my card was billed after I cancelled the smart scale",billing
+A0394,the parcel with the backpack was left at the wrong door order 10785,delivery
+A0395,second message: the running shoes stopped working after two days,defect
+A0396,the password reset mail never comes,account
+A0397,second message: the return label for the coffee grinder does not print this is erally annoying,return
+A0398,"hi team, tracking for the jacket has not moved for five days order 69106. also I want to send the jacket back",delivery
+A0399,"hello, I cannot log in to my account please help",account
+A0400,second message: I want to sned the tablet back thanks,return
+A0401,second message: please send me the receipt for the headphones,billing
+A0402,the parcel with the jacket was left ta the wrong door. also please send me the receipt for the jacket,delivery
+A0403,when will the keyboard be shipped I need an answer today. also I cannot log in to my account,delivery
+A0404,"hi team, the jacket makse a loud noise thanks",defect
+A0405,second message: I want to send the headphones back I need an answer today,return
+A0406,I changed mym ind about the camera,return
+A0407,"good morning, the desk lamp will not switch on this is really annoying",defect
+A0408,"hello, when will the tablet be shipped order 50809",delivery
+A0409,a part of the coffee grinder is broken order 28333,defect
+A0410,the return label for the tablet does not print thanks,return
+A0411,second message: how do I change my email address I need an answer tdoay,account
+A0412,urgent: two factor codes are not accepted,account
+A0413,urgent: is the haedphones waterproof thanks,product question
+A0414,a part of the smart scale is broken. also why did the price of the smart scale go up this month,defect
+A0415,does the desk lamp work with my phnoe,product question
+A0416,"hi team, I changed my mind about the coffee grinder please help",return
+A0417,is it possible to exchange the jacket for another size please help,return
+A0418,"hi team, the invoice for the jacket shows the wrong amount I need an answer today. also which cable does the jcaket need",billing
+A0419,urgent: the smart scale does not fit and should go back I need an answer today,return
+A0420,"hi team, the discount code was not applied to the keyboard I need an answer today",billing
+A0421,second message: tracking for the headphones has not moved for five days I need an answer today,account
+A0422,"hi team, how long is the warranty of the backpack I need an answer today",billing
+A0423,urgent: a part of the jacket is broken,defect
+A0424,urgent: can I change the delivery address for the camera this is really annoying,delivery
+A0425,urgent: tracking for the tablet has not moved for five days,delivery
+A0426,"hello, my account was locked after the camera was ordered please help",account
+A0427,what is the difference between the camera and the older model I need an answer today,product question
+A0428,the jacket does not fit and should go back,return
+A0429,urgent: I cannot log in to my account htis is really annoying,account
+A0430,how do I return the headphones,return
+A0431,"hi team, I changed my mind about the headphones order 98838",return
+A0432,"hi team, I want to send the headphones back order 54194",delivery
+A0433,urgent: my account was locked after thec amera was ordered please help,account
+A0434,please send me the receipt for the jacket this is really annoying. also two factor codes are not accepted,billing
+A0435,tracking for the tablet has not moved for five days thanks,delivery
+A0436,tracking for the desk lamp has not moved for five days please help,account
+A0437,"good morning, the headphones has not arrived yet thanks",delivery
+A0438,"hello, the return label for the keyboard does not print",return
+A0439,"hi team, I cannot log in to my account this is really annoying. also I changed my mind about the backpack",account
+A0440,the jacket has not arrived yet this is really annoying,delivery
+A0441,the password reset mail never comes please help,account
+A0442,"hi team, the courier says the headphones was delivered but I have nothing",delivery
+A0443,second message: the keyboard will not switch on thanks. also can the keyboard be used outdoors,defect
+A0444,"hello, when will the backpack be shipped",delivery
+A0445,second message: how do I return the keyboard please help,return
+A0446,"hello, how do I return the keyboard please help",return
+A0447,"hello, the courier says the headphones was delivered but I have nothing thanks",delivery
+A0448,"hello, when will the tablet be shipped",delivery
+A0449,can I change the delivery address for the backpack I need an answer today,delivery
+A0450,when will the smart scale be shipped this is really annoying,delivery
+A0451,"good morning, the camera stopped working after two days I need an answer today",defect
+A0452,"good morning, the smart scale will not switch on I need an answer today",return
+A0453,how long is the warranty of the tablet. also my account was locked after the tablet was ordered,product question
+A0454,urgent: the backpack has no tarrived yet thanks,delivery
+A0455,please send me the receipt for the coffee grinder this is really annoying,billing
+A0456,urgent: Iw ant to send the camera back thanks,return
+A0457,"hi team, the return label for the keyboard does not print thanks. also my card was billed after I cancelled the keyboard",return
+A0458,"hello, the smart scale mkaes a loud noise",defect
+A0459,I want to send the jacket back this is really annoiyng,return
+A0460,"hi team, why did teh price of the tablet go up this month",billing
+A0461,"hi team, I want to send the keyboard back thanks",return
+A0462,"good morning, when will the keyboard be shipped this is really annoying",delivery
+A0463,second message: does the camera work with my phone I need an answer today. also why did the price of the camera go up this month,product question
+A0464,urgent: the screen of the coffee grinder is cracked out of the box thanks. also does the coffee grinder work with my phone,defect
+A0465,why did the price of the smart scael go up this month,billing
+A0466,the tablet has no tarrived yet this is really annoying,delivery
+A0467,"hi team, my card was billed after I cancelled the jacket I need an answer today",billing
+A0468,the keyboard makes a loud noise order 22876,defect
+A0469,urgent: the parcel with the desk lamp was left at the wrong door order 44812,delivery
+A0470,urgent: the smart scale stopped working after two days please help,defect
+A0471,I want to send the keyboard back. alos please delete my profile,return
+A0472,"hello, the password reset mail never comes please help",account
+A0473,"hello, the screen of the headphones is cracked out of the box I need an answer today",defect
+A0474,please send me the receipt for the running shoes,billing
+A0475,urgent: I want to send the smart scale back please help,return
+A0476,the jacket will not switch on this is really annoying,defect
+A0477,"good morning, my card was billed after I cancelled the running shoes thanks",billing
+A0478,the screen of the coffee grinder is cracked out of the box order 38964,defect
+A0479,when will the smart scale be shipped order 47753,delivery
+A0480,"hello, the invoice for the jacket shows the wrong amount please help",billing
+A0481,ugrent: the screen of the headphones is cracked out of the box order 83397,defect
+A0482,can I change the delivery address for the tablet. also I want to send the tablet back,delivery
+A0483,I cannot log in to my accuont thanks,account
+A0484,second message: please send me the receipt for the jacket thanks,billing
+A0485,urgent: tracking for the coffee grinder has not moved for five days order 94565,delivery
+A0486,please send me the receipt for the coffee grinder order 19049,billing
+A0487,urgent: when will the tablet be shipped,billing
+A0488,second message: the jacket has not arrived yet,delivery
+A0489,a part of the headphones is broken this is really annoynig,defect
+A0490,second message: the parcel with the jacket was left at the wrong door,delivery
+A0491,urgent: the running shoes has not arrived yet order 67598. also does hte running shoes work with my phone,delivery
+A0492,urgent: how long is the warranty of hte coffee grinder please help,product question
+A0493,"good morning, the discount code was not applied to the smart scale. also how do I change my email address",billing
+A0494,"good morning, please send me the receipt for the keyboard",billing
+A0495,second message: why did the price of the running shoes go up this month please help,billing
+A0496,second message: the password reset mail never comes order 32563. also when will the jacket be shipped,account
+A0497,"good morning, the headphones will not switch on I need an answer today",defect
+A0498,second message: the battery of the coffee grinder lasts ten minutes,return
+A0499,can the backpack be used outdoors,product question
+A0500,my account was lokced after the keyboard was ordered order 95488,account
+A0501,"hi team, the headphones will not switch on",defect
+A0502,"hi team, my account was locked after the running shoes was ordered this is really annoying",account
+A0503,the invioce for the smart scale shows the wrong amount I need an answer today,product question
+A0504,"good mroning, the running shoes has not arrived yet thanks",delivery
+A0505,"hi team, the screen of the running shoes si cracked out of the box",delivery
+A0506,my card was billed after I cancelled the desk lamp,billing
+A0507,"hello, my account was locked after the backpack was ordered I need an answre today",account
+A0508,second message: the courier says the tablet was delivered but I have nothing,delivery
+A0509,is it possible to exchange the backpack for another size please help,return
+A0510,urgent: the parcel with the acmera was left at the wrong door,delivery
+A0511,why did the price of the jacket go up this month,billing
+A0512,please delete my profile order 55823.a lso the invoice for the headphones shows the wrong amount,account
+A0513,"hello, two factor codes are not accepted order 42707",account
+A0514,urgent: the courier says the desk lamp was delivered but I have nothing I need an answer today. also my account was locked after the desk lamp was ordered,delivery
+A0515,second message: the invoice for the smart scale shows the wrong amount thanks,billing
+A0516,"good morning, when will the jacket be shipped I need an answer today",delivery
+A0517,"hi team, the backpack has not arrived yet",delivery
+A0518,a part of the desk lamp is broken,defect
+A0519,second message: why did the price of the desk lamp go up this month order 21294,billing
+A0520,can I change the delivery address for the jacket,delivery
+A0521,urgent: the desk lamp stopped working after two days,defect
+A0522,"good morning, my account was locked after the jacket was ordered thanks. also can the jacket be used outdoors",account
+A0523,the running shoes does not fit and should go back please help. also is the running shoes waterproof,return
+A0524,"hi team, the backpack stopped working after two days this is really annoying",defect
+A0525,urgent: the discount code was not applied to the backpack,billing
+A0526,second message: when will the headphones be shipped ordre 18022. also I changed my mind about the headphones,delivery
+A0527,the courier says the headphones was delivered but I have nothing,defect
+A0528,is the desk lamp waterproof,product question
+A0529,how od I return the running shoes. also the running shoes has not arrived yet,return
+A0530,"hello, when will the jacket be shipped I need an answer today. also two factor codes are not accepted",delivery
+A0531,urgent: the camera will not switch on this is really annoying,defect
+A0532,two factor codes are not accepted,account
+A0533,"hi team, can I change the delivery address for the coffee grinder order 76605",delivery
+A0534,second message: the discount code was not applied to the backpack please help,billing
+A0535,I changed my mind about the camera,return
+A0536,the jacket makes a loud noise,defect
+A0537,urgent: is it possible to exchange the backpack for another size please help. also the screen of the backpack is cracked out of the box,return
+A0538,which cable does the tablet need,delivery
+A0539,second message: how do I return the camera,return
+A0540,please send me hte receipt for the tablet. also I changed my mind about the tablet,billing
+A0541,second message: the battery of the keyboard lasts ten minutes I need an answer today. also is the keyboard waterproof,defect
+A0542,I was charged twice for the coffee grinder I need an answer today,billing
+A0543,"hi team, the invoice for the jacket shows the wrong amount please help",billing
+A0544,"hi team, can I change the delivery address for the keyboard this is really annoying",delivery
+A0545,"hi team, my card was billed after I cancelled the kebyoard thanks",billing
+A0546,the jacket will not switch on order 95137,defect
+A0547,"hello, the keyboard makes a loud noise this is really annoying",defect
+A0548,second message: the coffee grinder will not switch on,defect
+A0549,is it possible to exchange the smart scale for another size order 30692. also the smart scale makes a loud noise,return
+A0550,"good morning, the screen of the coffee grinder is cracked out of the box. also is the coffee grinder waterproof",defect
+A0551,why did the price of the desk lamp go up this month this is really annoying,billing
+A0552,I was charged twice for the smart scale. also does the smart scale work with my phone,billing
+A0553,the paswsord reset mail never comes I need an answer today. also the battery of the camera lasts ten minutes,account
+A0554,urgent: my card was billed after I cancelled the keyboard order 49446,billing
+A0555,the parcel with the coffee grinder was left at the wrong door,delivery
+A0556,"hello, the parcel with the coffee grinder was left at the wrong door I need an answer today",delivery
+A0557,"hi team, please send me the receipt for the coffeeg rinder",billing
+A0558,"good morning, my card was billed after Ic ancelled the headphones order 42804",billing
+A0559,the keyboard does not fit and should go back please help. also the keyboard has not arrived yet,return
+A0560,"good morning, the password reset mail never comes thanks",account
+A0561,the password reset mail never coems,account
+A0562,second message: my account wasl ocked after the jacket was ordered order 23360,account
+A0563,"hi team, the camer awill not switch on",defect
+A0564,"hello, the invoice for the coffee grinedr shows the wrong amount thanks",billing
+A0565,second message: why did the price of the running shoes go up this month thanks,billing
+A0566,"good morning, the camera has not arrived yet",delivery
+A0567,urgent: the btatery of the keyboard lasts ten minutes,defect
+A0568,urgent: I was charged twice for the tablet please help. also is it possible to exchange the tablet for another size,billing
+A0569,does the backpack work wtih my phone,return
+A0570,second message: how d oI return the smart scale,return
+A0571,"hi team, the battery of the backpack lasts tne minutes thanks",defect
+A0572,urgent: my account was locked after the keyboard was orderedt his is really annoying,account
+A0573,"hello, can I change the delivery address for the backpack. also how long is the warranty of the backpack",delivery
+A0574,second messag:e the courier says the headphones was delivered but I have nothing this is really annoying,delivery
+A0575,"good morning, the screen of the caemra is cracked out of the box order 59365",defect
+A0576,second message: which cable does the smart scale need,product question
+A0577,the keyboard makes a loud noise please help,defect
+A0578,"hi taem, can the jacket be used outdoors",product question
+A0579,urgent: please send me the reecipt for the backpack,billing
+A0580,"hello, does the backpack work with my phone thanks",product question
+A0581,"hi team, can I change the deliverya ddress for the desk lamp I need an answer today",delivery
+A0582,"good morning, the invoice for the jacket shows the wrong amount order 32207",billing
+A0583,"hello, two factor codes are not accepted",account
+A0584,"good morning, the screen of the ekyboard is cracked out of the box",defect
+A0585,"hi team, the keyboard will not switch on order 86001",defect
+A0586,"good morning, my account was locked after the smart scale was ordered I need an answer today. also which cable does the smart scale need",account
+A0587,"hi team, the parcel with the headphones was left at the wrong door thanks. also the return label for the headphones does not print",delivery
+A0588,urgent: the return label for the smar tscale does not print thanks,return
+A0589,"hello, how do I change my email address",account
+A0590,"hello, which cable does the keyboard need I need an naswer today",product question
+A0591,when will the camera be shipped thanks,delivery
+A0592,the courier asys the headphones was delivered but I have nothing this is really annoying,delivery
+A0593,urgent: I cannot log in to my account,account
+A0594,second message: the desk lamp will not switch on,defect
+A0595,"good morning, two factor codes are not accepted order 54947",account
+A0596,"hello, can the ocffee grinder be used outdoors order 44994",product question
+A0597,second message: the return label for the coffee grinder does not print,return
+A0598,"hello, what is the difference between the headphone sand the older model thanks",product question
+A0599,"good morning, how long is the warranty of the camera",product question
+A0600,"good omrning, which cable does the desk lamp need this is really annoying",account
+A0601,"hi team, the camera does not fit and should go back thanks. also the camera makes a loud noise",return
+A0602,"hello, the camera will not switch no I need an answer today",defect
+A0603,second message: the battery of the running shoes lasts ten minutes thanks,defect
+A0604,I changed my mind about the tablet,return
+A0605,two factor codes are not accepted order 81268. also the desk lamp makes a loud noise,account
+A0606,"hi team, the invoice for the running shoes shows the wrong amount",billing
+A0607,"hi team, the desk lamp has not arrived yet thanks. also two factor codes are not accepted",delivery
+A0608,the discount code was not applied to the keyboard,billing
+A0609,"hello, two factor cdoes are not accepted",delivery
+A0610,"good morning, the discount code was not applied to the jacket order 36863",billing
+A0611,the backpack has not arrived yet,delivery
+A0612,second message: the courier says the running shoes was delivered but I have nothing this is really annoying,delivery
+A0613,can I change thed elivery address for the backpack thanks,delivery
+A0614,"hello, my account was locked after the desk lamp was ordered thanks. also the return label for the desk lamp does not print",account
+A0615,second message: the parcel with the coffee grinder was left at the wrong door I need an answer today,delivery
+A0616,"hello, what is the difference between the camera and the older model this is really annoying",product question
+A0617,"hello, the running shoe sdoes not fit and should go back",return
+A0618,the return label for the smart scale does not print,return
+A0619,urgent: my card was billed after Ic ancelled the desk lamp order 44468,billing
+A0620,urgent: the battery of the coffee grinder lasts ten minutes,defect
+A0621,i sthe backpack waterproof. also I cannot log in to my account,product question
+A0622,"hello, please send me the receipt for the coffee grinder",billing
+A0623,please edlete my profile thanks,account
+A0624,the running shoes makes a loud noise thanks,defect
+A0625,"good morning, the password reset mail never ocmes",account
+A0626,"hello, the discount code was not applied to the camera",billing
+A0627,"hi team, the srceen of the jacket is cracked out of the box I need an answer today",return
+A0628,the courier says the camera was delivered but I have nothing this is really annoying,delivery
+A0629,"hi team, the camera has not arirved yet",delivery
+A0630,tracking for the backpack has not moved fo rfive days order 48748,delivery
+A0631,"hello, I changed my mind about the tablet I need an answer today",return
+A0632,second message: the smart scale does not fit and should go back I need an answer today,defect
+A0633,"hello, please delete my profile please help",account
+A0634,the return label for the smart scale does not print please help. also the discount codew as not applied to the smart scale,return
+A0635,"good morning, can I change the delivery address for the running shoes thanks",delivery
+A0636,the discount code was not applied to the desk lamp,billing
+A0637,urgent: can I change the delivery address for the tablet this is really annoying. also a part of the tablet is broken,return
+A0638,can I change the deilvery address for the coffee grinder,delivery
+A0639,urgent: the tablet has not arrived yet thanks,delivery
+A0640,second message: what is the difference between the backpack and the older model thanks,product question
+A0641,second message: my card was billed after I cancelled the coffee grinder I need an answer today,defect
+A0642,tracking for the camera has not moved for five days thanks,delivery
+A0643,the jackte stopped working after two days thanks,defect
+A0644,"good morning, can the camera be used outdoors please help",product question
+A0645,"hello, the invoice for the tablet shows the wrong amount",billing
+A0646,urgent: when will hte backpack be shipped,delivery
+A0647,I was charged twiec for the backpack I need an answer today,billing
+A0648,"hi team, my card was billed after I cancelled the camera please help",billing
+A0649,"hi team, two factor codes are not accepted oredr 54743",account
+A0650,second message: I changed my mind about the coffee grinder. also is the coffee grinder waterproof,return
+A0651,"good morning, the screen of the smart scale is cracked out of the box",defect
+A0652,"hi team, when will the coffee grinder be shipped this is really annoying",delivery
+A0653,second message: the courier says the tablet was delivered but I have nothing order 84210,delivery
+A0654,does the smart scale workw ith my phone,product question
+A0655,"hi team, can the tablet be used outdoors this is really annoying",product question
+A0656,the coffee grinder has not arrived yet I need an answer today,delivery
+A0657,please send me the receipt for the keyboard please help,billing
+A0658,second message: please send em the receipt for the desk lamp,billing
+A0659,"hello, the return label for the running shoes does not print",return
+A0660,"hi team, the keyboard does not fit and should go back",return
+A0661,which cable does the backpack need order 89227,product question
+A0662,the courier asys the desk lamp was delivered but I have nothing I need an answer today,delivery
+A0663,"hell,o why did the price of the camera go up this month",billing
+A0664,please send me the receipt for the backpack order 45526. also tracking for the backpack has not moved for five days,billing
+A0665,tracking for the jacket has not moved for five days. also the screen of the jacket is cracked out of the box,delivery
+A0666,when will the running shoes be shipped this is really annoying,return
+A0667,urgent: can I change the deliver yaddress for the desk lamp this is really annoying,delivery
+A0668,second message: the password reset mail never comes please help,account
+A0669,"hello, the screen of the keyboard is cracked out of the box order 13735",defect
+A0670,"good morning, how do I return the jacket",return
+A0671,urgent: two factor codes are not accepted I need an answer today. also the return label for the keyboard odes not print,account
+A0672,"good morning, my account was locked after the running shoes was ordered",account
+A0673,"hi team, the jacket has not arirved yet this is really annoying",delivery
+A0674,urgent: how do I return the jacket,return
+A0675,urgent: I changed my mind about the headphones this is really annoying,return
+A0676,"good morning, the backpack makes a loud noise thanks. also I was hcarged twice for the backpack",defect
+A0677,urgent: the parcel with the backpack was left at the wrong door I need an answer today,delivery
+A0678,the courier says the camera was delivered but I have nothing please help .also my account was locked after the camera was ordered,delivery
+A0679,"hello, hte screen of the smart scale is cracked out of the box",defect
+A0680,"hello, is the headphones waterproof thanks",product question
+A0681,the discount code was not applied to the camera,billing
+A0682,"hello, tracking for the backpack has not moved for five days I need an answer today",defect
+A0683,why did the price of the coffee grinder go up this month,billing
+A0684,the jacket stopped working after two dyas this is really annoying,defect
+A0685,urgent: the invoice for the jacket shows the wrong amount order 96498,billing
+A0686,the screen of the jacket is cracked out of the box I need an answer today,defect
+A0687,"hello, the invoice for the smart scale shows the wrong amount In eed an answer today",billing
+A0688,"good morning, the running shoes will not switch on thanks",account
+A0689,the parcle with the keyboard was left at the wrong door please help,delivery
+A0690,"good morning, the courier says the backpack was delivered but I have nothing",delivery
+A0691,"hi team, I want to send the desk lamp back please help",return
+A0692,second message: the keyboard makes a loud noise thanks,defect
+A0693,urgent: the screen of the coffee grinder is cracked out of the box  Ineed an answer today,defect
+A0694,"hi team, a part of the coffee grinder is broken thanks",defect
+A0695,the backpack stopped working after two days thanks,defect
+A0696,a part of the running shoes is broken thanks,defect
+A0697,how do I change my email address order 80685,return
+A0698,"hello, the battery of the desk lamp lasts ten minutes",defect
+A0699,"hi team, please send me the receipt for the jacket order 98969",product question
+A0700,"hi team, my card was billed after I cancelled the smart scale",billing
+A0701,the tablet will not switch on I need an answer today,defect
+A0702,please send me the receipt for the keyboard I need an answer today,billing
+A0703,"hi team, the screen of the tablet is cracked out of the box",delivery
+A0704,second message: I cannot log in to my account. also the return label for the headphones does not print,account
+A0705,is it possible to exchange the running shoes for another size,billing
+A0706,"good mornign, a part of the tablet is broken",defect
+A0707,"hit eam, my card was billed after I cancelled the running shoes",billing
+A0708,please delete my profile I need an answer today. also the battery of the backpack lasts ten minutes,account
+A0709,"hello, the desk lamp makes a loud noise this is really annoying",defect
+A0710,"hello, the password rese tmail never comes thanks",account
+A0711,is the headphones waterproof order 40088,product question
+A0712,"hello, the coffee grinder stopped working after two days",defect
+A0713,the discount code was not applied to the jacket I need an answer today,billing
+A0714,urgent: the return label for the keyboard does not print,return
+A0715,"hello, the return label for the headphones does not printt his is really annoying",return
+A0716,"hi team, please send me the receipt for the jacket",billing
+A0717,a part of the desk lamp is broken thsi is really annoying,defect
+A0718,urgent: when will the desk lamp be shipped I need an answer today,delivery
+A0719,"good morning, can the keyboard be used outdoors odrer 81593. also why did the price of the keyboard go up this month",product question
+A0720,second message: the parcel with the headphones was left at the wrong door I need an answer today,delivery
+A0721,"hi team, the running shoes stopped working after two days this is really annoying. also how long is the warranty of the running shoes",defect
+A0722,urgent: the courier says the tablet was delivered but I have nothing I need an answer today,product question
+A0723,"good morning, the battery of the coffee grinder lasts ten minutes I need an answer today",defect
+A0724,"hello, the tablet will not switch on this is really annoying",defect
+A0725,"hello, the parcel witht he smart scale was left at the wrong door I need an answer today",delivery
+A0726,urgent: I changed my mind about the desk lamp,return
+A0727,urgent: the headphones does not fit and should go back. also the battery of the headphones lasts ten minutes,return
+A0728,"hello, the courier says the headphones was delivered but I have nothing this is really annoying",delivery
+A0729,the invoice for the headphones shows the wrong amount,billing
+A0730,"hello, I was charged twice for the keyboard. also the screen of the keyboard is cracked out of the box",billing
+A0731,"hello, tracking for the camera has not moved for five days",delivery
+A0732,I was chraged twice for the headphones this is really annoying. also the courier says the headphones was delivered but I have nothing,billing
+A0733,the jacket will not switch on order 68745,defect
+A0734,the courier says the tablet was delivered but I have nothing thanks,delivery
+A0735,urgent: I want to send the camera back order 24571,return
+A0736,"good morning, the jacket does not fit and should go back",return
+A0737,urgent: can I change the delivery address for teh headphones. also can the headphones be used outdoors,delivery
+A0738,I want to send the keyboard back,return
+A0739,how do I return the smart scale I need an answer today,return
+A0740,"good morning, the parcel with the headphones was left at the wrong door this is really annoying",delivery
+A0741,the return label for the camera does not print this is really annoying,return
+A0742,the discount code was not applied to the running shoes this is erally annoying,billing
+A0743,two factor codes are not accepetd order 32073,account
+A0744,the parcel with the keyboard was left at the wrongd oor thanks,delivery
+A0745,please send me the receipt for the backpack order 19187,account
+A0746,the keyboard does notf it and should go back,return
+A0747,second message: why did the price of the keyboard go up thism onth thanks,billing
+A0748,second message: tracking for the camera has not moved for five days thanks,delivery
+A0749,urgent: the headphones has not arrived yet order 84195,product question
+A0750,urgent: please send me the receipt for the running shoes this is really annoying,billing
+A0751,when will the headphones be shipped please help. also the screen of the headphones is cracked out of the box,delivery
+A0752,second message: when will the smart scale be shipped,delivery
+A0753,"hi team, I want to send the camera back",return
+A0754,can I change the delivery address for the tablet,delivery
+A0755,"good morning, the screen of the running shoes is cracked out of the box",account
+A0756,when will the backpack be shipped this is really annoying,billing
+A0757,second message: my account was locked after the desk lamp was ordeerd,account
+A0758,I changed my mind about the jacket oredr 53191,return
+A0759,"good morning, what is the difference between the jacket and the older model order 50267. also I cannot log in to my account",product question
+A0760,pleas edelete my profile,account
+A0761,the courier says the headphones was delivered but I have nothing thanks,delivery
+A0762,the courier says the camera was delivered but I have nothing order 11003,delivery
+A0763,urgent: how do I retrun the running shoes please help,return
+A0764,"good morning, is it possible to exchnage the running shoes for another size please help",return
+A0765,urgent: I was charged twice for the coffee grinder order 58133,billing
+A0766,"hi team, can I change the deliver yaddress for the headphones I need an answer today",delivery
+A0767,I was charged twice for thec offee grinder order 68646,billing
+A0768,when will the headphones be shipped this is really annoying,delivery
+A0769,my card was billed afterI  cancelled the tablet please help,billing
+A0770,"hello, is the desk lamp waterproof thanks",product question
+A0771,second message: is the keyboard waterproof please help,product question
+A0772,"good morning, the courier says the tablet was delivered but I have nothign order 81895",delivery
+A0773,urgent: is it possible to exchange the camera for another size,return
+A0774,"good morning, can I change the delivery address for the smart scale please help. also a part of the smart scale is broken",delivery
+A0775,second message: I was charged twice for the desk lamp. also how long is the warratny of the desk lamp,delivery
+A0776,is i tpossible to exchange the camera for another size,return
+A0777,the battery of the camera lasts ten minutes this is really annoying,defect
+A0778,why did the price of the running shoes go up this month,billing
+A0779,"hi team, is it possible to exchange the jacket for another size thanks",return
+A0780,a part of the headphones i sbroken thanks,defect
+A0781,the return label for the jacket does not print please help,return
+A0782,the coffee grinder has not arrived ye tthanks,delivery
+A0783,urgent: the screen of the desk lamp is cracked out of the box order 19490,defect
+A0784,"hi team, I cannot log in to my account. also I want to send the backpack back",account
+A0785,"hi team, the battery of the jacket lasts ten minutes order 23667",defect
+A0786,"good morning, the backpack wil lnot switch on",defect
+A0787,"hi team, my card was billed after I cancelled the jacket this is really annoying. also I cannot log in to my account",billing
+A0788,"hi team, the camera stopped working after two days",defect
+A0789,"hi team, the discount code was not applied to the coffee grinder",billing
+A0790,the parcel with the camera was left at the wrong door,delivery
+A0791,"good morning, the courier says the smart scale was delivered but I have nothing. also my card was billed after I cancelled the smart scale",delivery
+A0792,"good morning, the discount code was not applied to the running shoes thanks",billing
+A0793,urgent: which cable does the camera need,product question
+A0794,the headphones stopped working after two days,defect
+A0795,second message: I was charged twice for the desk lamp,return
+A0796,"hi team, the battery of the headphones lasts ten minutes order 56479",defect
+A0797,please delete my profile thanks. also I was charged twice for the backpack,account
+A0798,tracking for the desk lamp has not omved for five days I need an answer today,delivery
+A0799,second message: how do I return the camera I need an answer today,return
+A0800,the courier says the keyboard was delivered but I have nothing I need an answer today. also a part of the keyboard is broken,delivery
+A0801,the invoice for the keyboard shows the wrong amount. also can the keyboard be used outdoors,billing
+A0802,the courier says the keyboard was delivered butI  have nothing thanks,delivery
+A0803,can the headphones be used outdoors,product question
+A0804,"hello, the return label for the coffee grinder does not print order 65290",return
+A0805,the invoice for the headphones shows the wrong amount please help. also the headphones doesn ot fit and should go back,billing
+A0806,can I change the delivery address for the coffee grinder please help,delivery
+A0807,is the backpack waterproof. also my card was billed after I cancelled the backpack,product question
+A0808,a part of the smart scale is broken. also is it possible to exchange the smart scale for another size,defect
+A0809,"hi team, the discount code was not applied to the coffee grinder. also I cannot log in to my account",billing
+A0810,"hi team, how do I change my emaila ddress",account
+A0811,"hi team, when will the backpack be shipped",delivery
+A0812,my card was billed after I cancelled the desk lamp please help,billing
+A0813,"hi team, the camera makes a loud noise. also is it possible to exchange the camera for another size",defect
+A0814,"hi team, tracking for the jacket has not moved for five days order 82523",delivery
+A0815,second message: the parcel with the jacket was left at the wrong door thanks,delivery
+A0816,urgent: the parcel with the smart scale was left at the wrong door. also I was charged twice for the smart scale,delivery
+A0817,second message: I want ot send the desk lamp back order 39181,return
+A0818,urgent: the desk lamp does not fit and should go back,return
+A0819,the tablet stopped working after two days this is really annoying,defect
+A0820,"good morning, which cable does the running shoes need",product question
+A0821,a part of the running shoes is broken please help,product question
+A0822,"hello, the screen of the keyboard is cracked out of the box I need an answer today",defect
+A0823,I was charged twice for the headphones,billing
+A0824,"hi team, tracking for hte coffee grinder has not moved for five days this is really annoying",delivery
+A0825,the courier says the camera was delivered but I have nothing,delivery
+A0826,which cable does the smatr scale need,product question
+A0827,second message: can I change the delivery address for the headphones please help. also my account was locked after the headphones was ordered,delivery
+A0828,urgent: the parcel witht he tablet was left at the wrong door,delivery
+A0829,"hi team, the keyboadr has not arrived yet thanks",delivery
+A0830,"good morning, the courier says the coffee grinder was delivered but I have nothing please help. also why did the price of the coffee grinder go up this month",delivery
+A0831,the smart scale has not arrived yet I need an answer today,delivery
+A0832,I cannot log in to my account thanks,account
+A0833,"hello, two factor coeds are not accepted",account
+A0834,"hello, the invoice for the smart scale shows the wrong amount please help. also two factor codes are not accepted",billing
+A0835,I cannot log in to my account ordre 89287,account
+A0836,"hello, the invoice for the tablet shows the wrong amount this is really annoying. also the parcel with the tablet was left at the wrong door",billing
+A0837,"good morning, when will the coffee grinder be shipped please help",delivery
+A0838,the courier says the backpack wa sdelivered but I have nothing thanks,delivery
+A0839,the battery of the jacket lasts ten minutes this is really anonying,defect
+A0840,the tablet stopped working after two days order 88177. also the tablet does not fit and should go back,return
+A0841,second message: I want to send the desk lapm back,return
+A0842,"hello, the invoice for the tablet shows the wrong amount order 96433",billing
+A0843,urgent: please send me the receipt for the jacket order 96365,billing
+A0844,can I change the delivery adderss for the keyboard,delivery
+A0845,is it possible to exchange the keyboard for another size,return
+A0846,"hi team, please send me the receipt for the running shoes order 79068",billing
+A0847,please send me the receipt for the backpack. also I cannot log in to my account,billing
+A0848,"good morning, how do I return the camera please help",return
+A0849,second message: when will the keyboard be shipped this is really annoying,delivery
+A0850,"hello, the courier says the jacket was delivered but I haven othing",delivery
+A0851,"good morning, my card was billed after I cancellde the jacket order 23597",billing
+A0852,the courier says the smart scael was delivered but I have nothing,delivery
+A0853,"hi team, the screen of the backpack is cracked out of the box this is really annoying",defect
+A0854,"hello, the desk lamp has not arrived yet please help",delivery
+A0855,second message: the keyboard will not switch on this is really annoying,defect
+A0856,urgent: two factor codes aren ot accepted. also can the running shoes be used outdoors,account
+A0857,"hello, I was charged twice for the tablet this is really annoying",billing
+A0858,my account was locked after the headphones was ordered thanks,account
+A0859,"hi team, tracking fo rthe running shoes has not moved for five days order 30859",delivery
+A0860,the ivnoice for the camera shows the wrong amount thanks,billing
+A0861,"good morning, the runnign shoes will not switch on this is really annoying",defect
+A0862,second message: can I change the delivery address for the smart scale,delivery
+A0863,"hi team, the tablet will not switch on",defect
+A0864,the discount code was not applied to the coffee grinder,billing
+A0865,my card was billed after I cancelled the backpack please help,billing
+A0866,my account was locked after the smart scale was ordered thanks,account
+A0867,my card was billed after I cancelled the backpack I need an answer today,billing
+A0868,"hello, the battery of the coffee grinder lasts ten minutes thanks. also can I change the delivery address for the coffee grinder",defect
+A0869,urgent: I was charged twice for the keyboard,billing
+A0870,"hi team, the running shoes does not fit and should go back. also what is the difference between the running shoes and the older model",return
+A0871,my account was locked after the coffee grinder was ordered please help. also when will the coffee grinder be shipped,account
+A0872,"good morning, how do I change my email address please help",account
+A0873,urgent: the return label for the coffee grinder does not print please help. also what is the difference between the coffee grinder and the older model,return
+A0874,second message: the keyboard stopped working after two days order 23923,defect
+A0875,the coffee grinder will not switch on,defect
+A0876,"goodm orning, the screen of the keyboard is cracked out of the box order 78305",defect
+A0877,"h iteam, which cable does the tablet need thanks",product question
+A0878,second message: the parcel with the coffee grinder was left at the wrong door this is really annoying,delivery
+A0879,"hello, why did the pirce of the backpack go up this month please help",billing
+A0880,the backpack makes a loud noise I nede an answer today,defect
+A0881,"good morning, the smart scale has not arrived yet",billing
+A0882,the parcel with the camer awas left at the wrong door I need an answer today,delivery
+A0883,second message: the headphones makes a loud noise thanks,defect
+A0884,tracking for the headphones has not moved for five days order 10427,delivery
+A0885,can I change the delivery address for the camera I need an answer today,delivery
+A0886,Ic annot log in to my account please help,account
+A0887,urgent: does the jacket work with my phone,product question
+A0888,"good morning, I was charged twice for the tablet order 24529",billing
+A0889,"good morning, can I change the delivery address for the camera order 42669",delivery
+A0890,my card was billed after I cancelled the camera I need an answer today,billing
+A0891,"hello, can I change the delivery address for the keyboard order 81439",delivery
+A0892,"hi team, the battery of the headphones lasts ten minutes please help",defect
+A0893,second message: when will the tablet be shipped thanks,delivery
+A0894,"hi team, please delete my profile thanks",account
+A0895,"hi team, the screen of the keyboard is cracked out of the box please help",defect
+A0896,urgent: the rteurn label for the desk lamp does not print I need an answer today,return
+A0897,how d oI return the running shoes,return
+A0898,two factor codes are not accepted I need an answer today,account
+A0899,"hi team, tracking for the backpack has not moved for five days I need an answer today",delivery
+A0900,tracking for the desk lamp has not moved for five days,delivery
+A0901,I cannot log in to my accoun tplease help,account
+A0902,urgent: the coffee grinder has not arrived yet please help,delivery
+A0903,the return label for the headphones does not print,return
+A0904,how do I return the headphoens order 23460,return
+A0905,urgent: the return label for the jacket does not print this is really annoying,return
+A0906,the discount code was not applied to theh eadphones order 84323,billing
+A0907,"good morning, can I change the delivery address for the backpack I need an answer today",delivery
+A0908,second message: please send me the receipt for the runinng shoes I need an answer today,billing
+A0909,secnod message: how do I return the jacket,return
+A0910,the return label for the tablet does not print this is really annoying,account
+A0911,"hello, can I change the delivery address for the headphones thanks. also please delete my profile",delivery
+A0912,"good morning, the screen of the desk lamp is cracked uot of the box this is really annoying",defect
+A0913,second message: my account was locked after the backpack was ordered. also a part of the backpack is broken,account
+A0914,"good morning, can the tablet be used outdoors order 69828",product question
+A0915,second message: the screen of the running shoes is crackedo ut of the box this is really annoying. also which cable does the running shoes need,defect
+A0916,"hi team, I cannot log in to my account this is really annoying",account
+A0917,urgent: why did the price of the headphones go up this month,billing
+A0918,"good morning, the jacket makes a loud noise. also the password reset mail never comes",defect
+A0919,when will the keyboard be shipped this is really annoying,account
+A0920,second message: the headphones stopped working after two days I need an answer today,defect
+A0921,"good morning, how do I return the ajcket",return
+A0922,the courier says the running shoes was delivered but I have nothing order 25290,delivery
+A0923,"good morning, please send me the receipt for the headphones thanks",billing
+A0924,which cable does the keyboard need,product question
+A0925,"h iteam, I want to send the smart scale back please help",return
+A0926,second message: how do I change my email address. also how do I return the headphones,account
+A0927,"good morning, the invoice for the camera shows the wrong amount I need an answer today. also does the camera work with my phone",billing
+A0928,the return label ofr the backpack does not print,return
+A0929,"hi team, a part of the jacket is broken",defect
+A0930,urgent: please send me the receipt for the jacket,billing
+A0931,the discount code was not applied to the tablet this is really annoying,billing
+A0932,"good morning, tracking for the backpack has not moved for five days",delivery
+A0933,"good morning, the running shoes has not arrived yet",delivery
+A0934,the discoutn code was not applied to the running shoes. also tracking for the running shoes has not moved for five days,billing
+A0935,the invoice for the desk lamp shows the wrong amount please help,billing
+A0936,urgent: the parcel with the desk lamp was left at the wrong door,delivery
+A0937,urgent: a part of hte smart scale is broken I need an answer today,defect
+A0938,does the headphones work with my phone thanks,product question
+A0939,my card was billed after I cancelled the camear order 78624,billing
+A0940,"hi team, can I change the delivery address for the coffee grinder thanks",account
+A0941,second message: can the smart scale be used outdoors this isr eally annoying,product question
+A0942,urgent: my card was billed after I cancelled thec offee grinder order 73572,billing
+A0943,"good morning, can I change the delivery address for the tablet this is really annoying",delivery
+A0944,urgent: how do I return the tablet this is really annoying,return
+A0945,second message: how do I change my email address I need an answer today,account
+A0946,second message:t he password reset mail never comes thanks,account
+A0947,"good morning, the tablet does nto fit and should go back thanks",return
+A0948,"hello, th ejacket has not arrived yet",delivery
+A0949,I want to send the jcaket back this is really annoying,return
+A0950,I was charged twice for the keyboard,billing
+A0951,second message: the smart scale has not arrived yet,delivery
+A0952,urgent: what is the difference between the backpack and the older model please help,product question
+A0953,I changed my mind about the desk lamp ordre 97194,return
+A0954,"goodm orning, how do I return the desk lamp",return
+A0955,"hi team, why did the price of the headphones go up this month order 31860",billing
+A0956,"hello, my card was billed after I cancelled the running shoes. also tracking for the running shoes has not moved for five days",billing
+A0957,plesae delete my profile,account
+A0958,"hi team, the desk lamp stopped working after two days oredr 81663",defect
+A0959,second message: whic hcable does the camera need,product question
+A0960,urgent: is it possible to exchange the jacket for another size please help. also can I change the delivery address for the jacket,return
+A0961,"good morinng, the password reset mail never comes",account
+A0962,the invoice for the backpack shows the wrong amount order 45724,billing
+A0963,second messgae: the headphones does not fit and should go back,delivery
+A0964,urgent: the discount code was not aplpied to the coffee grinder thanks,billing
+A0965,wihch cable does the backpack need thanks,product question
+A0966,the invoice for the jacket shows the wrong amount. also I want to send the jacket back,billing
+A0967,urgent: does the desk lamp work with my phone thanks,product question
+A0968,second message: the invoice for the jacket shows the wrong amount,billing
+A0969,the discount code was not applied to the keybaord order 61785,billing
+A0970,"hello, can I change the delivery address for the backpack please help",delivery
+A0971,"hello, why did the price of the camera go up this month thanks",billing
+A0972,urgent: how do I change my email address I need an answer today,account
+A0973,"hi team, the courier says the jacket was delivered but I have nothing order 47494",delivery
+A0974,"good morning, how long is the warranty of the running shoes this is really annoying",product question
+A0975,can I change the delivery address for the keyboard please help,delivery
+A0976,"hello, the battery of the keyboard lasts etn minutes order 31406",defect
+A0977,"good morning, the invoice for the camera shows the wrong amount please help",billing
+A0978,second msesage: the tablet stopped working after two days. also the tablet does not fit and should go back,defect
+A0979,the camera will not switch on please help,defect
+A0980,second message: I was charged twice for the jacket thanks,billing
+A0981,urgent: why did the price of the jacket go up this month. also please delete my profile,billing
+A0982,"hello, I changed my mind about the smart scale please help",return
+A0983,"hi team, please send me the receipt for the backpack this is really annyoing",billing
+A0984,"hi team, please send me the receipt for the desk lamp please help. also the battery of the desk lamp lasts ten minutes",billing
+A0985,urgent: I want to send the coffe egrinder back thanks. also a part of the coffee grinder is broken,return
+A0986,second message: how do I return the jacket I need an answer today,return
+A0987,"hi team, the courier says the keyboard was delivered but I have nothing",delivery
+A0988,urgent: when will the headphones be shipped,delivery
+A0989,urgent: tracking for the running shoes hasn ot moved for five days,product question
+A0990,"good morning, the tablet does not fit and should go back this is really annoying",return
+A0991,how do I return the backpack. also can the backpack be used outdoors,return
+A0992,second message: the discount code was not applied to the coffee grinder order 37119,billing
+A0993,"hi team, the courier says the coffee grinder was delivered but I have nothing",delivery
+A0994,urgent: I was charged twice for the running shoes please help,billing
+A0995,"hello, the password reset mail never comes I need an answer today. also what is the difference between the keyboard and the older model",defect
+A0996,the return label for the running shoes does not print thanks,return
+A0997,"hi team, tracking for the coffee grinder has not moved for five days thanks",delivery
+A0998,"hello, the running shoes does not fit an dshould go back",return
+A0999,can I changet he delivery address for the headphones order 23271,delivery
+A1000,"good morning, hwo do I return the tablet",return
+A1001,"good morning, the smart scale has not arrived yet I need an answer today",delivery
+A1002,my card wsa billed after I cancelled the jacket,billing
+A1003,"hello, tracking for the desk lamp has not moved for five dyas order 81491",delivery
+A1004,second message: can I change the delivery address for the camera,delivery
+A1005,"hello, how long is the warranty of the jacket",product question
+A1006,"good morning, the password reset mail never comes order 20897",account
+A1007,the battery of the jacket lasts ten minutes,defect
+A1008,"hello, the headphones stopped working after two days order 57679",defect
+A1009,the screeno f the coffee grinder is cracked out of the box order 70522. also the parcel with the coffee grinder was left at the wrong door,defect
+A1010,second message: the courier says the coffee grinder was delivered but I have nothing,delivery
+A1011,the jacket has not arrived yet order 67612,delivery
+A1012,second message: the keyboard will not switch on order 90952,defect
+A1013,second message: is the jacket waterproof,product question
+A1014,tracking for the tablet has not moved for five days please help. also my account was locked after th etablet was ordered,delivery
+A1015,"hi team, the running shoes will not switch on order 81922. also which cable does the running shoes need",defect
+A1016,how do I changem y email address,account
+A1017,"hi team, please send em the receipt for the headphones",billing
+A1018,the parcel with the camera was left at the wrong door thanks,delivery
+A1019,second message: the jacket stopped working after two days I need an answer today,defect
+A1020,"hi tea,m I was charged twice for the smart scale",billing
+A1021,urgent: the tablet has not arrived yet this is really annoying. also the invoice for the tablet shows the wrong amount,delivery
+A1022,second message: is the headphones waterproof please help,product question
+A1023,my account was locked after the tablet was ordered. also is it possible to exchange the tablet for another size,account
+A1024,"good morning ,is the camera waterproof thanks",defect
+A1025,"hello, the keyboard will not switch on order 03426",defect
+A1026,"hello, is the keyboard waterproof",product question
+A1027,second message: the parcel with the keyboard was left at the wrong door I need an answer today,delivery
+A1028,"good morning, please send me the receipt for the desk lamp this is really annoying",delivery
+A1029,second message: how do I change my email adrdess I need an answer today,account
+A1030,urgent: why did the price of the jacket go up this month order 83262,account
+A1031,is it possible to exchange the desk lamp for another size this is really annoying,return
+A1032,"hello, the coffee grinder makes a loud noise",defect
+A1033,is it possible to exchange the headphones for another size this is really annoiyng,return
+A1034,my account was locked after the camera was ordered,account
+A1035,second message: I was charged twice for the backpack this is really annoying. also the backpack makes a loud noise,defect
+A1036,"hello, the discount code was not applied to the tablet. also can the tablet be used outdoors",billing
+A1037,"good morning, the courier says the headphones was delivered but I have nothing order 65732",delivery
+A1038,"hello, why did the price of the desk lamp go up this month I need an answer tdoay",billing
+A1039,second message: how long is the warrantyo f the backpack,product question
+A1040,the invoice for the backpack shows the wrong amount order 44676,billing
+A1041,the tablet has not arrived yet please help,delivery
+A1042,"hi team, the jacket has not arrived yet I need an anwser today",delivery
+A1043,second message: acn I change the delivery address for the smart scale please help,delivery
+A1044,urgent: when will the backpack be shipped please help,delivery
+A1045,the invoice for the coffee grinder shows the wrong amount,billing
+A1046,"hello, the courier says the coffee grinder was delivered but I have nothing. also the coffee grinder does not fit and should go back",delivery
+A1047,"hi team, the screen of the running shoes is cracked out of the box",defect
+A1048,why did the priceo f the camera go up this month,billing
+A1049,the parcel with the desk lamp was left at the wrong door this is really annoying,delivery
+A1050,second message: how do I return the running shoes I need an answer today,return
+A1051,second message: the battery of the headphones lasts ten minutes I need an answer today,defect
+A1052,the invoice for the running shoes shows the wrong amount,billing
+A1053,"good morning, my account was locked after the smart scale was ordered please help",account
+A1054,how long is the warranty of the headphones this is really annoying,product question
+A1055,the headphones hasn ot arrived yet,delivery
+A1056,how long is the warranty of the running shoes I need an answer toady,product question
+A1057,"hello, the courier says the camera was delivered but I have nothingt hanks",delivery
+A1058,"good morning, the courier says the smart scale was delivered but I have nothing order 32513",delivery
+A1059,please send me the receipt for the desk lamp order 35557. also the return label for the desk lamp does notp rint,billing
+A1060,second message: which cable does the jacket need please help,product question
+A1061,"good morning, how do I return the camera. also the screen of the camera is cracked out of the box",return
+A1062,the screen of the running shoes is cracked out of theb ox order 36315,defect
+A1063,"good morning, I cannot log in to my account please help",account
+A1064,"hello, is the backpakc waterproof please help",product question
+A1065,is the tablet waterproof please help,product question
+A1066,second message: the jacket will not switch on thanks,defect
+A1067,"hi team, my account was locked after the desk lamp was ordered",account
+A1068,"good morning, is it possible to exchang ethe coffee grinder for another size",return
+A1069,second message: the battery of the camera lasts ten minutes order 29581,defect
+A1070,"good morning, a part of the smart scale is broken thanks",defect
+A1071,urgent: when will the camera be shipped please help,delivery
+A1072,"hi team, the discount code was not applied to the tablet. also the password reset mail never comes",billing
+A1073,"hello, the parcel with the jacket was left at the wrong door this is really annoying",delivery
+A1074,"good morning, how do I return the running shoes lpease help",return
+A1075,urgent: I was charged twice for hte keyboard,billing
+A1076,"good morinng, the return label for the keyboard does not print",return
+A1077,"hello, is the headphones waterrpoof",product question
+A1078,the screen of the jacket is cracked out of the box order 16696,defect
+A1079,"good morning, th ediscount code was not applied to the headphones order 65920. also what is the difference between the headphones and the older model",billing
+A1080,second messag:e the smart scale has not arrived yet I need an answer today,delivery
+A1081,"good morning, I want to send the tablet back this is really annoying",billing
+A1082,urgent: what is the difference between the tablet and the older model I need an answer today,product question
+A1083,urgent: can I change the delivery address for the jacket,delivery
+A1084,second message: tracking for the headphones has not moved for five days I need an answer today. also I cannot log in to my account,delivery
+A1085,"hello, does the headphones work with my phone. also my account was locked after the headphones was ordered",product question
+A1086,urgent: tracking for the running shoes has not moved for five days order 71150,delivery
+A1087,urgent: the discount code was not applied to the tablet thi sis really annoying,billing
+A1088,the desk lamp stopped working after two days,defect
+A1089,I was charged twice for the desk lamp order 37258,billing
+A1090,I want to send the camera back please help,return
+A1091,"hello, the parcel with the backpack was left at the wrong door",delivery
+A1092,"hello, can I change the delivery addrses for the jacket",delivery
+A1093,can I change the deliver yaddress for the headphones I need an answer today. also the battery of the headphones lasts ten minutes,delivery
+A1094,"hi team, my card was billed after I cancelled the running shoes please help. also a part of the running shoes is broken",defect
+A1095,"good morning, my card was billed after I cancelled the desk lamp order 24289",billing
+A1096,the parcel with the desk lamp was left at the wrong door please help,delivery
+A1097,the screen of the coffee grinder is cracked out of the box thanks,defect
+A1098,"good morning, the discount code was not applied to the kyeboard. also two factor codes are not accepted",billing
+A1099,"good morning, can I change the delivery adderss for the headphones thanks",delivery
+A1100,"hello, the invoice for the camera shows the wrong amount please help",billing
+A1101,the ocffee grinder does not fit and should go back,return
+A1102,"good morning, a part of the keyboard is broken order 16423",defect
+A1103,when will the desk lamp be shipped please help,delivery
+A1104,"hi team, the invoice for the tablet shows the wrong amount please help",billing
+A1105,urgent: the smart scale stopped working after two days,defect
+A1106,"hello, why did the price of the keyboard go up this month this is really annoying",billing
+A1107,second message: how do I return the camera thanks,return
+A1108,urgnet: when will the desk lamp be shipped order 15982,billing
+A1109,"good morning, my account was locked after the jcaket was ordered",account
+A1110,"hello, the battery of the camera lasts ten minutes I need an answer today. also tracking for the camera has not moved for five days",defect
+A1111,"hi tema, the battery of the running shoes lasts ten minutes",defect
+A1112,"good morning, the camera stopped working after two days",defect
+A1113,"hi team, I was charged twice for the backpack thanks",billing
+A1114,urgent: the courier says the desk lamp was delivered but I have nothing this is really annoying,delivery
+A1115,when will the desk lamp be shipped I need ana nswer today,delivery
+A1116,urgent: tracking for the jacket has not moved for five days thanks,delivery
+A1117,urgent: the invoice for the desk lamp shows the wrong amount thanks,billing
+A1118,the backpack does not fit and should go back,return
+A1119,"hi team, can the jacket be used outdoors",product question
+A1120,urgent: the jacket will not switch on I need an answer today,defect
+A1121,second message: the keyboard does not fit and should go back this is really annoying,return
+A1122,"hello, I cannot log in to my account",account
+A1123,the parcel with the backpack was left at the wrong door order 98761,delivery
+A1124,"hell,o when will the jacket be shipped please help",delivery
+A1125,"good morning, how do I change my email address order 31953",delivery
+A1126,"good morning, tracking for the camera has not moved for five days",delivery
+A1127,"hello, my card was billed after I cancelled the jacket order 27141",billing
+A1128,when will the headphones eb shipped please help,delivery
+A1129,I want to send the backpack back please help,return
+A1130,please delete my profile,return
+A1131,"hi team, the screen of the backpack is cracked out of the box please help",defect
+A1132,I cannot log int o my account thanks,account
+A1133,is the running shoes waterproof I need an answer today,product question
+A1134,urgent: the courier says the jacket was delivered but I have nothing. also is it possible to exchange the jacket for another size,delivery
+A1135,"good morning, acn I change the delivery address for the tablet thanks",delivery
+A1136,urgetn: my account was locked after the camera was ordered thanks,account
+A1137,second message: my account was locked after teh coffee grinder was ordered thanks,account
+A1138,"good morning, can I change the delivery addressf or the camera",delivery
+A1139,second message: can I change the delivery address for the running shoes. also how long is the warranty of the running shoes,delivery
+A1140,when will the backpack be shipped,delivery
+A1141,"good morning, the battery of the keyborad lasts ten minutes",defect
+A1142,the headphones stopped working after two days this is really annoying,defect
+A1143,can I change the delivery address for the tablet thanks,delivery
+A1144,urgent: the screen of the running shoes is cracked out of the box order 25899. also what is the difference between the running shoes and the older model,defect
+A1145,urgent: how do I change my email address,account
+A1146,secnod message: the courier says the headphones was delivered but I have nothing,delivery
+A1147,urgent: why did hte price of the camera go up this month,billing
+A1148,"hi team, the discount code was not applied to the running shoes",billing
+A1149,is it possible to exchange the keyboard for another size order 26295,return
+A1150,"good morning, please delete my profile thanks. also the return label for the coffee grinder does not print",account
+A1151,"hi team, two factor codes are not accepted thanks",account
+A1152,the discount code was not applied to the jackte thanks,billing
+A1153,please delete my profile I need an answer today,account
+A1154,the screen of the jacket is cracked out of the box order 35161,defect
+A1155,second message: my card was billed afterI  cancelled the jacket I need an answer today. also is it possible to exchange the jacket for another size,billing
+A1156,why did the price of the desk lamp go up this month I need an answer today. also tracking for the desk lamp has not moved for five days,billing
+A1157,"hi team, the battery of the coffee grinder lasts ten minutes",defect
+A1158,"hi team, the battery fo the smart scale lasts ten minutes. also my card was billed after I cancelled the smart scale",defect
+A1159,my card was billed aftre I cancelled the desk lamp order 67133,billing
+A1160,second message: the running shoes will not switch on,defect
+A1161,"good morning, the jacket does not fit and should go back order 47616",return
+A1162,the screen of the coffee grinder is cracked out of the box order 15535. also the coffee grinder has not arrived yet,defect
+A1163,"hello, is it possible to excahnge the coffee grinder for another size",return
+A1164,"good morning, the jacket does not fit and should go back order 10561",return
+A1165,"hello, the ehadphones will not switch on order 77575",defect
+A1166,"hello, the camera stopped working after two days thanks",defect
+A1167,"hi team, when will the jacket be shipped",delivery
+A1168,"hi team, the battery of the backpack lasts ten minutes order 64726. also please delete my profile",defect
+A1169,the courier says the camera was delivered but I have onthing thanks,delivery
+A1170,tracking for the running shoes has not moved for five days this is really annoying. also the running shoes will not switch on,delivery
+A1171,second message: the invoice for the backpack shows the wrong amount thanks,billing
+A1172,"good morning, the discount code was not applied to the tablet",billing
+A1173,the return label for the smart scale does not print order 54793,return
+A1174,my card was billed after I cancelled the coffee grinder thanks. also can the coffee grinder be used outdoors,billing
+A1175,urgent: tracking for the running shoes has not moved for five days please help. also is it possible to exchange the running shoes for another size,delivery
+A1176,second message: two factor codes aer not accepted please help,account
+A1177,the smart scale has not arrived yet please help,delivery
+A1178,the tablet has not arrived yet I nede an answer today,delivery
+A1179,"hello, what i sthe difference between the jacket and the older model I need an answer today",product question
+A1180,"hello, the invoice for the tablet shows the wrong amount this is really annoying",billing
+A1181,urgent: the return label for the jacket does not print thanks. also is the jacket waterproof,return
+A1182,"hello, how do I change my email address order 99176",account
+A1183,"hello, tracking for the keyboard has not moved for five days this is really annoying",delivery
+A1184,"hello, thed esk lamp has not arrived yet",delivery
+A1185,"good morning, the invoice for the headphones shows the wrong amount",billing
+A1186,the invoice for the headphones shows hte wrong amount,billing
+A1187,"hello, is the keyboard waterproof ordre 56975",product question
+A1188,"hi team, I was charged twice for the backpack please help",billing
+A1189,second message: I cannot log in to my account this isr eally annoying,account
+A1190,the courier says the jacket was delivered but I have nothing please help,delivery
+A1191,the battery of the running shoes lasts ten minutes,defect
+A1192,"hello, the headphones does not fit and should go back",return
+A1193,"goo dmorning, does the camera work with my phone please help. also I want to send the camera back",product question
+A1194,"hello, the discount code was not paplied to the running shoes thanks",billing
+A1195,"hi team, when will the running shoes be shipped this is really annoying",delivery
+A1196,a part of the desk lamp is broken thanks,defect
+A1197,"good morning, the keyboard has not arrived yet I need an answer today",delivery
+A1198,second message: two factor codes are not accepted,account
+A1199,"good morning, the desk lamp has not arrived yet this is really annoying. also how long is the warranty of the desk lamp",delivery
+A1200,how do I return the camera. also can I change the delivery address for the camera,return
+A1201,urgent: can the headphones be used outdoors,product question
+A1202,"good morning, I was charged twice for the coffee grinder this is really annoying. als othe coffee grinder will not switch on",billing
+A1203,a part of the jacket is broken.a lso I changed my mind about the jacket,defect
+A1204,how long is the warranty of the camera I need an answer today,product question
+A1205,why did the price of the tablet go up this month I need an answer today,return
+A1206,the parcel with the coffee grinder was left at the wrong door this is really annoying,delivery
+A1207,"hello, tracking for the headphonesh as not moved for five days I need an answer today. also can the headphones be used outdoors",delivery
+A1208,urgent: I was charged twice for the smart scale this is really annoying,billing
+A1209,the password reset mial never comes,account
+A1210,the invoice for the keyboard shows the wrong amount order 39863. also th ekeyboard stopped working after two days,billing
+A1211,second message: the courier says the coffee grinder was delivered but I have nothing please help,delivery
+A1212,urgent: please send me the receipt for the backpack order 22518,billing
+A1213,urgent: the smart scale makes a loud noise thanks. also I want to send the smart scale back,defect
+A1214,urgent: is the tablet waterproof this is really annoying,product question
+A1215,"good morning, the return lbael for the coffee grinder does not print",return
+A1216,urgent: when will th edesk lamp be shipped,delivery
+A1217,second message: I changed my mind about the coffee grinder I need an answer today. also plesae send me the receipt for the coffee grinder,return
+A1218,urgent: why did the price of the running shoes go up this month this is really annoying,billing
+A1219,my card was billed after I cancelled the backpack order 34036,billing
+A1220,"hi team, a part of the camera is broken",return
+A1221,"hello, the invoice for the running shoes shows the wrong amount please help",billing
+A1222,the battery of the camera lasts ten minutes please help,defect
+A1223,"hi team, the camera stopped working after two days please help. also which calbe does the camera need",defect
+A1224,how do I return the headphones this is really annoying,return
+A1225,"good morning, the jacket does not fit and should go back. also the parcel with the jacket was left at the wrong door",return
+A1226,urgent: my account was locked after the headphones was ordered this is really annoying,account
+A1227,I was charged twicef or the desk lamp,billing
+A1228,second message: pelase send me the receipt for the running shoes,billing
+A1229,second message: when will the backpack be shipped. also two factor codes are not accepted,delivery
+A1230,second message: how long is the warranty of the jacket,product question
+A1231,"hello, why did the price of the backpack go up this month please help",billing
+A1232,how do I return the jacket please help,return
+A1233,can I change the delivery address for the camera this is really annoying. also please delete my profile,delivery
+A1234,"good morning, a part of the headphones is broken this is really annoying. also I was charged twice for the headphones",defect
+A1235,urgent: I changed my mind about the camera thanks,return
+A1236,how do I change my email address this is really annoying. also tracking for the backpack has not moved for five days,account
+A1237,second message: the invoice for the desk lamp shows the wrong amount I need an answer today,billing
+A1238,"hi team, when will the coffee grinder be shipped please help. also what is the difference between the coffee grinder and the older model",delivery
+A1239,secondm essage: tracking for the coffee grinder has not moved for five days order 71957,delivery
+A1240,"hi team, I changed my mind about the camera order 62566. also how long is the warranty of the camera",return
+A1241,"hi team, the smart scale stopped working after two days. also which cable does the smart scale need",defect
+A1242,which cable does the desk lamp need odrer 83913,product question
+A1243,"hi team, when will the smart scale be shipped please help",defect
+A1244,"hi team, I cannot log in to my account order 65601",account
+A1245,the coffee grinder will not switch on order 17804,defect
+A1246,urgent: can the smart scale be used outdoors thanks,product question
+A1247,"hi team, the headphones stopped working after two days order 61325",defect
+A1248,can I change the delivery address for the camera please help. also please send me the receipt for the camera,delivery
+A1249,th erunning shoes stopped working after two days,defect
+A1250,the desk lamp has not arrived yet thanks,delivery
+A1251,"hello, how do I change my email address this is really annoying. also is the desk lamp waterproof",account
+A1252,I changed my mind about the backpack order 44025,return
+A1253,urgent: the discount code was not applied to the camera,billing
+A1254,the invoice for the jacket shows the wrong amount,billing
+A1255,"good morning, why did the price of the headphones go up this month thanks",billing
+A1256,"hello, can the backpack be used outdoors please help",product question
+A1257,the headphones has not arrived yet,delivery
+A1258,my card was billed after I cancelled the jacket please help,billing
+A1259,please send me the receipt for the keyboard thakns,billing
+A1260,urgent: I want to send the coffee grinder back,return
+A1261,the invoice for the camera shows the wrong amount,billing
+A1262,urgent :the battery of the backpack lasts ten minutes,defect
+A1263,urgent: the camera stopped working after two dayso rder 68431. also which cable does the camera need,defect
+A1264,urgent: a part of the desk lamp is broken thisi s really annoying,defect
+A1265,my account was locked after the jacket was ordered thanks,account
+A1266,when will the jacket be shipped I need an answer today,delivery
+A1267,the backpack has not arrived yet. also how do I return the backpack,delivery
+A1268,I cannot log in to my account. also why did the price of the tablet go up this month,account
+A1269,"good morning, can I change the delivery address for the headphones I need an answer today",delivery
+A1270,"hi team, the tablet will not switch on this is really annoying",defect
+A1271,the courier says the backpack was delivered but I have nothing I need an answer tdoay,delivery
+A1272,I was charged twice for the desk lamp thanks,billing
+A1273,second message: the camera has not arrived yet order 47295. also which cable does the camera need,delivery
+A1274,how do I change my email adderss,account
+A1275,urgent: I changed my mind about the running shoes please help,return
+A1276,I want to send the coffee grinder back,return
+A1277,which cable does the coffee grinder need I need an answer today. also can I change the delivery address for the coffee grinder,product question
+A1278,when will the smart scale be shipped please help. also two factor codes are not accepted,delivery
+A1279,the running shoes stopped working after two days,account
+A1280,"hi tea,m tracking for the headphones has not moved for five days please help",delivery
+A1281,the discount code was not applied to the keyboard plesae help,return
+A1282,"hello, the parcel with the headphones was left at the wrong door order 12846",delivery
+A1283,is the smart scale waterproof,product question
+A1284,"hi team, I changed my mind about the keyboard please help",return
+A1285,please send me the receipt for the tablet order 64872,billing
+A1286,"hi team, I was charged twice for the jacket thanks",return
+A1287,"good morning, the desk lamp does not fit and should go bac kI need an answer today",return
+A1288,"good morning, which cabel does the camera need",product question
+A1289,the jacket has not arrived yet. also two factor codes are not accepted,delivery
+A1290,can I change the delivery address for the jacket. also what is the difference between the jacket and the older model,delivery
+A1291,"good morning, how do I return the coffee grinder. also I was charged twice for the coffee grinder",return
+A1292,two factor codes are not accepted order 41594,account
+A1293,"hi team, does the coffee grinder work with my phone. also the password reset mail nevre comes",product question
+A1294,the screen of the jacket i scracked out of the box order 43688,defect
+A1295,"hi team, a part of the backpack is broken please help",defect
+A1296,please send me the receipt for the keyboard this is really annoying,billing
+A1297,second mesasge: I cannot log in to my account thanks,account
+A1298,"good morning, I was charged twice for the desk lamp",billing
+A1299,I was charged twice for the running shoes,billing
+A1300,I changed my mind about the jacket this is really nanoying,return
+A1301,"hello, the battery of the camera lasts ten minutes",defect
+A1302,"hi team, the password reset mail nevre comes I need an answer today",account
+A1303,tracking for the jacket has not moved for five days thanks,delivery
+A1304,I cannot lgo in to my account,account
+A1305,the coffee grinder stopped worikng after two days,product question
+A1306,"hello, tracking for the coffee grinder has not moved for five days. also the discount code was not applied to the coffee grinder",delivery
+A1307,urgent: the invoice for the jacket shows the wrong amount please help,billing
+A1308,"good morning, I changed my mind about the keyboard. also the keyboard has not arrived yet",return
+A1309,"hello, how do I reutrn the jacket. also please delete my profile",return
+A1310,when will the coffee grinder be shipped,delivery
+A1311,second message: can I change the delivery address for the keyboard,delivery
+A1312,when will the ekyboard be shipped,delivery
+A1313,"hello, pelase send me the receipt for the smart scale",billing
+A1314,second message: what is the difference between the smart scale and the older model order 98526,product question
+A1315,please send me the receipt for the jacket please help,billing
+A1316,the running shoes has not arrived yet I need an answer today. also I cannot log in to my account,delivery
+A1317,"good morning, the battery of the camera lasts ten minutes order 56299",defect
+A1318,second message: the courier says the smart scale was delivered but I have nothing I need an answer today,delivery
+A1319,second message: the courier says the running shoes was delivered but I have nothing order 36808,delivery
+A1320,"hello, please send me the receipt for the headphones",billing
+A1321,"hello, I changed my mind about the headphones this is really annoying",return
+A1322,second message: I want to send the camera back thanks,return
+A1323,"hi team, the jacket stopped working after two days. also how do I change my email address",defect
+A1324,my account was locked after the jacket was ordered I need an answer today. also tracking for the jacket has not moved for five days,account
+A1325,why did the price of the running shoes go up this month order 40282,billing
+A1326,the return label for the smart scale does not print I need an answer today,return
+A1327,"good morning, a part of the keyboard is broken please help. also what is the difference between the keyboard and the older model",delivery
+A1328,"hi taem, the parcel with the keyboard was left at the wrong door",delivery
+A1329,second message: is it possible to exchange the smart scale for aonther size I need an answer today,return
+A1330,"good morning, tracking for the headphones has not moved for five days please help",delivery
+A1331,"hello, the running shoes stopped working after two days. also I want to send the running shoes back",defect
+A1332,urgent: please send me the receipt for th ecamera thanks,billing
+A1333,please send me the receipt for the desk almp order 26691,billing
+A1334,the invoice for the running shoes shows the wrogn amount please help,defect
+A1335,urgent: the return label for the desk lamp does not print this is really annoying,return
+A1336,second message: I want to send the headphones back this is really annoying,return
+A1337,urgent: is it possible to exchange the smart scalef or another size this is really annoying,return
+A1338,I was charged twice for the tablet,billing
+A1339,what is the difference between the keyboard and the older model please help,product question
+A1340,"good morning, the discount code was not applied to the coffee grinder thanks",delivery
+A1341,second message: the camera stopped working after two days plesae help,defect
+A1342,the tablet makes a loud noise I need an answer today,defect
+A1343,can the acmera be used outdoors order 54525,product question
+A1344,"hello, the password rese tmail never comes. also why did the price of the headphones go up this month",account
+A1345,my card was billed after I cancelled the headphones order 18993,billing
+A1346,second message: the camera will not switch on I need an answer today,defect
+A1347,my account was locked after the coffee grinder was ordered,return
+A1348,"hi team, how do I return the running shoes oredr 15980",return
+A1349,"good morning, I changed my mind about the jacket please help. also the courier says the jacket was delivered but I have nothing",return
+A1350,urgent: the password reset mail never comes thanks. also the camera makes a loud noise,account
+A1351,"hi taem, how do I return the jacket this is really annoying",return
+A1352,when will the headphones be shipped order 19706,delivery
+A1353,"good morning, the camera hsa not arrived yet",delivery
+A1354,"hi team, the courier says the backpack was delivered but I have nothing",delivery
+A1355,"good morning, the invoice for the headphones shows the wrong amount. also the battery of the headphones lasts ten minutes",billing
+A1356,I changed my mind about the smart scale please help,return
+A1357,"good morning, how do I return the tablet please hlep",return
+A1358,"hi team, the smart scale has not arrived yet order 70890. also my card was billed after I cancelled the smart scale",delivery
+A1359,"hi team, the smart scale makes a loud noise",defect
+A1360,urgent: when will the desk lamp be shipped,return
+A1361,please send me the receip tfor the headphones thanks,billing
+A1362,"good morning, my card was billed after I cancelled the backpack this is really annoying. also is the backpack waterproof",billing
+A1363,"good morning, why did the price o fthe smart scale go up this month please help",billing
+A1364,"good morning, the screen of the desk lamp is cracked out of the box. also how do I return the desk lamp",defect
+A1365,"hi team, is the jacket waterproof roder 95935",product question
+A1366,the screen of the desk lamp is cracked otu of the box order 56543. also what is the difference between the desk lamp and the older model,defect
+A1367,the screen of the tablet is cracked out of the box,defect
+A1368,the screen of the backpack is cracked out of the box please help,defect
+A1369,urgent: the discount code was not applied to the desk lamp order 47128,billing
+A1370,"hi team, when will theh eadphones be shipped",delivery
+A1371,I was charged twice for the jacket this is really annoying,billing
+A1372,how do I return the smart scale,return
+A1373,"hi team, the coffee grinder has not arrived yet order 12189. also why did the price of the coffee grinder go up this month",delivery
+A1374,tracking for the keyboard has not moved for five days this is really annoying,delivery
+A1375,"good morning, how long is the warranty of the smart scale",product question
+A1376,I want to send the jacket back,return
+A1377,"hello, th escreen of the smart scale is cracked out of the box order 86778. also what is the difference between the smart scale and the older model",defect
+A1378,"hi team, when will the running shoes be shipped. also is it possible to exchange the running shoes for another size",delivery
+A1379,"hello, why did the price of the headphones go up this month",billing
+A1380,second message: why did the price of the smart scale go up this month order 24581,billing
+A1381,which cable does the backpack need .also I was charged twice for the backpack,product question
+A1382,"hello, the camera will not switch on order 85421",defect
+A1383,second message: the discount code was not applied to the camera thanks. also is the camera waterproof,billing
+A1384,urgent: can I change the delivery address for the running shoes this is really annoying,delivery
+A1385,"hell,o the coffee grinder will not switch on",defect
+A1386,second message: please send me the receipt for the camera,billing
+A1387,"hi team, tracking for the jacket has not moved for five days this is really annoying",delivery
+A1388,urgent: my account was locked after the camera was ordered,account
+A1389,"hi team, the discount code was not applied to the desk lamp",billing
+A1390,is it possible to exchange the camera for another size,return
+A1391,"hi team, the backpack makes a loud noise",defect
+A1392,"good morning, how d oI change my email address",account
+A1393,the password reset mail never comes thanks,account
+A1394,"hello, the invoice for the jacket shows the wrong amount thanks",account
+A1395,urgent: tracking for the desk lamp has not moved for five days I need an answer today,delivery
+A1396,the desk lamp has not arrived yet,delivery
+A1397,urgent: is the smart scale waterproof thanks,product question
+A1398,urgent: the keyboard makes a loud noise this is really annoying. also I want to send the keyboard back,defect
+A1399,"good morning, the battery of the headphones lasts ten minutes I need an answer today",defect

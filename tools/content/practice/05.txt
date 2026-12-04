@@ -1,0 +1,492 @@
+=== code | i | 2 | A two-layer network with hand-written gradients
+@needs numpy
+@problem
+Implement a network `input → tanh(hidden) → softmax` in NumPy. Write `forward(params, X)` returning `(hidden, probabilities)`, `loss(params, X, y)` returning mean cross-entropy, and `grads(params, X, y)` returning a dictionary with the same keys as `params` (`W1`, `b1`, `W2`, `b2`).
+@input
+`params` is a dictionary: W1 (d, h), b1 (h,), W2 (h, c), b2 (c,). X has shape (n, d); y is an integer vector of shape (n,).
+@constraints
+- NumPy only, no autograd
+- Use a numerically stable softmax
+- Gradients must match finite differences to 1e-6
+@starter
+import numpy as np
+
+
+def init(d, h, c, seed=0):
+    rng = np.random.default_rng(seed)
+    return {"W1": rng.normal(0, 0.5, (d, h)), "b1": np.zeros(h),
+            "W2": rng.normal(0, 0.5, (h, c)), "b2": np.zeros(c)}
+
+
+def forward(params, X):
+    raise NotImplementedError
+
+
+def loss(params, X, y):
+    raise NotImplementedError
+
+
+def grads(params, X, y):
+    raise NotImplementedError
+@solution
+import numpy as np
+
+
+def init(d, h, c, seed=0):
+    rng = np.random.default_rng(seed)
+    return {"W1": rng.normal(0, 0.5, (d, h)), "b1": np.zeros(h),
+            "W2": rng.normal(0, 0.5, (h, c)), "b2": np.zeros(c)}
+
+
+def forward(params, X):
+    hidden = np.tanh(X @ params["W1"] + params["b1"])
+    logits = hidden @ params["W2"] + params["b2"]
+    logits = logits - logits.max(axis=1, keepdims=True)
+    exps = np.exp(logits)
+    return hidden, exps / exps.sum(axis=1, keepdims=True)
+
+
+def loss(params, X, y):
+    _, probs = forward(params, X)
+    return float(-np.log(probs[np.arange(len(y)), y]).mean())
+
+
+def grads(params, X, y):
+    n = len(y)
+    hidden, probs = forward(params, X)
+    d_logits = probs.copy()
+    d_logits[np.arange(n), y] -= 1
+    d_logits /= n
+    d_hidden = (d_logits @ params["W2"].T) * (1 - hidden**2)
+    return {"W1": X.T @ d_hidden, "b1": d_hidden.sum(axis=0),
+            "W2": hidden.T @ d_logits, "b2": d_logits.sum(axis=0)}
+@tests
+import numpy as np
+from exercise import forward, grads, init, loss
+
+rng = np.random.default_rng(1)
+X = rng.normal(size=(12, 3))
+y = rng.integers(0, 4, size=12)
+
+
+def test_probabilities_are_valid():
+    hidden, probs = forward(init(3, 5, 4), X)
+    assert hidden.shape == (12, 5) and probs.shape == (12, 4)
+    assert np.allclose(probs.sum(axis=1), 1) and (probs > 0).all()
+
+
+def test_initial_loss_is_close_to_uniform():
+    params = {k: v * 0 for k, v in init(3, 5, 4).items()}
+    assert abs(loss(params, X, y) - np.log(4)) < 1e-9
+
+
+def test_gradients_match_finite_differences():
+    params, eps = init(3, 5, 4), 1e-5
+    analytic = grads(params, X, y)
+    for name, value in params.items():
+        for index in np.ndindex(value.shape):
+            old = value[index]
+            value[index] = old + eps
+            up = loss(params, X, y)
+            value[index] = old - eps
+            down = loss(params, X, y)
+            value[index] = old
+            assert abs((up - down) / (2 * eps) - analytic[name][index]) < 1e-6
+
+
+def test_stable_with_huge_logits():
+    params = init(3, 5, 4)
+    params["W2"] *= 1e4
+    assert np.isfinite(forward(params, X)[1]).all()
+
+
+def test_learns_xor():
+    xs, ys = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], float), np.array([0, 1, 1, 0])
+    params = init(2, 8, 2, seed=3)
+    for _ in range(2000):
+        for name, g in grads(params, xs, ys).items():
+            params[name] -= 0.5 * g
+    assert (forward(params, xs)[1].argmax(axis=1) == ys).all()
+@demo
+xs, ys = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], float), np.array([0, 1, 1, 0])
+params = init(2, 8, 2, seed=3)
+print("start loss below 1.5:", loss(params, xs, ys) < 1.5)
+for step in range(2000):
+    for name, g in grads(params, xs, ys).items():
+        params[name] -= 0.5 * g
+print("final loss below 0.01:", loss(params, xs, ys) < 0.01)
+print("predictions:", forward(params, xs)[1].argmax(axis=1))
+@edge
+- Very large logits must not overflow
+- All-zero weights give a loss of ln(classes)
+@explain
+The gradient at the logits is probabilities minus one-hot labels. It flows through W2 to the hidden layer, where it is multiplied by the tanh derivative (1 − tanh²). Division by n happens once, at the top. The finite-difference test proves every entry.
+@criteria
+- All tests pass
+- You can draw the graph and label each local gradient
+
+=== code | i | 4 | A complete PyTorch training loop
+@needs torch
+@problem
+Write `train(model, X, y, epochs, batch_size, lr, seed)` that trains with AdamW and cross-entropy on shuffled mini-batches and returns a list of mean training losses per epoch. Write `accuracy(model, X, y)` that evaluates in eval mode without gradients and leaves the model in the mode it was in.
+@input
+An `nn.Module` returning logits, a float tensor X, and an integer tensor y.
+@constraints
+- Use `TensorDataset` and `DataLoader` with a seeded generator
+- The epoch loss is weighted by batch size
+- No gradient tracking in evaluation
+@starter
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+
+
+def train(model, X, y, epochs=20, batch_size=32, lr=1e-2, seed=0):
+    raise NotImplementedError
+
+
+def accuracy(model, X, y):
+    raise NotImplementedError
+@solution
+import torch
+from torch import nn
+from torch.utils.data import DataLoader, TensorDataset
+
+
+def train(model, X, y, epochs=20, batch_size=32, lr=1e-2, seed=0):
+    generator = torch.Generator().manual_seed(seed)
+    loader = DataLoader(TensorDataset(X, y), batch_size=batch_size, shuffle=True, generator=generator)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
+    criterion = nn.CrossEntropyLoss()
+    history = []
+    model.train()
+    for _ in range(epochs):
+        total = 0.0
+        for xb, yb in loader:
+            optimizer.zero_grad()
+            loss = criterion(model(xb), yb)
+            loss.backward()
+            optimizer.step()
+            total += loss.item() * len(xb)
+        history.append(total / len(X))
+    return history
+
+
+def accuracy(model, X, y):
+    was_training = model.training
+    model.eval()
+    with torch.inference_mode():
+        result = (model(X).argmax(dim=1) == y).float().mean().item()
+    model.train(was_training)
+    return result
+@tests
+import torch
+from exercise import accuracy, train
+from torch import nn
+
+
+def blobs(n=300):
+    g = torch.Generator().manual_seed(0)
+    y = torch.randint(0, 3, (n,), generator=g)
+    centers = torch.tensor([[0.0, 3.0], [3.0, -2.0], [-3.0, -2.0]])
+    return centers[y] + torch.randn(n, 2, generator=g), y
+
+
+def make():
+    torch.manual_seed(0)
+    return nn.Sequential(nn.Linear(2, 16), nn.ReLU(), nn.Dropout(0.2), nn.Linear(16, 3))
+
+
+def test_loss_falls_and_model_learns():
+    X, y = blobs()
+    model = make()
+    history = train(model, X, y, epochs=15)
+    assert len(history) == 15 and history[-1] < history[0] * 0.5
+    assert accuracy(model, X, y) > 0.95
+
+
+def test_accuracy_is_deterministic_with_dropout():
+    X, y = blobs()
+    model = make()
+    assert accuracy(model, X, y) == accuracy(model, X, y)
+
+
+def test_mode_is_restored():
+    X, y = blobs()
+    model = make()
+    model.train()
+    accuracy(model, X, y)
+    assert model.training
+    model.eval()
+    accuracy(model, X, y)
+    assert not model.training
+
+
+def test_same_seed_same_history():
+    X, y = blobs()
+    assert train(make().eval(), X, y, epochs=1, seed=4)[0] > 0
+@demo
+torch.manual_seed(0)
+X = torch.randn(400, 2)
+y = (X[:, 0] * X[:, 1] > 0).long()
+model = nn.Sequential(nn.Linear(2, 32), nn.ReLU(), nn.Linear(32, 2))
+before = accuracy(model, X, y)
+history = train(model, X, y, epochs=40)
+print("epochs:", len(history))
+print("loss fell by more than half:", history[-1] < history[0] / 2)
+print("accuracy improved to above 0.95:", before < 0.95 < accuracy(model, X, y))
+@edge
+- Last batch smaller than the others
+- Model containing dropout
+- Evaluation must not leave the model in eval mode
+@explain
+`loss.item()` detaches the number, so the graph is freed. Weighting by batch size keeps the epoch mean correct when the last batch is smaller. The evaluation helper restores the previous mode, which avoids a classic bug where training continues without dropout after the first validation.
+@criteria
+- All tests pass
+- You can write the loop again from memory tomorrow
+
+=== code | b | 6 | Convolution arithmetic and parameter counting
+@problem
+Write `conv_out(size, kernel, stride, padding)` for one spatial dimension and `summarise(input_shape, layers)` where `input_shape` is `(channels, height, width)`. Supported layers: `("conv", out_channels, kernel, stride, padding)`, `("pool", kernel)` (stride equals kernel), `("flatten",)` and `("linear", out_features)`. Return a list of `(name, output_shape, parameters)`.
+@input
+A shape tuple and a list of layer tuples.
+@constraints
+- Conv and linear layers have biases
+- Raise `ValueError` if a spatial size falls below 1 or if `linear` is applied before `flatten`
+@starter
+def conv_out(size, kernel, stride=1, padding=0):
+    raise NotImplementedError
+
+
+def summarise(input_shape, layers):
+    raise NotImplementedError
+@solution
+def conv_out(size, kernel, stride=1, padding=0):
+    result = (size + 2 * padding - kernel) // stride + 1
+    if result < 1:
+        raise ValueError(f"kernel {kernel} too large for size {size}")
+    return result
+
+
+def summarise(input_shape, layers):
+    shape, rows = tuple(input_shape), []
+    for layer in layers:
+        kind, params = layer[0], 0
+        if kind == "conv":
+            _, out, kernel, stride, padding = layer
+            channels, h, w = shape
+            params = (channels * kernel * kernel + 1) * out
+            shape = (out, conv_out(h, kernel, stride, padding), conv_out(w, kernel, stride, padding))
+        elif kind == "pool":
+            channels, h, w = shape
+            shape = (channels, conv_out(h, layer[1], layer[1]), conv_out(w, layer[1], layer[1]))
+        elif kind == "flatten":
+            size = 1
+            for n in shape:
+                size *= n
+            shape = (size,)
+        elif kind == "linear":
+            if len(shape) != 1:
+                raise ValueError("flatten before linear")
+            params = (shape[0] + 1) * layer[1]
+            shape = (layer[1],)
+        else:
+            raise ValueError(f"unknown layer {kind!r}")
+        rows.append((kind, shape, params))
+    return rows
+@tests
+import pytest
+from exercise import conv_out, summarise
+
+
+def test_conv_sizes():
+    assert conv_out(32, 3, 1, 1) == 32
+    assert conv_out(32, 3, 2, 1) == 16
+    assert conv_out(28, 5) == 24
+
+
+def test_small_cnn():
+    rows = summarise((1, 28, 28), [("conv", 16, 3, 1, 1), ("pool", 2), ("flatten",), ("linear", 10)])
+    assert rows == [("conv", (16, 28, 28), 160), ("pool", (16, 14, 14), 0),
+                    ("flatten", (3136,), 0), ("linear", (10,), 31370)]
+
+
+def test_mlp():
+    rows = summarise((784,), [("linear", 128), ("linear", 10)])
+    assert sum(r[2] for r in rows) == 101770
+
+
+def test_errors():
+    with pytest.raises(ValueError):
+        conv_out(2, 5)
+    with pytest.raises(ValueError):
+        summarise((1, 8, 8), [("linear", 3)])
+@demo
+layers = [("conv", 32, 3, 1, 1), ("pool", 2), ("conv", 64, 3, 1, 1), ("pool", 2), ("flatten",), ("linear", 10)]
+total = 0
+for name, shape, params in summarise((3, 32, 32), layers):
+    total += params
+    print(f"{name:8}{str(shape):16}{params:>8,}")
+print(f"total {total:,}")
+@edge
+- Kernel larger than the input
+- Linear layer before flatten
+@explain
+Output size is floor((size + 2·padding − kernel) / stride) + 1. A convolution has kernel × kernel × input channels weights per output channel, plus one bias, whatever the image size. Most parameters of small CNNs sit in the first linear layer after flatten.
+@criteria
+- All tests pass
+- You can compute the demo table on paper
+
+=== predict | i | 4 | Autograd surprises
+@needs torch
+@problem
+Predict every line, then run it.
+@code
+import torch
+from torch import nn
+
+w = torch.tensor(3.0, requires_grad=True)
+(w * 2).backward()
+(w * 2).backward()
+print(w.grad.item())
+
+x = torch.ones(2, 3)
+y = x.view(3, 2)
+y[0, 0] = 5
+print(x[0, 0].item())
+
+
+class Net(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.a = nn.Linear(4, 4)
+        self.hidden = [nn.Linear(4, 4) for _ in range(3)]
+
+
+print(sum(p.numel() for p in Net().parameters()))
+
+drop = nn.Dropout(0.5)
+drop.eval()
+print(drop(torch.ones(4)).tolist())
+
+with torch.no_grad():
+    z = w * 5
+print(z.requires_grad)
+@explain
+Gradients accumulate: 2 + 2 = 4. A view shares memory with its base, so writing to `y` changes `x`. Layers in a plain list are not registered, so only the 20 parameters of `self.a` are counted. Dropout is the identity in eval mode. Operations under `no_grad` do not track gradients.
+@criteria
+- At least four lines predicted correctly
+- You can fix the module so that it reports 80 parameters
+
+=== debug | i | 3 | A loop with five bugs
+@needs torch
+@problem
+This model should reach over 95% accuracy on an easy problem. It stays near chance. There are five defects in the model and loop. Find them all.
+@code
+import torch
+from torch import nn
+
+
+def run():
+    torch.manual_seed(0)
+    X = torch.randn(512, 10)
+    y = (X[:, :5].sum(dim=1) > 0).long()
+    model = nn.Sequential(nn.Linear(10, 32), nn.Linear(32, 2), nn.Softmax(dim=0))
+    optimizer = torch.optim.SGD(model.parameters(), lr=10.0)
+    criterion = nn.CrossEntropyLoss()
+    for epoch in range(30):
+        order = torch.randperm(512)
+        for i in range(0, 512, 64):
+            batch = X[order[i:i + 64]]
+            target = y[i:i + 64]
+            loss = criterion(model(batch), target)
+            loss.backward()
+            optimizer.step()
+    with torch.no_grad():
+        return (model(X).argmax(dim=1) == y).float().mean().item()
+
+
+if __name__ == "__main__":
+    print(run())
+@solution
+import torch
+from torch import nn
+
+
+def run():
+    torch.manual_seed(0)
+    X = torch.randn(512, 10)
+    y = (X[:, :5].sum(dim=1) > 0).long()
+    model = nn.Sequential(nn.Linear(10, 32), nn.ReLU(), nn.Linear(32, 2))
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.1)
+    criterion = nn.CrossEntropyLoss()
+    for epoch in range(30):
+        order = torch.randperm(512)
+        for i in range(0, 512, 64):
+            index = order[i:i + 64]
+            loss = criterion(model(X[index]), y[index])
+            optimizer.zero_grad()
+            loss.backward()
+            optimizer.step()
+    with torch.no_grad():
+        return (model(X).argmax(dim=1) == y).float().mean().item()
+
+
+if __name__ == "__main__":
+    print("accuracy above 0.95:", run() > 0.95)
+@tests
+from exercise import run
+
+
+def test_learns():
+    assert run() > 0.95
+@explain
+1. Inputs use the shuffled order but targets do not, so labels are misaligned; this alone prevents learning. 2. `zero_grad` is missing. 3. The learning rate of 10 is far too high. 4. Softmax is applied before a loss that already includes it, and over the wrong dimension (across the batch). 5. There is no activation between the linear layers, so the network is only linear. Overfitting one batch would have exposed several of these in seconds.
+@criteria
+- Test passes
+- All five defects named with their symptom
+
+=== implement | i | 6 | Transfer learning experiment report
+@problem
+Take any pretrained image model and a small dataset of your own (at least 3 classes and 60 images per class). Compare a frozen backbone with a new head, the last block unfrozen, and training a small CNN from scratch. Report accuracy with a confidence interval, training time, and five misclassified examples.
+@expect
+A one-page report with a table of three runs, learning curves, error examples and a recommendation that considers cost.
+@solution
+Split by capture session, not by image, if several photos show the same object. Use the preprocessing that belongs to the pretrained weights. Train the head for a few epochs at about 1e-3, then unfreeze the last block at about 1e-5. Expect the frozen model to be far better than training from scratch at this data size and the unfrozen version to give a small further gain or overfit. Use bootstrap intervals because the test set is small. Read the errors: many will be mislabelled, ambiguous or cropped images, which tells you that better data is the next step.
+@explain
+The experiment shows how much of the result comes from pretraining and gives you a template for every later fine-tuning decision.
+@criteria
+- Same test set for all three runs
+- Intervals reported
+- Preprocessing matches the pretrained model
+- Recommendation includes cost
+
+=== scenario | a | 5 | The expensive training job
+@problem
+A job on a rented 8-GPU machine takes 40 hours. GPU utilisation averages 35%, memory use is 60%, and the dataset is 12 million small JPEG files on network storage. The team asks for a larger machine. What do you recommend?
+@expect
+An evidence-led argument that the bottleneck is input, a measurement plan and ordered fixes with expected effect.
+@solution
+Utilisation of 35% means that the GPUs wait most of the time, so a larger machine would wait faster. Measure: replace the loader with a constant batch. If throughput triples, the input path is confirmed as the limit. Fixes in order: pack small files into larger shards to avoid millions of network requests, copy or cache to local SSD, raise the number of workers and enable pinned memory and prefetching, pre-resize images, and move decoding or augmentation to the GPU if the CPU is saturated. Then use the free memory for a larger batch and enable mixed precision. Expect to approach 80–90% utilisation, reducing 40 hours to roughly 15–20. Only then reconsider hardware. Add utilisation and data-wait time to the standard run dashboard.
+@explain
+Small-file random reads over a network are a common hidden cost. Fix the cheapest bottleneck first and re-measure, because the limit moves.
+@criteria
+- Rejects the bigger machine with evidence
+- Constant-batch experiment proposed
+- At least three ordered fixes
+- Re-measurement after each change
+
+=== design | i | 6 | Build, fine-tune or call an API?
+@problem
+A retailer needs to detect 12 kinds of shelf problems from store photos: 3,000 labelled images, 20,000 new photos a day, results within 10 minutes, and no photos may leave the company's cloud account. Compare a vision-language model through an API, a fine-tuned pretrained detector and a CNN from scratch.
+@expect
+A comparison on data needs, privacy, cost at volume, accuracy control and maintenance, with a recommendation and a validation step.
+@solution
+Training from scratch is ruled out by the 3,000 images. A vision-language model is fastest to try, can explain its findings and needs no training, but cost per image, consistency and the privacy constraint matter; it is acceptable only if offered inside the company's cloud account. A fine-tuned detector fits the data size, runs cheaply on one GPU, gives boxes and stable scores, and keeps photos inside. Recommendation: fine-tune a pretrained detector for production, and use a vision-language model hosted inside the account to pre-label new images and to review uncertain cases. Validate by holding out whole stores, report recall per problem type and watch for seasonal changes in packaging.
+@explain
+Constraints decide more than benchmarks: privacy, volume and label count point to the same option.
+@criteria
+- Privacy constraint handled
+- Cost at 20,000 images a day considered
+- Split by store
+- Role for human review or uncertainty

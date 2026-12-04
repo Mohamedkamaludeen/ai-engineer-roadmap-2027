@@ -1,0 +1,220 @@
+@id 01
+@slug python
+@title Python Programming for AI Engineering
+@short Python
+@stage python-developer
+@badge python-explorer
+@summary Learn Python from zero to the level an AI codebase demands: the data model, idiomatic collections, typed functions, generators, testing, async I/O, packaging and HTTP services.
+@milestone You can write, type, test, package and serve a Python program without translating from Java or TypeScript in your head.
+@objectives
+- Explain how CPython compiles, executes and manages objects, and predict aliasing and mutability bugs
+- Choose the right built-in collection and write idiomatic comprehensions, unpacking and iteration
+- Design typed functions, dataclasses and small class hierarchies that read as Python rather than translated Java
+- Stream data with generators and manage resources with context managers
+- Test with pytest, debug with pdb and log with structure
+- Use asyncio for concurrent I/O and pick correctly between async, threads and processes
+- Package a project with pyproject.toml and expose it as a typed FastAPI service
+@prereq
+- Professional experience in at least one programming language (Java, TypeScript, C#, Go or similar)
+- Comfort with a terminal, Git and HTTP
+@reuse
+- Design principles, code review habits, REST design and testing strategy transfer directly
+- Streams and lambdas from Java map to comprehensions and generators; Promises map loosely to coroutines
+- Spring dependency injection has a lighter counterpart in FastAPI dependencies
+@extend
+- Replace compile-time safety with type hints, a static checker and tighter tests
+- Replace interfaces-first design with protocols, duck typing and plain functions
+- Learn the GIL: threads help I/O, not pure-Python CPU work, which is why AI code leans on NumPy, native kernels and processes
+- Environments are per project; there is no global classpath or node_modules lookup to fall back on
+@exercises
+- Rewrite one small Java or TypeScript utility you know well as idiomatic Python, then delete every line that only exists out of habit
+- Build a log parser that streams a file larger than memory with generators
+- Write a typed async client that calls ten URLs with a concurrency limit of three and retries failures
+- Package a command-line tool with pyproject.toml, install it into a clean environment and run it
+- Build Project 01 (Python CLI Expense Analyzer)
+
+## Python fundamentals
+> Everything later runs inside an interpreter and an environment. Most beginner AI setup failures are environment failures, not code failures.
+### How Python runs | C
+What Python is and how it executes; CPython, bytecode and the interpreter loop; `.pyc` files and `__pycache__`; Python versions and yearly release cadence; Interpreted vs compiled trade-offs compared with the JVM; The Python interpreter binary and `sys.executable`; The Python shell (REPL); Running Python scripts; Running modules with `python -m`; The `if __name__ == "__main__"` guard; Alternative runtimes: PyPy and free-threaded builds ~O
+v explain | What happens between typing `python app.py` and seeing output? :: CPython parses the source to an AST, compiles it to bytecode, then the interpreter loop executes that bytecode. Imported modules have their bytecode cached as .pyc; the entry script itself is normally not cached.
+v do | Create `hello.py` with a `main()` function and a `__name__` guard. Run it directly, then import it from the REPL. :: Running directly prints the output. Importing prints nothing, because `__name__` is then "hello", not "__main__".
+### Installing and isolating Python | C
+Python installation on Windows, macOS and Linux; Managing several Python versions on one machine; Virtual environments with `venv`; Activating and deactivating an environment; What an environment actually contains; pip; Package installation and version specifiers; requirements.txt; pyproject.toml; Lock files and reproducible installs; Fast resolvers such as uv ~I; Conda and when native dependencies justify it ~O; Diagnosing "module not found" with `sys.path` and `python -m pip`
+v explain | Why is `python -m pip install x` safer than `pip install x`? :: It guarantees the package goes into the interpreter you named. A bare `pip` on PATH may belong to a different interpreter or environment.
+v do | Create a virtual environment, install `numpy`, record the exact version in requirements.txt, delete the environment and recreate it from the file. :: The recreated environment imports numpy and `numpy.__version__` matches the pinned version.
+v apply | A teammate says "it works in the terminal but not in the notebook". What do you check first? :: Compare `sys.executable` in both. The notebook kernel is almost certainly using a different environment.
+### Workspace and imports | C
+VS Code Python setup and interpreter selection; Jupyter Notebook setup; Notebook kernels and hidden state; When to use a notebook and when to use a module; Import system; Absolute and relative imports; Packages and `__init__.py`; Import side effects and circular imports; Python documentation and `help()`; `dir()` for exploration; PEP 8 and automatic formatting; Linting with Ruff or an equivalent ~I
+v explain | Why is notebook execution order a source of bugs? :: The kernel keeps state from every executed cell, including deleted or edited ones. A notebook can appear to work but fail when run top to bottom in a fresh kernel.
+v do | Create a package `textkit/` with `clean.py` and `count.py`, where `count.py` imports from `clean.py`. Run it with `python -m textkit.count`. :: The module runs. Running `python textkit/count.py` with a relative import fails with "attempted relative import with no known parent package".
+
+## Variables and data types
+> Python variables are names bound to objects. Getting this model right prevents the aliasing bugs that corrupt datasets and training runs.
+### Names, objects and typing | C
+Variables as name bindings; Naming conventions (snake_case, PascalCase, UPPER_CASE); Dynamic typing; Strong typing vs dynamic typing; Rebinding a name; Multiple assignment and swapping; Object identity with `id()`; Reference semantics when passing arguments; type(); isinstance(); Type checking at runtime vs statically
+v explain | What is the difference between dynamic typing and weak typing? :: Dynamic means types belong to values and are checked at runtime. Weak means implicit coercion between unrelated types. Python is dynamic but strong: `"1" + 1` raises TypeError.
+v do | Run `a = [1]; b = a; b.append(2)` and print `a` and `a is b`. :: `[1, 2]` and `True`. Both names reference the same list object.
+### Numbers, booleans and None | C
+int and arbitrary precision; float and IEEE 754 rounding; complex ~O; bool as a subclass of int; None as a singleton; Integer division and modulo with negatives; `**` and `pow()`; Comparing floats with `math.isclose`; `float("nan")` and infinity; Decimal for money ~I; Type conversion with int(), float(), str(), bool(); Numeric literals with underscores
+v explain | Why does `0.1 + 0.2 == 0.3` evaluate to False, and how do you compare safely? :: Neither 0.1 nor 0.2 has an exact binary representation, so the sum differs in the last bits. Use `math.isclose` with suitable tolerances.
+v do | Evaluate `-7 // 2`, `-7 % 2`, `int(-3.9)` and `True + True`. :: `-4`, `1`, `-3`, `2`. Floor division rounds toward negative infinity while int() truncates toward zero.
+### Mutability and copying | C
+Mutable vs immutable objects; Immutable types: int, float, str, tuple, frozenset, bytes; Mutable types: list, dict, set, most class instances; Aliasing; Shallow copy vs deep copy; `copy.copy` and `copy.deepcopy`; Equality (`==`) vs identity (`is`); Small-integer and string interning as an implementation detail; In-place operators on mutable vs immutable objects
+v explain | Why should you compare to None with `is None` rather than `== None`? :: None is a singleton so identity is exact, while `==` can be overridden. With NumPy arrays or DataFrames `== None` returns an elementwise result instead of a bool.
+v do | Make a shallow and a deep copy of `[[1], [2]]`, then append 9 to the first inner list of the original. :: The shallow copy shows `[[1, 9], [2]]` because inner lists are shared. The deep copy stays `[[1], [2]]`.
+
+## Strings
+> Text is the raw material of LLM work. Fluent string handling and a correct Unicode model are daily requirements.
+### Creating and reading strings | C
+String creation with single, double and triple quotes; Indexing; Slicing with start, stop and step; Negative indexing; String immutability; Escape characters; Raw strings; Multiline strings; String concatenation cost and `"".join()`; `len()` and iteration over characters; Membership with `in`
+v explain | Why is building a large string with `+=` in a loop discouraged? :: Strings are immutable so each concatenation may copy the whole accumulated value, giving quadratic work. Collect parts in a list and join once.
+v do | For `s = "embedding"`, produce the first three characters, the last three, and the reverse using slices only. :: `emb`, `ing`, `gniddebme` from `s[:3]`, `s[-3:]`, `s[::-1]`.
+### String methods | C
+String methods overview; split(); join(); strip(), lstrip() and rstrip(); replace(); find() vs index(); startswith() and endswith() with tuples; lower(), upper() and casefold(); partition(); splitlines(); removeprefix() and removesuffix(); isdigit(), isalpha() and their Unicode surprises ~I; `str.translate` for bulk replacement ~I
+v explain | Why is `"archive.tar.gz".strip(".gz")` not a safe way to remove a suffix? :: strip removes any of the given characters from both ends, not a literal suffix. Use `removesuffix(".gz")`.
+v do | Turn `"  Name:  Aisha Khan  "` into the tuple `("name", "Aisha Khan")`. :: `k, _, v = s.partition(":")` then `(k.strip().lower(), v.strip())`.
+### Formatting and Unicode | C
+String formatting options; f-strings; Format specifiers for width, alignment, precision and thousands; The `=` debug specifier; Unicode code points vs bytes; UTF-8 encoding and decoding; `encode()` and `decode()` error handlers; Unicode normalisation (NFC and NFKC) ~I; Why character count differs from token count ~I; `bytes` and `bytearray` ~I
+v explain | What is the difference between `str` and `bytes`? :: str is a sequence of Unicode code points; bytes is a sequence of integers 0–255. You encode str to bytes and decode bytes to str with a named encoding.
+v do | Print 1234567.891 as `1,234,567.89`, 0.1234 as `12.3%` and 7 as `007` using f-strings. :: `f"{1234567.891:,.2f}"`, `f"{0.1234:.1%}"`, `f"{7:03d}"`.
+v apply | Two visually identical names fail an equality check. What is the likely cause and fix? :: They use different code point sequences, such as a composed versus decomposed accent. Normalise both with `unicodedata.normalize("NFC", s)` before comparing.
+
+## Collections
+> Choosing the right collection decides whether a preprocessing step takes seconds or hours.
+### Lists | C
+List creation; List indexing; List slicing and slice assignment; List methods (append, extend, insert, remove, pop, sort, reverse); `sort()` vs `sorted()` with `key`; List comprehensions; Conditional comprehensions; Nested lists; List copying; The `[[0] * n] * m` aliasing trap; Amortised cost of append vs insert at the front; `del` and slicing to remove items
+v explain | What is the difference between `list.sort()` and `sorted()`? :: sort() orders in place, works only on lists and returns None. sorted() accepts any iterable and returns a new list. Both are stable and accept key and reverse.
+v do | From `["a1","b22","c3"]` build a list of the numeric parts as ints for items longer than 2 characters. :: `[int(x[1:]) for x in items if len(x) > 2]` gives `[22]`.
+### Tuples | C
+Tuple creation, including the one-element comma; Tuple indexing; Tuple packing; Tuple unpacking; Star unpacking; Tuple immutability; Tuple methods (count, index); Named tuples; Tuples holding mutable objects; Tuples as dictionary keys; When to use tuples rather than lists
+v explain | What is a tuple, and when is it a better choice than a list? :: An ordered immutable sequence. Prefer it for fixed-size heterogeneous records, multiple return values and hashable composite keys. Prefer a list for homogeneous data that grows or changes.
+v do | Unpack `(3, 224, 224, "rgb")` into `channels`, a list of the middle values, and `mode`. Then try to assign to element 0. :: `channels, *size, mode = t` gives `3`, `[224, 224]`, `"rgb"`. The assignment raises TypeError.
+v apply | Is `([1, 2], 3)` hashable? :: No. A tuple is hashable only if every element is. Calling hash() raises TypeError because the list inside is unhashable.
+### Sets | C
+Set creation and why `{}` is a dict; Set operations; Union; Intersection; Difference; Symmetric difference; Subset and superset tests; Set comprehensions; add(), discard() and remove(); Average O(1) membership tests; frozenset; Unordered iteration and reproducibility
+v explain | Why does deduplicating with `list(set(items))` sometimes break a pipeline? :: Sets do not preserve order and string hashing is randomised between processes, so the result order can change per run. Use `list(dict.fromkeys(items))` to keep first-seen order.
+v do | Given train ids `{1,2,3,4}` and test ids `{4,5}`, detect leakage and list ids only in train. :: `train & test` gives `{4}`; `train - test` gives `{1, 2, 3}`.
+### Dictionaries | C
+Dictionary creation; Keys and values; Dictionary methods (get, setdefault, update, pop, items); Guaranteed insertion order; Dictionary comprehensions; Nested dictionaries; Merging with `|`; Hashability; Iterating safely while modifying; Missing keys: `[]` vs `get` vs `defaultdict`; `Counter`; Dictionary views
+v explain | What makes an object usable as a dictionary key? :: It must be hashable: it needs `__hash__` that stays constant during its lifetime and is consistent with `__eq__`, so equal objects hash equally.
+v do | Count word frequency in `"to be or not to be"` with a plain dict, then with Counter, and print the top two. :: `{'to': 2, 'be': 2, 'or': 1, 'not': 1}`; `Counter(...).most_common(2)` gives `[('to', 2), ('be', 2)]`.
+### Choosing and specialising collections | I
+Choosing the correct collection; `deque` for queues and sliding windows; `heapq` for top-k; `ChainMap` for layered configuration ~O; `array` and why NumPy replaces it ~O; Time complexity of common operations; Memory overhead of Python objects; Immutable defaults with `MappingProxyType` ~O
+v explain | Which collection would you use for a first-in-first-out buffer and why not a list? :: `collections.deque`. It pops from the left in O(1), while `list.pop(0)` shifts every remaining element in O(n).
+v apply | You must keep the 10 highest scores from a stream of 50 million. What do you use? :: A min-heap of size 10 (`heapq.nlargest` or a manual heap). Memory stays constant and work is O(n log 10).
+
+## Control flow
+> Python loops over items, not indexes. Idiomatic control flow is shorter and removes whole classes of off-by-one errors.
+### Conditions | C
+if; elif; else; Nested conditions and early returns; Comparison operators; Chained comparisons; Logical operators; Short-circuit evaluation and returned values; Membership operators; Identity operators; Truthy and falsy values; Conditional expressions; Structural pattern matching with `match` ~I
+v explain | What does `x = value or default` do, and when is it wrong? :: It returns value if truthy, else default. It is wrong when 0, an empty string or an empty list are legitimate values; test `is None` instead.
+v do | Write a function returning "cold", "mild" or "hot" for t<10, 10–25 inclusive, >25 using a chained comparison. :: `"cold" if t < 10 else "mild" if 10 <= t <= 25 else "hot"`; 10 and 25 both give "mild".
+### Loops | C
+for loops over any iterable; while loops; range() including step and negative ranges; enumerate() with a start value; zip() and `strict=True`; break; continue; pass; Loop else; Nested loops and when to flatten them; Iterating dictionaries with items(); `reversed()` and `sorted()` in loops; The walrus operator `:=` ~I
+v explain | When does the `else` block of a for loop run? :: When the loop finishes without hitting `break`. It suits searches where the else handles "not found".
+v do | Loop over names and scores together, numbering from 1, and fail loudly if lengths differ. :: `for i, (n, s) in enumerate(zip(names, scores, strict=True), start=1):` raises ValueError on mismatched lengths.
+
+## Functions
+> Functions are objects. Passing, wrapping and returning them underpins decorators, callbacks, data pipelines and every AI framework.
+### Defining and calling | C
+Function definitions; Parameters vs arguments; Positional arguments; Keyword arguments; Default arguments; The mutable default argument trap; *args; **kwargs; Argument unpacking at the call site; Keyword-only parameters; Positional-only parameters ~I; Return values; Multiple return values; Implicit `None` return
+v explain | Why does `def add(x, bucket=[])` misbehave? :: Defaults are evaluated once at definition time, so every call without bucket shares one list. Default to None and create the list inside.
+v do | Write `describe(name, /, *tags, sep=", ", **meta)` and call it with two tags and one metadata key. :: name is positional-only, tags arrive as a tuple, sep is keyword-only and extra keywords land in the meta dict.
+### Scope and closures | C
+Scope and the LEGB rule; Global and local variables; `global` and why to avoid it; `nonlocal`; Closures; Late binding in loops; Functions as first-class objects; Function attributes ~O
+v explain | Why does `[lambda: i for i in range(3)]` return functions that all give 2? :: Closures capture the variable, not its value at creation. By call time i is 2. Bind early with a default: `lambda i=i: i`.
+v do | Write `make_counter()` returning a function that increments on each call. :: Use an inner function with `nonlocal count`. Two counters keep independent state.
+### Functional tools and decorators | C
+Lambda functions; Higher-order functions; `map` and `filter` vs comprehensions; `functools.partial`; `functools.lru_cache` and `cache`; Decorators; Decorators with arguments; `functools.wraps`; Stacking decorators; Recursion; Recursion limits and iterative rewrites; `functools.reduce` ~O
+v explain | What does `@timer` above a function definition do? :: It rebinds the name to the result of `timer(func)`. The wrapper runs in place of the original and normally calls it inside.
+v do | Write a `retry(times)` decorator that re-runs a function on exception and re-raises after the last attempt. :: A function succeeding on the third call returns normally with `retry(3)` and raises with `retry(2)`. `wraps` preserves the original name.
+### Type hints and docstrings | C
+Type hints on parameters and returns; `list[str]`, `dict[str, int]` and built-in generics; Optional values and `X | None`; `Literal`, `TypedDict` and `Final` ~I; `Callable`, `Iterable` and `Sequence`; `Protocol` for structural typing ~I; Generics and TypeVar ~A; Static checkers such as mypy and Pyright; Hints are not enforced at runtime; Docstrings; Docstring styles (Google and NumPy)
+v explain | What happens at runtime if you pass a str to a parameter annotated `int`? :: Nothing by default. Annotations are metadata. A static checker reports it, or a library such as Pydantic enforces it where you opt in.
+v do | Annotate a function that takes any iterable of strings and returns a mapping from word to count, then run a type checker over a wrong call. :: `def count(words: Iterable[str]) -> dict[str, int]`. The checker flags a call such as `count([1, 2])`.
+
+## Object-oriented Python
+> You know OOP. What changes is the data model: special methods, properties, dataclasses and protocols replace much of the ceremony.
+### Classes and objects | C
+Object-oriented programming in Python; Classes; Objects; Constructors and `__init__`; `self` as an explicit parameter; Instance attributes; Class attributes; Shared mutable class attribute bug; Instance methods; Static methods; Class methods as alternative constructors; `__repr__` and `__str__`
+v explain | What happens when a class attribute is a list and instances append to it? :: All instances share the one list, so a change through one appears in every other. Create per-instance lists in `__init__` or with `field(default_factory=list)`.
+v do | Write a `Vector` class with a `from_string("1,2,3")` class method and a useful `__repr__`. :: `Vector.from_string("1,2,3")` prints as `Vector([1.0, 2.0, 3.0])`.
+### Inheritance and abstraction | C
+Inheritance; `super()`; Polymorphism; Duck typing; Encapsulation by convention; Name mangling with double underscore ~I; Abstraction; Method overriding; Properties; Abstract base classes; Composition over inheritance; Method resolution order and multiple inheritance ~A; Mixins ~O
+v explain | How does Python enforce private attributes? :: It does not. A single underscore signals "internal" by convention; a double underscore triggers name mangling to avoid subclass clashes, not to provide security.
+v do | Define an abstract `Embedder` with `embed(text)`, and try to instantiate it and an incomplete subclass. :: Both raise TypeError naming the missing abstract method. A subclass that implements `embed` works.
+### The data model | C
+Special methods overview; `__len__`, `__getitem__` and sequence behaviour; `__eq__` and `__hash__` together; `__call__` (used by every neural network module); `__enter__` and `__exit__`; Operator overloading; Dataclasses; Frozen and slotted dataclasses; `field(default_factory=...)`; `__post_init__` validation; Enums; `StrEnum`; `__slots__` ~A; Descriptors ~O
+v explain | What does `@dataclass(frozen=True)` give you over a plain class? :: Generated `__init__`, `__repr__` and `__eq__`, blocked attribute assignment, and a generated `__hash__`, which makes instances usable as keys when all fields are hashable.
+v do | Implement a `Dataset` class with `__len__` and `__getitem__`, then use `len(ds)`, `ds[0]` and a for loop over it. :: All three work. Iteration falls back to calling `__getitem__` with 0, 1, 2… until IndexError.
+
+## Iterators, generators and context managers
+> Datasets rarely fit in memory. Lazy iteration is the mechanism behind data loaders, token streaming and pipelines.
+### Iterators and generators | C
+Iterable vs iterator; `iter()` and `next()`; StopIteration; Generators; yield; Generator expressions; Lazy evaluation and memory use; Generators are single-use; `yield from`; Chaining generators into pipelines; `itertools` essentials (islice, chain, groupby, batched); Sending values into generators ~O
+v explain | What is the memory difference between `[f(x) for x in data]` and `(f(x) for x in data)`? :: The list holds every result at once. The generator holds only its suspended state and produces one value at a time, but can be consumed only once.
+v do | Write `batches(iterable, n)` that yields lists of up to n items from any iterable, including a generator. :: `list(batches(range(5), 2))` gives `[[0, 1], [2, 3], [4]]`.
+### Context managers | C
+Context managers; with statement; Guaranteed cleanup on exceptions; Writing one with `__enter__` and `__exit__`; `contextlib.contextmanager`; Suppressing exceptions deliberately; Multiple managers in one statement; `async with` ~I
+v explain | Why use `with open(...)` instead of calling close() yourself? :: `__exit__` runs even if the body raises or returns early, so the handle is always released.
+v do | Write a `timer(label)` context manager that prints elapsed time even when the block raises. :: Put the print in a `finally` block around `yield`. Raising inside still prints, then propagates.
+
+## Errors, files and data formats
+> Real data is malformed. Robust parsing with precise failures is most of the work in data pipelines.
+### Exceptions | C
+Exception handling; try, except, else and finally; Catching specific exceptions; Why bare `except:` is dangerous; Raising exceptions; Custom exceptions; Exception chaining with `raise ... from`; EAFP vs LBYL style; The exception hierarchy; Exception groups and `except*` ~A; Cleaning up without swallowing errors
+v explain | What is the purpose of `else` in a try statement? :: It runs only if the try body raised nothing. It keeps the guarded region small so you do not catch exceptions from code you did not mean to protect.
+v do | Write `parse_price(text)` that raises a custom `PriceError` chained from the original ValueError. :: `raise PriceError(text) from exc` shows both tracebacks joined by "The above exception was the direct cause".
+### Files and paths | C
+File handling; Text vs binary mode; Always naming `encoding="utf-8"`; Reading line by line; Writing safely with a temporary file and replace ~I; `pathlib.Path`; Globbing files; Temporary files and directories; Compressed files ~O; Newline handling across platforms
+v explain | Why specify `encoding="utf-8"` explicitly? :: The default can depend on platform and locale. On Windows older defaults use a legacy code page, so the same file decodes differently or fails.
+v do | Count lines in every `.log` file below a folder without loading any file fully. :: `sum(1 for _ in open(p, encoding="utf-8"))` per path from `Path(root).rglob("*.log")`, ideally inside a with block.
+### JSON, CSV and regular expressions | C
+JSON loading and dumping; JSON type mapping and its gaps (dates, tuples, NaN); JSON Lines for datasets; Custom JSON encoding ~I; CSV with `DictReader` and `DictWriter`; CSV quoting and `newline=""`; Regular expressions; Groups and named groups; Greedy vs lazy matching; `re.compile`, `findall`, `finditer` and `sub`; Catastrophic backtracking ~I; When not to use a regex; YAML and safe loading ~I; Columnar formats such as Parquet (awareness) ~I
+v explain | Why is JSON Lines preferred over one large JSON array for datasets? :: Each line is an independent record, so files can be streamed, appended, split and partially recovered. A JSON array must be parsed as a whole.
+v do | Extract the date and level from `2027-01-05 ERROR timeout` with named groups. :: `re.match(r"(?P<date>\d{4}-\d\d-\d\d) (?P<level>[A-Z]+)", s)` gives `date='2027-01-05'`, `level='ERROR'`.
+
+## Testing, debugging and logging
+> AI systems add uncertainty. The deterministic parts must be tested hard so failures point at the model and not at your plumbing.
+### Testing with pytest | C
+Unit testing; pytest; Test discovery rules; Plain asserts and rich failure output; Fixtures; Fixture scopes; Parametrised tests; Testing exceptions with `pytest.raises`; Approximate comparison with `pytest.approx`; Mocking; Patching where a name is looked up; `monkeypatch` and `tmp_path`; Markers and selecting tests; Coverage and its limits; Property-based testing ~A
+v explain | Your module does `from client import fetch`. Why does patching `client.fetch` have no effect? :: Your module holds its own reference to the function. Patch the name where it is used, such as `mymodule.fetch`.
+v do | Write one parametrised test covering an empty list, one value and negative values for a `mean` function, with the empty case raising ValueError. :: Three passing cases; the raising case uses `pytest.raises(ValueError)`.
+### Debugging and logging | C
+Reading a traceback from the bottom up; Debugging with breakpoints in VS Code; `breakpoint()` and pdb commands; Post-mortem debugging ~I; Logging; Log levels; Module-level loggers; Handlers and formatters; Structured (JSON) logs ~I; `logger.exception` inside except blocks; Lazy log formatting; Never logging secrets or personal data
+v explain | Why prefer `logging` over `print` in a service? :: Levels, per-module control, timestamps, structured output and routing to handlers, all configurable without editing call sites.
+v do | Set a breakpoint inside a loop that triggers only when `i == 50`, and inspect a variable. :: Either `if i == 50: breakpoint()` or a conditional breakpoint in the IDE. `p name` prints the value in pdb.
+
+## Async and concurrency
+> LLM applications spend most of their time waiting on network calls. Async Python is the default serving model.
+### Async programming | C
+Async programming concepts; The event loop; Coroutines vs functions; `async def` and `await`; asyncio; `asyncio.run`; `asyncio.gather`; `asyncio.TaskGroup`; Timeouts with `asyncio.timeout`; Cancellation; Limiting concurrency with a semaphore; Async iterators and `async for`; Async generators for token streaming; Blocking the event loop by mistake; Running blocking code with `asyncio.to_thread`
+v explain | What happens if you call `time.sleep(5)` inside a coroutine? :: The whole event loop stops for five seconds, so every other task stalls. Use `await asyncio.sleep(5)` or move blocking work to a thread.
+v do | Fetch ten simulated 0.2-second calls with a maximum of five at once and measure total time. :: About 0.4 seconds with `asyncio.Semaphore(5)`, versus about 2 seconds sequentially.
+### Threads, processes and the GIL | I
+Concurrency vs parallelism; The global interpreter lock; Threads for blocking I/O; Multiprocessing for CPU-bound Python; `concurrent.futures` executors; Pickling constraints between processes; Start methods and the main guard on Windows; Race conditions and locks; Queues between workers; Why NumPy and PyTorch release the GIL; Free-threaded Python (awareness) ~A
+v explain | You have a pure-Python CPU-heavy function. Will eight threads make it about eight times faster? :: Not on a standard GIL build, because only one thread executes bytecode at a time. Use processes, vectorised native code or a free-threaded build.
+v apply | Choose a model for: 500 HTTP calls, resizing 100,000 images in Python, reading from a blocking database driver inside an async API. :: asyncio; a process pool (or a library that releases the GIL with threads); `asyncio.to_thread` or a thread pool.
+
+## Performance, memory and packaging
+> Knowing where time and memory go separates a notebook experiment from a component you can run in production.
+### Memory and performance | I
+Memory management; Reference counting; Garbage collection and reference cycles; `sys.getsizeof` and its limits; Weak references ~O; Profiling with cProfile; `timeit` for micro-benchmarks; Memory profiling with tracemalloc ~I; Algorithmic improvements before micro-optimisation; Vectorisation preview; Caching pure functions; Native extensions (awareness) ~O
+v explain | Why does CPython need a cyclic garbage collector when it already has reference counting? :: Objects that reference each other never reach a count of zero. The cycle collector periodically finds unreachable groups and frees them.
+v do | Profile a script and name the function with the highest cumulative time. :: `python -m cProfile -s cumtime script.py` lists functions sorted by cumulative time.
+### Packaging and distribution | I
+Python packaging; The src layout; Build backends; Declaring dependencies and extras; Console entry points; Wheels vs source distributions; Semantic versioning for libraries; Editable installs; Publishing to a private index ~O; Pre-commit hooks; Continuous integration for a Python project
+v explain | Why does the src layout catch bugs a flat layout hides? :: Tests must import the installed package rather than files in the working directory, so missing modules or data files in the build surface immediately.
+v do | Create a package with a console command `wordcount`, install it in editable mode and run it from another folder. :: `[project.scripts] wordcount = "wordcount.cli:main"` makes the command available after `pip install -e .`.
+
+## HTTP clients and APIs in Python
+> This is the bridge from your backend experience: consume model APIs and expose your own.
+### Calling APIs | C
+Making HTTP requests with httpx or requests; Query parameters, headers and JSON bodies; Timeouts on every call; Status handling and raise_for_status; Sessions and connection pooling; Retries with exponential backoff and jitter; Pagination; Streaming responses; Environment variables for secrets; Async clients; Testing with a mocked transport
+v explain | Why is a call without an explicit timeout a production risk? :: A stalled peer can hold a worker or connection indefinitely. Enough stalled calls exhaust the pool and take the service down.
+v do | Write `get_json(url)` with a 5-second timeout that retries twice on 5xx responses but not on 4xx. :: A 503, 503, 200 sequence returns data. A 404 raises immediately after one attempt.
+### Building typed APIs | C
+FastAPI application and routes; Path, query and body parameters; Pydantic models for request and response; Field constraints and validators; Automatic OpenAPI documentation; Dependency injection with Depends; Async vs sync route functions; Error responses and exception handlers; Testing with TestClient; Settings management from the environment; ASGI servers and workers
+v explain | What happens when a FastAPI request body fails validation? :: FastAPI returns 422 with a structured list of errors before your function runs.
+v do | Build `POST /summaries` accepting text of 1–5000 characters and returning a word count, and test the empty-text case. :: Valid input returns 200 with the count. Empty text returns 422 because of `min_length=1`.

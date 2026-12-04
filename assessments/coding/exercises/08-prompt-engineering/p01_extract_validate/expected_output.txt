@@ -1,0 +1,3 @@
+call with 2 messages; last role: user
+call with 4 messages; last role: user
+INV-7 EUR [40.0, 8.0] 48.0

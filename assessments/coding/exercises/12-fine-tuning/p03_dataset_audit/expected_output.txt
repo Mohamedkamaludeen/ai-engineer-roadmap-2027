@@ -1,0 +1,5 @@
+duplicates   1
+conflicts    ['translate the product name for the german shop page']
+exact_leaks  []
+near_leaks   [0]
+empty        1

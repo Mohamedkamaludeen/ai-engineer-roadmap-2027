@@ -1,0 +1,59 @@
+Q b 1 | Explain NumPy broadcasting and give an example where it hides a bug.
+S Arrays with compatible shapes are expanded virtually so that elementwise operations work. It hides bugs when an unintended shape happens to be compatible.
+D Shapes are compared from the right; dimensions must match or one must be 1. Subtracting predictions of shape (n, 1) from targets of shape (n,) gives an (n, n) matrix, and the mean of its squares is a plausible but wrong loss. Assert shapes at function boundaries to catch it.
+F How do you add a per-row vector to a matrix? | What does keepdims do? | Does broadcasting copy memory?
+R Training loss will not go below the variance of the target. Predictions are (n, 1) and targets are (n,). Explain.
+
+Q b 3 | How do you approach missing data?
+S Find out why it is missing, measure how much and for whom, then choose to keep, flag, impute or drop, and test the effect.
+D Missing completely at random is rare. If absence depends on the unseen value or on a group, dropping rows biases the model. Simple imputation with a missingness flag is a strong baseline, and tree-based libraries can often handle missing values directly. Imputation parameters are learned from training data only and stored with the model so that serving applies the same values.
+F When is dropping acceptable? | What if a feature is 95% missing? | How do you handle a feature that becomes missing in production?
+R A sensor reports −999 when offline and the model has learned that −999 predicts failures. Is that good or bad?
+
+Q i 2 | A join produced more rows than expected. Walk through your investigation.
+S Check key uniqueness on both sides, find duplicated keys, understand whether they are valid history or errors, then fix the grain before joining.
+D State the grain of each table, meaning what one row represents. If the customer table holds one row per address, joining orders on customer_id multiplies rows. Either aggregate or select one row per key first, or change the output grain deliberately. Then add assertions for uniqueness and row counts to prevent regression.
+F How does a dtype mismatch on keys show up? | What does an anti-join tell you? | How would you do this in SQL?
+R Revenue on a dashboard is 8% above the finance system. Describe how a join could cause this.
+
+Q i 5 | What is a point-in-time correct feature and why is it hard?
+S A feature computed using only data known at the prediction moment. It is hard because operational tables store current state, not history.
+D Training rows have different observation dates, so each needs the value valid on its own date. Updated rows, late events and backfilled corrections break this silently. Solutions include append-only event logs, validity intervals, as-of joins and, at larger scale, a feature store that serves the same definition offline and online.
+F How do you test for leakage of this kind? | What is training-serving skew? | What do you do with late data?
+R Offline AUC is 0.93 and online performance is close to random. List the time-related causes you would check.
+
+Q i 6 | Design a daily pipeline that builds a training dataset from three source systems.
+S Land raw data unchanged, validate, transform into partitioned curated tables with idempotent tasks, publish a versioned snapshot, and monitor freshness and volume.
+D Each task processes a date partition and overwrites it atomically, so retries and backfills are safe. Quality gates stand between layers: hard failures stop publication, while soft anomalies alert. The final step writes an immutable snapshot with a manifest that records the code version and source partitions. Consumers read only published snapshots, never half-written tables.
+F How do you handle one source arriving late? | How do you backfill a year after a bug fix? | When would you move to streaming?
+R One source is six hours late and the model retraining job starts in ten minutes. What should the system do automatically?
+
+Q i 7 | How do you prevent data leakage?
+S Split first by the right unit, fit every learned transformation inside the training fold, respect time, and treat suspiciously good results as a bug.
+D Leakage enters through features that encode the outcome, preprocessing fitted on all data, duplicates across splits, shared groups and time travel. Pipelines that bundle preprocessing with the model remove the second kind. For the others, review each feature with someone who knows the process that generated it, and inspect the most important feature first.
+F Which split would you use for recommendations? | How can cross-validation leak? | What is a "too good" result in your experience?
+R One feature has 80% of the importance and AUC is 0.99. What do you do next?
+
+Q i 7 | What data quality checks would you put in production for a model's input table?
+S Freshness, volume, schema, null rates, ranges, allowed categories and distribution shift against a reference, each with a severity and an owner.
+D Too many strict checks create alert fatigue, so separate blocking checks (unique key, freshness, schema) from monitored signals (null rate, distribution). Thresholds come from history rather than guesses. Every alert links to the affected column, the size of the change and the upstream owner.
+F How do you set thresholds? | What happens to rows that fail? | How do data contracts help?
+R A partner changes currency codes from "EUR" to "eur". Which check catches this, and what is the blast radius without it?
+
+Q a 7 | How would you version data for reproducible training?
+S Immutable snapshots identified by content or table version, referenced from the training run with the code commit and environment.
+D Copying folders works for small data. Larger data uses table time travel or tools that store content-addressed files and keep small pointers in Git. The essential practice is that a training run records an exact dataset identifier and that the identifier can never point to different content. Deletion requests complicate immutability, so plan how to remove a person's data and how to mark affected snapshots.
+F How do you handle a legal deletion request? | What is the cost of keeping every version? | How do you compare two versions?
+R An auditor asks which data trained the model that was live last March. Describe the steps and what must already be in place.
+
+Q a 2 | When would you move away from pandas, and to what?
+S When memory, speed or type-safety limits hurt. Try a columnar single-node engine first and a distributed one only when data does not fit.
+D pandas is eager and largely single-threaded, and it often needs several times the dataset size in memory. Polars offers lazy, parallel execution; DuckDB runs SQL on files directly. Spark suits data or shuffles beyond one machine, at the price of cluster operations and harder debugging. Pushing aggregation into the existing warehouse is often the best option of all.
+F What does lazy evaluation make possible? | What is the cost of rewriting? | How would you benchmark fairly?
+R A 6 GB CSV crashes a 16 GB laptop in pandas. Give three solutions in order of effort.
+
+Q b 4 | How do you present an analysis to a non-technical stakeholder?
+S Lead with the finding and its consequence, show one clear chart per point, and state uncertainty and limits in plain words.
+D Stakeholders need a decision, not your process. Use titles that state conclusions, direct labels instead of legends, consistent units and a zero baseline for bars. Put methods and caveats in an appendix, but state any caveat that could change the decision up front.
+F How do you handle a finding that contradicts their belief? | What if the data cannot answer the question? | How do you show uncertainty simply?
+R Your analysis shows that a popular campaign had no measurable effect. How do you structure the first three minutes?

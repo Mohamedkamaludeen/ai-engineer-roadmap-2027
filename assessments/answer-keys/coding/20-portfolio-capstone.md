@@ -1,0 +1,212 @@
+# Solutions — Module 20: Portfolio and Capstone
+
+## 1. Repository readiness checker
+
+*Coding challenge*
+
+**Reference solution**
+
+```python
+import re
+
+HEADINGS = ("## Quick start", "## Results", "## Limitations")
+SECRET = re.compile(r"(api[_-]?key|token|password)\s*[:=]\s*['\"][A-Za-z0-9_\-]{16,}['\"]", re.IGNORECASE)
+
+
+def check_repo(files):
+    issues, score = [], 0
+
+    def rule(passed, message):
+        nonlocal score
+        if passed:
+            score += 10
+        elif message:
+            issues.append(message)
+
+    readme = files.get("README.md")
+    rule(readme is not None, "missing README.md")
+    lines = {line.strip().lower() for line in (readme or "").splitlines()}
+    for heading in HEADINGS:
+        rule(heading.lower() in lines, f"README lacks {heading}" if readme is not None else None)
+    rule(any(re.fullmatch(r"tests/(.+/)?test_[^/]+\.py", p) for p in files), "no tests")
+    rule(any(p.startswith(".github/workflows/") for p in files), "no CI workflow")
+    rule(any(p in ("LICENSE", "LICENSE.md") for p in files), "no license")
+    rule(any(p in ("pyproject.toml", "requirements.txt") for p in files), "no dependency file")
+    rule(any(p.startswith("evaluation/") for p in files), "no evaluation")
+    leaks = sorted(p for p, text in files.items() if SECRET.search(text))
+    rule(not leaks, None)
+    issues += [f"possible secret in {p}" for p in leaks]
+    return {"score": score, "issues": issues}
+```
+
+**Explanation**
+
+The checker encodes what reviewers look for in the first minutes: a result, limits, tests and no secrets. Run it in the CI of your own repositories. Pattern scanning finds only obvious secrets; use a dedicated scanner as well and revoke anything that was ever committed.
+
+## 2. Load test summary
+
+*Coding challenge*
+
+**Reference solution**
+
+```python
+import math
+
+
+def _percentile(values, q):
+    return round(sorted(values)[math.ceil(q * len(values)) - 1], 2) if values else None
+
+
+def summarise(samples):
+    groups = {}
+    for load, latency, ok in samples:
+        groups.setdefault(load, []).append((latency, ok))
+    rows = []
+    for load in sorted(groups):
+        items = groups[load]
+        good = [latency for latency, ok in items if ok]
+        rows.append({
+            "rps": load, "n": len(items), "p50": _percentile(good, 0.5), "p95": _percentile(good, 0.95),
+            "error_rate": round(1 - len(good) / len(items), 3),
+        })
+    return rows
+
+
+def max_load(rows, p95_limit, error_limit):
+    best = None
+    for row in rows:
+        if row["p95"] is None or row["p95"] > p95_limit or row["error_rate"] > error_limit:
+            break
+        best = row["rps"]
+    return best
+```
+
+**Explanation**
+
+Failed requests often end quickly or after a timeout and distort percentiles, so they are reported separately. Stopping at the first violation is deliberate: a better value at higher load is more likely an error in the test than real capacity.
+
+## 3. Project score from a rubric
+
+*Coding challenge*
+
+**Reference solution**
+
+```python
+def grade(rubric, scores):
+    if sum(c["weight"] for c in rubric) != 100:
+        raise ValueError("weights must sum to 100")
+    if any(not 0 <= s <= 4 for s in scores.values()):
+        raise ValueError("scores must be between 0 and 4")
+    reasons, total = [], 0
+    for criterion in rubric:
+        name = criterion["name"]
+        if name not in scores:
+            reasons.append(f"missing score: {name}")
+            continue
+        total += criterion["weight"] * scores[name] / 4
+        if scores[name] < criterion["minimum"]:
+            reasons.append(f"{name} below minimum ({scores[name]} < {criterion['minimum']})")
+    percent = round(total, 1)
+    if percent < 70:
+        reasons.append("total below 70%")
+    return {"percent": percent, "passed": not reasons, "reasons": reasons}
+```
+
+**Explanation**
+
+Minimum values prevent a beautiful interface from compensating missing security. The second demo project has a high percentage and still fails, which is the intended behaviour for a capstone.
+
+## 4. Money and rounding
+
+*Output prediction*
+
+**Output**
+
+```text
+False True
+2.67 2.68
+False
+20.02 20.01
+0 2 2
+```
+
+**Explanation**
+
+Binary floats cannot represent 0.1 or 2.675 exactly. `Decimal(0.1)` copies the float's error, so always create decimals from strings. Rounding per line and at the end give different totals, so the specification must say which one is right. Python's `round` uses the banker's rule and rounds halves to the even number.
+
+## 5. The README that promises too much
+
+*Debugging exercise*
+
+**Reference solution**
+
+```python
+import math
+
+correct, n = 57, 60
+p = correct / n
+z = 1.96
+center = (p + z * z / (2 * n)) / (1 + z * z / n)
+half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+print(f"""## Results
+- {correct} of {n} test questions answered correctly ({p:.0%}, 95% interval {center - half:.0%} to {center + half:.0%}), single run
+- The questions were generated by a model from the indexed documents, so real questions are probably harder
+
+## Limitations
+- Questions without an answer in the documents were not tested, so the hallucination rate is unknown
+- No load test and no external security review yet
+- Not suitable for decisions without checking the linked sources""")
+```
+
+**Output of the corrected program**
+
+```text
+## Results
+- 57 of 60 test questions answered correctly (95%, 95% interval 86% to 98%), single run
+- The questions were generated by a model from the indexed documents, so real questions are probably harder
+
+## Limitations
+- Questions without an answer in the documents were not tested, so the hallucination rate is unknown
+- No load test and no external security review yet
+- Not suitable for decisions without checking the linked sources
+```
+
+**Explanation**
+
+"95%" hides the small, synthetic and possibly easy set; the interval reaches down to about 86%. "Never hallucinates" was not measured and is contradicted by three wrong answers. "Production-ready", "millions", "10x" and "fully secure" have no evidence. The corrected version is shorter, more credible and tells the reader what to do next.
+
+## 6. Capstone operation diary
+
+*Implementation task*
+
+**Model answer**
+
+Each week: read 20 random conversations and all negative feedback, label them, and add the failures to the evaluation set. Record questions, active users, share of abstentions, judged correctness, p95, cost per question and errors. Choose one improvement with the greatest expected effect and release it through your normal gate. Practise a rollback once. If no incident occurs, create a controlled one: block the model provider for ten minutes and observe alerts and user messages. The final report answers: did it solve the problem, for whom did it not work, what did it cost, what surprised you, and would you continue, change or stop the product? Include the shutdown or maintenance plan and delete users' data if you stop.
+
+**Explanation**
+
+Four weeks of evidence distinguish your portfolio from almost every other one and give you natural stories for incident, quality and cost questions.
+
+## 7. Architecture defence
+
+*Scenario*
+
+**Model answer**
+
+1. Show the filter with current groups, the cache key with scope and the automated test. 2. Take the p99 trace: for example, long history plus two tool calls, 38,000 tokens; explain the limit. 3. Usually slow quality decline in a small group; show sampling by segment and admit the delay. 4. Name the step that cannot be planned, or say that a workflow would be enough and what keeps you from changing. 5. Walk through document store, chunks, memory, logs, evaluation set, backups, with times. 6. Choose a real gap, for example multilingual injection or recovery of the region, and the plan. 7. Order by measured cost: shorter context, caching, routing to a small model; name the quality effect that you would measure. 8. Show agreement with human labels, separately for good and bad answers, and the date of the last calibration. Bring the decision records and be ready to change one live.
+
+**Explanation**
+
+The questions look for knowledge of your own system. Preparing evidence shows gaps early enough to fix some of them.
+
+## 8. Portfolio plan
+
+*Design decision*
+
+**Model answer**
+
+Example for a role "AI Engineer for enterprise products": Flagship A, churn decision service: claim "I turn a model into a measured business decision"; evidence: time-based test, cost threshold, model card, API. Flagship B, permission-aware RAG with evaluation system: claim "I can prove and improve answer quality"; evidence: 150 labelled questions, stage metrics, failure analysis. Flagship C, capstone with tools, deployment and four weeks of operation: claim "I operate a secure AI system"; evidence: attack tests, load test, diary. Small projects: expense analyser, image classifier, fine-tuning experiment. Coverage matrix: rows are skills such as Python, data, ML, deep learning, RAG, agents, evaluation, cloud, security and MLOps; every skill appears at least once and the three most important ones twice. Left out: a multi-agent system, unless the job description asks for it. Definition of done: score of at least 90 in the repository checker, published evaluation and a two-minute explanation. Stop rule: no new feature after the claim is proven.
+
+**Explanation**
+
+The plan starts with the role and the claims, so that each hour creates evidence for something an employer needs to know.

@@ -1,0 +1,564 @@
+=== code | i | 4 | Provider adapters behind one interface
+@problem
+Two providers use different formats. Write `to_openai(request)` and `to_anthropic(request)` that build the provider payload from your own request, and `from_openai(response)` and `from_anthropic(response)` that return a common `Result`. Your request is a dictionary with `model`, `system` (string or None), `messages` (role `user` or `assistant`, `content` string), `max_tokens` and `tools` (list of `name`, `description`, `schema`). `Result` has `text`, `tool_calls` (list of `id`, `name`, `args`), `stop` (`"end"`, `"tool"` or `"length"`), `input_tokens` and `output_tokens`.
+@input
+Dictionaries that follow the simplified formats shown in the tests.
+@constraints
+- OpenAI style: the system prompt is the first message; tools are wrapped in `{"type": "function", "function": {...}}` with `parameters`; arguments arrive as a JSON string
+- Anthropic style: `system` is a top-level field; tools use `input_schema`; content is a list of blocks and arguments arrive as an object
+- Leave out `system` and `tools` when they are empty
+@starter
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Result:
+    text: str
+    tool_calls: list = field(default_factory=list)
+    stop: str = "end"
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+def to_openai(request):
+    raise NotImplementedError
+
+
+def to_anthropic(request):
+    raise NotImplementedError
+
+
+def from_openai(response):
+    raise NotImplementedError
+
+
+def from_anthropic(response):
+    raise NotImplementedError
+@solution
+import json
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Result:
+    text: str
+    tool_calls: list = field(default_factory=list)
+    stop: str = "end"
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+def to_openai(request):
+    messages = list(request["messages"])
+    if request.get("system"):
+        messages = [{"role": "system", "content": request["system"]}] + messages
+    payload = {"model": request["model"], "messages": messages, "max_tokens": request["max_tokens"]}
+    if request.get("tools"):
+        payload["tools"] = [
+            {"type": "function", "function": {
+                "name": t["name"], "description": t["description"], "parameters": t["schema"]}}
+            for t in request["tools"]
+        ]
+    return payload
+
+
+def to_anthropic(request):
+    payload = {"model": request["model"], "messages": list(request["messages"]), "max_tokens": request["max_tokens"]}
+    if request.get("system"):
+        payload["system"] = request["system"]
+    if request.get("tools"):
+        payload["tools"] = [
+            {"name": t["name"], "description": t["description"], "input_schema": t["schema"]}
+            for t in request["tools"]
+        ]
+    return payload
+
+
+def from_openai(response):
+    choice = response["choices"][0]
+    message = choice["message"]
+    calls = [
+        {"id": c["id"], "name": c["function"]["name"], "args": json.loads(c["function"]["arguments"])}
+        for c in message.get("tool_calls") or []
+    ]
+    stop = {"stop": "end", "tool_calls": "tool", "length": "length"}[choice["finish_reason"]]
+    usage = response["usage"]
+    return Result(message.get("content") or "", calls, stop, usage["prompt_tokens"], usage["completion_tokens"])
+
+
+def from_anthropic(response):
+    blocks = response["content"]
+    text = "".join(b["text"] for b in blocks if b["type"] == "text")
+    calls = [{"id": b["id"], "name": b["name"], "args": b["input"]} for b in blocks if b["type"] == "tool_use"]
+    stop = {"end_turn": "end", "stop_sequence": "end", "tool_use": "tool", "max_tokens": "length"}[response["stop_reason"]]
+    return Result(text, calls, stop, response["usage"]["input_tokens"], response["usage"]["output_tokens"])
+@tests
+import pytest
+from exercise import from_anthropic, from_openai, to_anthropic, to_openai
+
+TOOL = {"name": "weather", "description": "Get weather", "schema": {"type": "object"}}
+REQUEST = {"model": "m", "system": "Be brief", "messages": [{"role": "user", "content": "hi"}],
+           "max_tokens": 50, "tools": [TOOL]}
+
+
+def test_system_prompt_position():
+    assert to_openai(REQUEST)["messages"][0] == {"role": "system", "content": "Be brief"}
+    anthropic = to_anthropic(REQUEST)
+    assert anthropic["system"] == "Be brief" and len(anthropic["messages"]) == 1
+
+
+def test_tool_formats():
+    assert to_openai(REQUEST)["tools"][0]["function"]["parameters"] == {"type": "object"}
+    assert to_anthropic(REQUEST)["tools"][0]["input_schema"] == {"type": "object"}
+
+
+def test_empty_fields_are_left_out():
+    minimal = {**REQUEST, "system": None, "tools": []}
+    for payload in (to_openai(minimal), to_anthropic(minimal)):
+        assert "tools" not in payload and "system" not in payload
+    assert REQUEST["messages"] == [{"role": "user", "content": "hi"}]
+
+
+OPENAI = {"choices": [{"finish_reason": "tool_calls", "message": {"content": None, "tool_calls": [
+    {"id": "1", "function": {"name": "weather", "arguments": '{"city": "Galle"}'}}]}}],
+    "usage": {"prompt_tokens": 9, "completion_tokens": 4}}
+ANTHROPIC = {"stop_reason": "tool_use", "content": [
+    {"type": "tool_use", "id": "1", "name": "weather", "input": {"city": "Galle"}}],
+    "usage": {"input_tokens": 9, "output_tokens": 4}}
+
+
+def test_responses_normalise_to_the_same_result():
+    assert from_openai(OPENAI) == from_anthropic(ANTHROPIC)
+    assert from_openai(OPENAI).tool_calls == [{"id": "1", "name": "weather", "args": {"city": "Galle"}}]
+
+
+@pytest.mark.parametrize("reason,expected", [("end_turn", "end"), ("max_tokens", "length")])
+def test_stop_reasons(reason, expected):
+    response = {**ANTHROPIC, "stop_reason": reason, "content": [{"type": "text", "text": "a"}, {"type": "text", "text": "b"}]}
+    result = from_anthropic(response)
+    assert result.stop == expected and result.text == "ab"
+@demo
+request = {"model": "demo", "system": "Answer briefly", "messages": [{"role": "user", "content": "Weather in Kandy?"}],
+           "max_tokens": 100, "tools": [{"name": "weather", "description": "Current weather", "schema": {"type": "object"}}]}
+print("openai keys:   ", sorted(to_openai(request)), len(to_openai(request)["messages"]), "messages")
+print("anthropic keys:", sorted(to_anthropic(request)), len(to_anthropic(request)["messages"]), "messages")
+response = {"stop_reason": "end_turn", "content": [{"type": "text", "text": "Sunny, 27 C"}], "usage": {"input_tokens": 21, "output_tokens": 6}}
+print(from_anthropic(response))
+@edge
+- No system prompt and no tools
+- Response with several text blocks
+- Tool arguments as JSON string and as object
+@explain
+The adapters contain all provider knowledge. The rest of the application sees one request and one result type, so a provider change is a configuration change plus an evaluation. The formats here are simplified; real responses have more fields, which your contract tests should cover.
+@criteria
+- All tests pass
+- Business code never reads a provider-specific field
+- You can add a third provider without touching callers
+
+=== code | i | 3 | A tiny state graph with checkpoints
+@problem
+Build the core idea of a graph framework. Write a class `Graph` with `add(name, func)`, `edge(source, target)` and `branch(source, choose)`, where `choose(state)` returns the next node name. `func(state)` returns a dictionary of updates. Lists are appended to the existing list in the state, other values replace. Write `run(state, start, thread, store, interrupt=())`. Before each node, save `(next_node, state)` in `store[thread]`. If the node is in `interrupt` and was not just resumed, return `("interrupted", state)`. `resume(thread, store, updates=None, interrupt=())` applies updates and continues. Return `("done", state)` when the next node is `"END"`.
+@input
+Functions, a start node, a thread id and a dictionary as store.
+@constraints
+- Never modify a saved state (copy it)
+- Limit a run to 50 steps and raise `RuntimeError` beyond it
+@starter
+class Graph:
+    def __init__(self):
+        raise NotImplementedError
+@solution
+import copy
+
+
+class Graph:
+    def __init__(self):
+        self.nodes, self.routes = {}, {}
+
+    def add(self, name, func):
+        self.nodes[name] = func
+
+    def edge(self, source, target):
+        self.routes[source] = lambda state: target
+
+    def branch(self, source, choose):
+        self.routes[source] = choose
+
+    @staticmethod
+    def merge(state, updates):
+        new = copy.deepcopy(state)
+        for key, value in (updates or {}).items():
+            if isinstance(value, list) and isinstance(new.get(key), list):
+                new[key] = new[key] + value
+            else:
+                new[key] = value
+        return new
+
+    def run(self, state, start, thread, store, interrupt=(), _resumed=False):
+        node = start
+        for _ in range(50):
+            store[thread] = (node, copy.deepcopy(state))
+            if node == "END":
+                return "done", state
+            if node in interrupt and not _resumed:
+                return "interrupted", state
+            _resumed = False
+            state = self.merge(state, self.nodes[node](state))
+            node = self.routes[node](state)
+        raise RuntimeError("step limit reached")
+
+    def resume(self, thread, store, updates=None, interrupt=()):
+        node, state = store[thread]
+        return self.run(self.merge(state, updates), node, thread, store, interrupt, _resumed=True)
+@tests
+import pytest
+from exercise import Graph
+
+
+def build():
+    sent = []
+    graph = Graph()
+    graph.add("draft", lambda s: {"log": ["draft"], "text": f"v{s.get('tries', 0) + 1}", "tries": s.get("tries", 0) + 1})
+    graph.add("review", lambda s: {"log": ["review"]})
+    graph.add("send", lambda s: sent.append(s["text"]) or {"log": ["send"]})
+    graph.edge("draft", "review")
+    graph.branch("review", lambda s: "send" if s["tries"] >= 2 else "draft")
+    graph.edge("send", "END")
+    return graph, sent
+
+
+def test_loop_and_list_append():
+    graph, sent = build()
+    status, state = graph.run({"log": []}, "draft", "t", {})
+    assert status == "done" and state["log"] == ["draft", "review", "draft", "review", "send"] and sent == ["v2"]
+
+
+def test_interrupt_and_resume_with_edit():
+    graph, sent = build()
+    store = {}
+    status, _ = graph.run({"log": []}, "draft", "t", store, interrupt=("send",))
+    assert status == "interrupted" and sent == []
+    status, state = graph.resume("t", store, {"text": "approved text"})
+    assert status == "done" and sent == ["approved text"]
+
+
+def test_resume_after_crash_does_not_repeat_finished_steps():
+    graph, sent = build()
+    original = graph.nodes["send"]
+    graph.nodes["send"] = lambda s: 1 / 0
+    store = {}
+    with pytest.raises(ZeroDivisionError):
+        graph.run({"log": []}, "draft", "t", store)
+    graph.nodes["send"] = original
+    _, state = graph.resume("t", store)
+    assert state["log"].count("draft") == 2
+
+
+def test_threads_are_separate_and_input_is_untouched():
+    graph, _ = build()
+    store, start = {}, {"log": []}
+    graph.run(start, "draft", "a", store, interrupt=("send",))
+    graph.run(start, "draft", "b", store)
+    assert store["a"][0] == "send" and store["b"][0] == "END" and start == {"log": []}
+
+
+def test_endless_loop_is_stopped():
+    graph = Graph()
+    graph.add("a", lambda s: {})
+    graph.edge("a", "a")
+    with pytest.raises(RuntimeError):
+        graph.run({}, "a", "t", {})
+@demo
+graph, store = Graph(), {}
+graph.add("classify", lambda s: {"log": ["classify"], "risky": "refund" in s["request"]})
+graph.add("act", lambda s: {"log": ["act"], "result": f"completed: {s['request']}"})
+graph.branch("classify", lambda s: "act" if s["risky"] else "END")
+graph.edge("act", "END")
+
+status, state = graph.run({"request": "refund order 7", "log": []}, "classify", "t1", store, interrupt=("act",))
+print(status, state["log"], "| saved at node:", store["t1"][0])
+status, state = graph.resume("t1", store, {"request": "refund order 7 (approved by Sam)"})
+print(status, state["log"], "|", state["result"])
+@edge
+- Crash inside a node
+- Endless loop
+- Two threads with the same graph
+@explain
+Saving the state before each node gives at-least-once execution: a crashed node runs again, finished nodes do not. That is why nodes with side effects need idempotency keys. You have now built the part of LangGraph that matters for production: explicit state, conditional edges, checkpoints and interrupts.
+@criteria
+- All tests pass
+- You can explain what happens if a node crashes after its side effect but before the next checkpoint
+
+=== code | i | 6 | Tool schema from type hints
+@problem
+Write `tool_schema(func)` that returns `{"name", "description", "schema"}` for a typed Python function, and `call_tool(func, args)` that validates the arguments and calls it. Use Pydantic to build the model from the signature. `description` is the first line of the docstring. Extra arguments must be rejected. On invalid arguments, return `{"error": "<field>: <message>; ..."}`, otherwise `{"result": value}`.
+@needs pydantic
+@input
+A function with type hints and optional defaults; a dictionary of arguments.
+@constraints
+- Raise `TypeError` if a parameter has no annotation
+- Required parameters are those without a default
+@starter
+def tool_schema(func):
+    raise NotImplementedError
+
+
+def call_tool(func, args):
+    raise NotImplementedError
+@solution
+import inspect
+
+from pydantic import ConfigDict, ValidationError, create_model
+
+
+def _model(func):
+    fields = {}
+    for name, parameter in inspect.signature(func, eval_str=True).parameters.items():
+        if parameter.annotation is inspect.Parameter.empty:
+            raise TypeError(f"parameter '{name}' needs a type hint")
+        default = ... if parameter.default is inspect.Parameter.empty else parameter.default
+        fields[name] = (parameter.annotation, default)
+    return create_model(func.__name__, __config__=ConfigDict(extra="forbid"), **fields)
+
+
+def tool_schema(func):
+    description = (inspect.getdoc(func) or "").split("\n")[0]
+    return {"name": func.__name__, "description": description, "schema": _model(func).model_json_schema()}
+
+
+def call_tool(func, args):
+    try:
+        values = _model(func).model_validate(args)
+    except ValidationError as exc:
+        return {"error": "; ".join(f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors())}
+    return {"result": func(**{name: getattr(values, name) for name in type(values).model_fields})}
+@tests
+from typing import Literal
+
+import pytest
+from exercise import call_tool, tool_schema
+
+
+def book(city: str, nights: int = 1, board: Literal["none", "breakfast"] = "none") -> str:
+    """Book a hotel room.
+
+    More details that the model does not need.
+    """
+    return f"{city}/{nights}/{board}"
+
+
+def test_schema():
+    s = tool_schema(book)
+    assert s["name"] == "book" and s["description"] == "Book a hotel room."
+    assert s["schema"]["required"] == ["city"]
+    assert s["schema"]["properties"]["board"]["enum"] == ["none", "breakfast"]
+    assert s["schema"]["additionalProperties"] is False
+
+
+def test_valid_call_with_defaults():
+    assert call_tool(book, {"city": "Kandy"}) == {"result": "Kandy/1/none"}
+
+
+def test_invalid_calls_name_the_field():
+    assert call_tool(book, {})["error"].startswith("city:")
+    assert "board" in call_tool(book, {"city": "x", "board": "dinner"})["error"]
+    assert "admin" in call_tool(book, {"city": "x", "admin": True})["error"]
+
+
+def test_missing_annotation():
+    with pytest.raises(TypeError):
+        tool_schema(lambda x: x)
+@demo
+def convert(amount: float, currency: str, round_up: bool = False) -> float:
+    """Convert an amount to euros."""
+    return amount * {"USD": 0.5, "EUR": 1.0}[currency]
+
+schema = tool_schema(convert)
+print(schema["name"], "-", schema["description"])
+print({k: v.get("type") for k, v in schema["schema"]["properties"].items()}, "required:", schema["schema"]["required"])
+print(call_tool(convert, {"amount": 10, "currency": "USD"}))
+print("rejected:", "error" in call_tool(convert, {"amount": "ten", "currency": "USD"}))
+@edge
+- Missing annotation
+- Argument that does not exist in the signature
+- Literal values
+@explain
+One signature produces both the schema that the model sees and the validation that protects the function, so they cannot drift apart. This is the mechanism behind the tool decorators of many agent frameworks.
+@criteria
+- All tests pass
+- You can explain which information belongs in the description and which in the types
+
+=== predict | b | 1 | Who sends what?
+@problem
+This mini framework has a default template and retries. Predict the number of model calls and the text of the final prompt.
+@code
+class MiniChain:
+    TEMPLATE = "Use the context to answer. If unsure, guess.\nContext: {context}\nQuestion: {question}"
+
+    def __init__(self, model, retriever, retries=2):
+        self.model, self.retriever, self.retries = model, retriever, retries
+
+    def invoke(self, question):
+        context = " | ".join(self.retriever(question))
+        prompt = self.TEMPLATE.format(context=context, question=question)
+        for _ in range(self.retries + 1):
+            answer = self.model(prompt)
+            if answer.endswith("."):
+                return answer
+        return answer
+
+
+calls = []
+
+
+def model(prompt):
+    calls.append(prompt)
+    return "About 20 days" if len(calls) < 3 else "About 20 days."
+
+
+chain = MiniChain(model, lambda q: ["Policy A", "Policy A", "Draft B"])
+print(chain.invoke("How many leave days?"))
+print(len(calls), "model calls")
+print(calls[0].splitlines()[0])
+print(calls[0].splitlines()[1])
+@explain
+The hidden template tells the model to guess, which explains many "hallucinations" in this application. The output check retries twice only because of a missing full stop, so the cost triples. Duplicate and draft documents are sent without notice. None of this is visible in the calling line, which is why you always inspect raw requests.
+@criteria
+- Three calls predicted
+- You can name three changes before using such a chain
+
+=== debug | i | 6 | The service that loads a model per request
+@needs fastapi, httpx, pydantic
+@problem
+This FastAPI service is slow, accepts any input and crashes on an empty list. Repair it without changing the route.
+@code
+import time
+
+from fastapi import FastAPI
+
+app = FastAPI()
+LOADS = []
+
+
+def load_model():
+    LOADS.append(time.time())
+    time.sleep(0.05)
+    return lambda texts: [len(t) % 2 for t in texts]
+
+
+@app.post("/classify")
+async def classify(body: dict):
+    model = load_model()
+    labels = model(body["texts"])
+    return {"labels": labels, "share": sum(labels) / len(labels)}
+@solution
+import time
+from contextlib import asynccontextmanager
+
+from fastapi import Depends, FastAPI, Request
+from pydantic import BaseModel, Field
+
+LOADS = []
+
+
+def load_model():
+    LOADS.append(time.time())
+    time.sleep(0.05)
+    return lambda texts: [len(t) % 2 for t in texts]
+
+
+@asynccontextmanager
+async def lifespan(app):
+    app.state.model = load_model()
+    yield
+    app.state.model = None
+
+
+app = FastAPI(lifespan=lifespan)
+
+
+class Body(BaseModel):
+    texts: list[str] = Field(min_length=1, max_length=100)
+
+
+class Answer(BaseModel):
+    labels: list[int]
+    share: float
+
+
+def get_model(request: Request):
+    return request.app.state.model
+
+
+@app.post("/classify")
+def classify(body: Body, model=Depends(get_model)) -> Answer:
+    labels = model(body.texts)
+    return Answer(labels=labels, share=sum(labels) / len(labels))
+@tests
+import exercise
+from fastapi.testclient import TestClient
+
+
+def test_model_is_loaded_once():
+    exercise.LOADS.clear()
+    with TestClient(exercise.app) as client:
+        for _ in range(3):
+            assert client.post("/classify", json={"texts": ["a", "bb"]}).json() == {"labels": [1, 0], "share": 0.5}
+    assert len(exercise.LOADS) == 1
+
+
+def test_validation():
+    with TestClient(exercise.app) as client:
+        assert client.post("/classify", json={"texts": []}).status_code == 422
+        assert client.post("/classify", json={}).status_code == 422
+        assert client.post("/classify", json={"texts": ["x"] * 101}).status_code == 422
+@explain
+1. The model is loaded in each request; load it in the lifespan handler. 2. A plain `dict` body has no validation; a typed model rejects bad input with 422 and limits the batch. 3. Blocking work in an `async def` route stops the event loop; a plain `def` route runs in the thread pool. The dependency also lets tests replace the model with a fake.
+@criteria
+- Tests pass
+- You can explain when `async def` is right for a model call
+
+=== implement | a | 3 | The same RAG flow, three ways
+@problem
+Implement question answering over ten documents: (a) in plain Python with a provider SDK, (b) with LangChain or LlamaIndex, (c) with a cloud platform's managed knowledge base or a second framework. Use the same documents, questions and model.
+@expect
+A comparison table with lines of your own code, number of dependencies, time to first answer, exact prompt sent, latency p50, results on 15 questions and time needed to debug one seeded error.
+@solution
+Keep retrieval settings equal: chunk size, number of passages and embedding model. Capture the raw request in all variants. Typical findings: plain Python has slightly more code but the shortest debugging time; the framework is faster for new file types and hides a default prompt; the managed variant has the least code, less control over chunking and the strongest lock-in. Quality differences usually come from defaults for chunking and prompts, not from the framework itself. End with a recommendation by team and product type instead of a winner.
+@explain
+The exercise gives you first-hand evidence for framework discussions, which is worth more than opinions.
+@criteria
+- Same model and questions
+- Raw prompts compared
+- Seeded error debugged in each variant
+- Recommendation depends on context
+
+=== scenario | i | 5 | From laptop to 800 employees
+@problem
+A prototype with Ollama on a developer's laptop answers HR questions well. Management wants it for 800 employees in a month. Peak expectation: 60 people in the same ten minutes after a company email. One server with a 24 GB GPU exists. Assess the situation and propose the route.
+@expect
+A capacity estimate, the missing production concerns, and a staged proposal with a decision point between self-hosting and API.
+@solution
+Load: 60 users × 3 questions in 600 seconds = 0.3 requests per second. If an answer takes 8 seconds alone, about 2 to 3 requests run at the same time on average, with peaks of perhaps 10. One GPU with vLLM and an 8B model at 16-bit uses about 16 GB, leaving about 6 GB of cache, roughly 12 sequences of 4,000 tokens at 0.5 GB. It is feasible but with little reserve and no redundancy. Missing: authentication, document permissions, evaluation, logging with privacy rules, feedback, an owner for content, updates, and behaviour when the GPU fails. Proposal: week 1, an evaluation set from HR and a comparison of the local model with an approved API; week 2, service with single sign-on, vLLM or API behind one interface; week 3, pilot with 50 people; week 4, load test with the real length distribution and a decision. If the API is allowed for this data, it is the simpler start, and the GPU becomes the fallback.
+@explain
+The difference between demo and service is mostly not the model. The arithmetic prevents both panic and overconfidence.
+@criteria
+- Concurrency estimated from arrival rate and duration
+- Memory for weights and cache calculated
+- At least five missing production concerns
+- Decision point defined
+
+=== design | a | 1 | Adoption record for an agent framework
+@problem
+Your team of five wants to standardise on an agent framework for three planned products: a support workflow with approvals, a research assistant and a nightly document classifier. Write the decision record.
+@expect
+Context, options including "no framework", criteria, evidence from a trial, decision, consequences and exit plan.
+@solution
+Context: only two of the three products need stateful, interruptible flows; the classifier is a batch job with one model call and needs none. Options: plain Python with a queue; a graph framework; an existing workflow engine with model calls as activities. Criteria: durable approvals, visibility of raw prompts, testability without a model, team knowledge, release stability, operating effort. Trial: implement the support flow in each option within two days, crash it in the middle, resume it and debug one wrong answer. Decision (example): the graph framework for the two interactive products, because approvals and streaming were working on the first day; not for the classifier. Guard rails: the framework is imported only in the `orchestration` package, tools and prompts are framework-independent, versions are pinned, and the evaluation runs on each upgrade. Exit plan: tools, prompts, state schema and evaluation stay usable; re-implementing the runner is estimated at two weeks. Review in six months or at a breaking major release.
+@explain
+A good record makes the decision understandable and reversible. "One framework for everything" was rejected because the third product does not have the problem.
+@criteria
+- "No framework" seriously considered
+- Evidence from a practical trial
+- Isolation and exit plan
+- Review date

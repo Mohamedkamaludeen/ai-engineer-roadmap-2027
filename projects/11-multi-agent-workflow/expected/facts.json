@@ -1,0 +1,134 @@
+[
+  {
+    "company": "Solvane",
+    "must_contain": [
+      [
+        "revenue_2026",
+        "171"
+      ],
+      [
+        "revenue_2025",
+        "148"
+      ],
+      [
+        "employees",
+        "640"
+      ],
+      [
+        "headquarters",
+        "Porto"
+      ],
+      [
+        "competitor",
+        "Heliotek"
+      ],
+      [
+        "risk",
+        "region"
+      ],
+      [
+        "recent_event",
+        "March 2026"
+      ]
+    ]
+  },
+  {
+    "company": "Heliotek",
+    "must_contain": [
+      [
+        "revenue_2026",
+        "198"
+      ],
+      [
+        "revenue_2025",
+        "205"
+      ],
+      [
+        "employees",
+        "910"
+      ],
+      [
+        "headquarters",
+        "Graz"
+      ],
+      [
+        "competitor",
+        "Solvane"
+      ],
+      [
+        "risk",
+        "panels"
+      ],
+      [
+        "recent_event",
+        "June 2026"
+      ]
+    ]
+  },
+  {
+    "company": "Quarrel Foods",
+    "must_contain": [
+      [
+        "revenue_2026",
+        "112"
+      ],
+      [
+        "revenue_2025",
+        "87"
+      ],
+      [
+        "employees",
+        "420"
+      ],
+      [
+        "headquarters",
+        "Cork"
+      ],
+      [
+        "competitor",
+        "Minthe"
+      ],
+      [
+        "risk",
+        "sales"
+      ],
+      [
+        "recent_event",
+        "January 2026"
+      ]
+    ]
+  },
+  {
+    "company": "Minthe",
+    "must_contain": [
+      [
+        "revenue_2026",
+        "58"
+      ],
+      [
+        "revenue_2025",
+        "39"
+      ],
+      [
+        "employees",
+        "180"
+      ],
+      [
+        "headquarters",
+        "Ghent"
+      ],
+      [
+        "competitor",
+        "Quarrel Foods"
+      ],
+      [
+        "risk",
+        "prices"
+      ],
+      [
+        "recent_event",
+        "September 2026"
+      ]
+    ]
+  }
+]

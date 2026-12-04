@@ -1,0 +1,59 @@
+Q b 2 | Explain backpropagation to a backend engineer.
+S It works out how much each weight contributed to the error by applying the chain rule from the output back to the input.
+D The forward pass builds a graph of operations and stores intermediate values. Each operation knows how its output changes with its inputs. Starting from the loss, we multiply these local effects backward, and every parameter receives its gradient in one pass. The optimiser then moves each weight a small step against its gradient.
+F Why are activations stored? | What is the cost relative to the forward pass? | What can go wrong in very deep networks?
+R A colleague proposes estimating gradients by changing each weight slightly and measuring the loss. Explain why this is useful for testing but not for training.
+
+Q b 3 | Your loss is not decreasing. What is your debugging order?
+S Check data and labels, check the initial loss, overfit one batch, then examine learning rate, gradients and the loop itself.
+D Plot several inputs after preprocessing with their labels. Compare the initial loss with theory. Try to overfit ten examples; if this fails, the bug is in the model, loss or loop. Check that parameters are registered with the optimiser, gradients are non-zero, zero_grad is called and the learning rate is sensible. Only after these checks consider the architecture.
+F What does loss = ln(C) tell you? | How do you spot label misalignment? | What do NaNs usually mean?
+R Training worked yesterday, and today the loss is stuck after a data pipeline refactor. Where do you look first?
+
+Q i 2 | Compare SGD with momentum and AdamW.
+S AdamW adapts the step per parameter and works well with little tuning; SGD with momentum can generalise well on vision tasks but is more sensitive to the learning rate.
+D AdamW keeps running averages of gradients and squared gradients, so memory for optimiser state is about twice the parameters. Its decoupled weight decay is the standard for transformers. SGD stores one momentum buffer. I start with AdamW and consider SGD for large convolutional networks with a tuned schedule.
+F Why is weight decay decoupled? | Why use warm-up? | How does optimiser state affect checkpoint size?
+R You resume from a checkpoint and the loss jumps. What was probably not saved?
+
+Q i 3 | How does dropout work, and how does it interact with inference?
+S It randomly zeroes activations in training to prevent co-adaptation, and it is switched off in inference.
+D Inverted dropout scales the kept activations by 1/(1−p) in training so that the expected value matches inference, where nothing is dropped. Forgetting eval mode gives noisy predictions. Large modern language models often use little or no dropout in pretraining because data volume already regularises; it is more useful when fine-tuning on small sets.
+F What other layers behave differently in eval mode? | How would you use dropout for uncertainty estimates? | Where would you place it?
+R The same request returns different scores in production. List the possible sources of randomness.
+
+Q i 4 | Write the skeleton of a PyTorch training loop and explain each line.
+S For each batch: zero gradients, forward, loss, backward, clip if needed, step, scheduler; then evaluate in eval mode without gradients and save the best checkpoint.
+D Move data to the device, call the module rather than forward so hooks run, pass logits to the loss, and aggregate metrics weighted by batch size. Validation runs under inference mode with eval behaviour and then training mode is restored. Save model, optimiser, scheduler, step, configuration and random state so that a run can be resumed exactly.
+F Where does mixed precision go? | How do you handle the last smaller batch? | When would you use a trainer library?
+R A colleague's loop calls loss.item() and appends loss tensors to a list. Memory grows every step. Which of the two is the cause and why?
+
+Q i 5 | GPU utilisation is low. How do you find the bottleneck?
+S Time the data loading, host-to-device transfer and compute separately, then fix the slowest.
+D If replacing real data with a constant tensor raises utilisation, the input pipeline is the limit: add workers, pin memory, cache decoded data or move augmentation to the GPU. If not, look for small batches, frequent synchronisation such as .item() or printing in each step, or CPU-side Python overhead. A profiler trace confirms the gaps.
+F What does pinned memory do? | Why does .item() slow training? | How does batch size affect utilisation?
+R Doubling the number of GPUs improved throughput by only 10%. Give three explanations.
+
+Q i 6 | When do you use feature extraction and when full fine-tuning?
+S Feature extraction for little data similar to the source; fine-tuning when there is more data or a bigger domain difference.
+D Freezing the backbone is cheap, stable and hard to overfit. Unfreezing upper layers with a low learning rate adapts higher-level features. With very different domains, even early layers may need to change. Always compare against the frozen baseline because the extra cost is not always repaid.
+F What preprocessing must match? | What is catastrophic forgetting? | How do licences affect your choice?
+R Fine-tuning made results worse than the frozen model. What do you suspect?
+
+Q a 3 | Explain vanishing and exploding gradients and the modern remedies.
+S Repeated multiplication of factors below or above one shrinks or blows up gradients. Residual connections, normalisation, careful initialisation, suitable activations and clipping address them.
+D With L layers the gradient is a product of L Jacobians. Residual connections add an identity path, so the product does not collapse. Normalisation keeps activations in a range where derivatives are healthy. Clipping caps rare explosions, which matters for recurrent networks and unstable early transformer training. Monitoring the gradient norm per layer turns the problem into something observable.
+F Why did LSTMs help? | What does the gradient norm look like before a NaN? | Does clipping bias the update?
+R A run diverges at step 12,000 after being stable. What evidence do you collect before restarting?
+
+Q a 5 | Estimate the memory needed to train a 1-billion-parameter model with AdamW in mixed precision.
+S Roughly 4 GB of float32 weights, 4 GB of gradients and 8 GB of optimiser state, plus activations, so about 16 GB before activations.
+D The estimate depends on whether master weights are kept in float32 and on the optimiser. Activations scale with batch size, sequence length and depth and often dominate. Gradient checkpointing trades compute for activation memory, accumulation reduces the batch per step, and LoRA removes most gradient and optimiser memory by training few parameters.
+F What changes for inference only? | How does sharded training distribute this? | How would you verify the estimate?
+R You have one 24 GB GPU and must fine-tune a 7B model. What is your plan?
+
+Q b 6 | How do you explain the relationship between PyTorch, TensorFlow, Keras and JAX?
+S They are tensor libraries with automatic differentiation. PyTorch dominates research and LLM tooling, TensorFlow remains in many production systems, Keras is a high-level API over several backends, and JAX favours functional transformations.
+D Skills transfer because tensors, layers, losses, optimisers and autograd exist in all of them. The choice usually follows the team, the available pretrained models and deployment targets. ONNX allows some models to move between ecosystems.
+F When would you choose Keras? | What does ONNX convert and what does it not? | How do you assess a framework's risk?
+R You inherit a TensorFlow model in production and the team knows PyTorch. Do you rewrite it?

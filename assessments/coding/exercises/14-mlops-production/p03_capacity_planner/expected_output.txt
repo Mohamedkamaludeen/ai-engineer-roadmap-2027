@@ -1,0 +1,4 @@
+replicas needed: 8
+enough capacity          {'served': 600, 'rejected': 0, 'max_wait': 0.0, 'p95_latency': 2.0}
+overload, endless queue  {'served': 600, 'rejected': 0, 'max_wait': 25.2, 'p95_latency': 26.0}
+overload, short queue    {'served': 430, 'rejected': 170, 'max_wait': 1.6, 'p95_latency': 3.6}

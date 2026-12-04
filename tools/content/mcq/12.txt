@@ -1,0 +1,132 @@
+? b 1 | Which need is the best reason for fine-tuning?
++ A consistent output style that long prompts do not achieve reliably :: Behaviour and format are what fine-tuning teaches well.
+- Knowledge of yesterday's stock levels :: Use a tool or retrieval for changing facts.
+- Answers that cite the newest version of internal documents with page numbers :: Retrieval provides verifiable sources.
+- Access to a customer's private account :: This is an authorised tool call.
+= Think "how to answer" for fine-tuning and "what to answer from" for retrieval.
+
+? i 1 | Which step must come before fine-tuning?
++ A strong prompt baseline measured on a fixed test set :: Otherwise you cannot show that training helped.
+- Buying a GPU cluster :: Small experiments need little hardware.
+- Collecting as many training examples as possible from production :: Data without a baseline and criteria cannot show whether training helped.
+- Removing the evaluation set to save time :: You need it for the decision.
+= In many projects the better prompt already solves the problem, and the dataset becomes an evaluation set.
+
+? a 1 | A narrow extraction task runs on a large model with excellent quality and high cost. What is the most promising use of fine-tuning?
++ Train a small model on reviewed outputs of the large one, if the licence allows it :: This is distillation and lowers cost and latency.
+- Fine-tune the large model further, so that it needs fewer tokens for each answer and becomes cheaper :: Price per token stays the same, and a shorter prompt can be tested without training.
+- Fine-tune the small model on random web text :: It does not teach the task.
+- Use a higher temperature with the large model :: It does not reduce cost.
+= Check provider terms before using model outputs for training and keep the large model as fallback and teacher.
+
+? b 2 | In a supervised instruction dataset, what is the target the model learns to produce?
++ The assistant's answer in each example :: The prompt part is normally masked out of the loss.
+- The system prompt :: It is input.
+- The user's question :: It is input.
+- A similarity score :: It belongs to embedding training.
+= Print tokens and labels of a few examples before each training run. Most format bugs become visible there.
+
+? i 2 | After fine-tuning, the model writes a correct answer and then continues endlessly with invented user questions. What was probably wrong?
++ The end-of-sequence token was missing or masked in the training examples :: The model never learned to stop.
+- The rank was too low :: A low rank weakens adaptation but does not cause this pattern.
+- The validation set was too large :: It does not influence the weights.
+- The learning rate was too low, so the model did not learn the complete format of a conversation :: A low rate would weaken the whole effect, not only the stopping.
+= Check that the same chat template is used in training and serving, including the final token.
+
+? i 2 | 2,000 training examples are paraphrases of 100 original tickets, and the test set was sampled randomly from all of them. What follows?
++ Test results are too optimistic because near-copies are in both sets :: The split must be made by original ticket.
+- Training will fail technically :: It runs, but the measurement is wrong.
+- The model will overfit, so the rank of the adapter must be increased before the next run :: A larger rank does not repair a contaminated measurement.
+- Paraphrases cannot be used at all :: They can, if they remain in one split.
+= Split first, then augment only the training part.
+
+? a 2 | Which dataset is likely to give the better result for a tone-of-voice task?
++ 600 examples written or corrected by the editorial team with edge cases :: Consistency and quality define the behaviour.
+- 60,000 raw chat logs from all teams, because volume averages out individual mistakes :: The model learns the mixture, including the mistakes.
+- 600 texts about one product, written by the same person in one afternoon :: There is hardly any variety.
+- 60,000 encyclopaedia paragraphs :: They show a different task.
+= Start with a few hundred excellent examples, measure, and add data for the remaining error categories.
+
+? b 3 | What does LoRA keep frozen?
++ The original weights of the base model :: Only the small additional matrices are trained.
+- The small A and B matrices, after the first epoch :: They are the trained part during the whole run.
+- The optimiser state :: It is updated in each step.
+- The training data order :: It is unrelated.
+= This explains the small memory need and why several adapters can share a base model.
+
+? i 3 | How many parameters does a LoRA update with rank 16 add to a linear layer with 4096 inputs and 1024 outputs?
++ 81,920 :: 16 × (4096 + 1024).
+- 4,194,304 :: This is the number of weights in the full layer.
+- 65,536 :: It counts only the input side.
+- 256 :: It squares the rank.
+= Compare with the full layer: about 2%. The ratio improves for larger layers.
+
+? a 3 | In QLoRA, why can a model be trained whose full-precision weights do not fit on the GPU?
++ The frozen base is stored in 4-bit and only small adapters need gradients and optimiser state :: Both large memory items shrink.
+- The base model is stored on disk during training :: It is in GPU memory in quantised form.
+- All gradients are calculated in 4-bit precision, which reduces the memory for every weight in the model by a factor of eight :: Base weights have no gradients, and adapter gradients use 16-bit.
+- Half of the layers are deleted :: The architecture is unchanged.
+= The price is somewhat slower training and possible small quality differences, which you measure.
+
+? i 3 | Doubling LoRA's rank from 16 to 32 gives no better validation result. What is the sensible conclusion?
++ Capacity is not the limit; look at data, learning rate or the problem definition :: More parameters did not help.
+- Increase the rank step by step up to 512, because the benefit often appears only at high values :: It costs memory and raises the overfitting risk without evidence.
+- Validation is broken :: One flat comparison does not prove this.
+- LoRA does not work with transformers :: It is widely used with them.
+= Change one variable at a time, and prefer the smallest configuration with equal quality.
+
+? b 4 | What is the purpose of a smoke test on 20 examples before the long run?
++ To prove that data format, masking and training code can learn at all :: If it cannot overfit them, there is a bug.
+- To estimate the final quality before you pay for the long run :: 20 memorised examples say nothing about it.
+- To save the test set :: It is not used here.
+- To choose the final learning rate exactly :: It only excludes broken settings.
+= Ten minutes here can save a night of GPU time.
+
+? i 4 | Validation loss is lowest at step 600, and training continued to step 2,000 with rising validation loss. Which checkpoint should you examine first?
++ The one near step 600 :: It generalises best according to the validation set.
+- The last one :: It is probably overfitted.
+- The first one :: It has hardly learned anything.
+- The average of all weights :: It is not a standard first choice here.
+= Confirm with task metrics too, because the lowest loss does not always give the best generations.
+
+? a 4 | A model fine-tuned on short product answers can no longer write longer general text well. What is this called, and what helps?
++ Catastrophic forgetting; mix in general examples, train less or route only the specific task to it :: The training shifted behaviour too strongly.
+- Data drift; collect newer product questions and repeat the training with a higher learning rate :: Drift concerns changing inputs over time, and a higher rate worsens forgetting.
+- Underfitting; train longer :: Longer training makes it worse.
+- Quantisation error; use 8-bit :: The cause is the training, not the number format.
+= If the model is used only for one narrow task, the loss may be acceptable. Decide it consciously.
+
+? i 5 | Which comparison shows most fairly whether fine-tuning was worthwhile?
++ Fine-tuned model against the best prompt on the base model and a larger model, on the same unseen test set :: It includes the realistic alternatives.
+- Fine-tuned model against the same base model with the short prompt that was used in the first prototype :: The baseline is artificially weak.
+- Training loss before and after :: It always falls and says little about use.
+- Opinions from the team that trained it :: They are not independent.
+= Include cost, latency and maintenance in the table. A quality tie can still be a win for cost.
+
+? a 5 | After tuning on harmless customer service data, the model answers dangerous requests that it used to refuse. What should you conclude?
++ Fine-tuning can weaken safety behaviour, so safety tests and mitigations belong to every run :: The effect is known even with benign data.
+- The data secretly contained dangerous texts :: Possible, but not needed for the effect.
+- The base model was never safe, and the dangerous answers were only hidden by its long system prompt :: It refused before; the training changed the behaviour.
+- The evaluation is wrong because the data was harmless :: The effect is real.
+= Add refusal examples to the data, keep external guardrails and block a release that fails the safety set.
+
+? b 6 | When is it useful to serve LoRA adapters without merging them?
++ When many customer-specific variants share one base model on the same GPU :: Adapters are small and can be selected per request.
+- When one variant serves all users and latency is most important :: Merging is simpler and slightly faster here.
+- When no base model is available :: An adapter needs its base.
+- When the model must run without a GPU :: It does not depend on merging.
+= Test the throughput with the expected number of active adapters.
+
+? i 6 | An adapter was trained on revision A of the base model and is loaded on revision B. What is the risk?
++ Quality can degrade silently because the adapter was trained for other weights :: Shapes match, so there may be no error.
+- It always stops with an exception, because the checksums of base and adapter do not match :: Only if you implement such a check; shapes usually match.
+- The adapter adjusts itself :: No training occurs at loading.
+- The licence becomes invalid automatically :: This is not a technical effect.
+= Store the exact base revision in the adapter's metadata, and verify it at start-up.
+
+? a 6 | Which record is most important if someone requests deletion of their data from a fine-tuned model?
++ Which sources and records were in which dataset version and which models used it :: Without lineage you cannot even identify the affected models.
+- The complete configuration of every training run, including learning rate, rank and seed :: It does not help to find the person's data.
+- The number of GPU hours :: It is irrelevant for the request.
+- The name of the person who trained it :: It does not identify the data.
+= Best prevention: remove personal data before training and document it.
